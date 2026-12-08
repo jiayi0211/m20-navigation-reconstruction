@@ -68,4 +68,6 @@ bash reconstruction/run_sim.sh --replay reconstruction/results/loss/sensors.npz
 
 ## 交付修改
 
-给出可审查的文件改动或 patch、修改目的、实际运行的测试和剩余限制。若无法执行测试，明确标注未运行。不要引入机器人 IP、相机口令、API token 或其他凭据。网页会话若无法直接修改仓库，请输出用户可应用的 patch，而不要声称已经推送提交。
+给出可审查的文件改动或 patch、修改目的、实际运行的测试和剩余限制。若无法执行测试，明确标注未运行。不要引入机器人 IP、相机口令、API token 或其他凭据。
+
+Gemini 网页的 GitHub 导入是只读快照，不会自动同步仓库更新，也不能直接写回 GitHub。请输出用户可应用的 patch 或修改后的文件，不要声称已经推送提交。仓库更新后需重新导入。参考：[Gemini 官方说明](https://support.google.com/gemini/answer/16176929?hl=zh-Hans)。

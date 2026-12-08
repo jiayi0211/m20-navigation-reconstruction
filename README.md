@@ -25,6 +25,8 @@ CI 配置使用 Python 3.10 和相同的 `reconstruction/requirements.txt`。本
 
 首先阅读 [GEMINI.md](GEMINI.md)，其中包含工程结构、真实实现边界、修改后的验证要求和待办。也提供 [GEMINI_CONTEXT.txt](GEMINI_CONTEXT.txt)，汇集源码与交接说明，便于作为后续会话上下文。二进制地图和轨迹数据仍以仓库文件为准。
 
+在 Gemini 的“导入代码”窗口输入 `https://github.com/jiayi0211/m20-navigation-reconstruction`。私有仓库需要按提示关联拥有访问权限的 GitHub 账号 `jiayi0211`。Gemini 的 GitHub 导入是只读快照，仓库后续更新不会自动同步，且不能直接写回 GitHub；请让它输出 patch 或修改后的文件，再应用、测试并提交。来源：[Gemini 官方导入说明](https://support.google.com/gemini/answer/16176929?hl=zh-Hans)。
+
 可使用以下任务说明：
 
 > 请先阅读 GEMINI.md、reconstruction/逆向报告.md 和 reconstruction/results/验证结果.md，在现有工程上继续开发。先确认接口和证据边界，保持估计器不读取仿真真值。完成修改后运行独立测试与相关仿真场景，给出实际修改文件或可应用的 patch，并明确仍未完成的原厂等价实现。
