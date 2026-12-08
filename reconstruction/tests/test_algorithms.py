@@ -253,4 +253,104 @@ class ReconstructionChecks(unittest.TestCase):
         self.assertLess(np.max(np.linalg.norm(corrected-corrected[0],axis=1)),1e-9)
 
 
+    def test_hybrid_astar_same_cell_collision_not_masked(self):
+        # Two poses in the exact same (grid_x, grid_y, yaw_bin) cell:
+        # one footprint-free, one colliding with an adjacent wall.
+        occ = np.zeros((40, 40), dtype=bool)
+        occ[:, 20:] = True  # wall starts at x = 4.0m (resolution 0.2m)
+        grid = GridMap(occ, 0.2, np.array([0.0, 0.0]))
+        planner = HybridAStar(grid)
+        # Footprint half-length along +x is 0.45m; cell x=17 covers [3.4, 3.6).
+        # At x=3.45, front edge is 3.90m (free); at x=3.58, front edge is 4.03m (colliding).
+        free_pose = np.array([3.45, 4.0, 0.0])
+        colliding_pose = np.array([3.58, 4.0, 0.0])
+        self.assertEqual(tuple(grid.indices(free_pose[:2])), tuple(grid.indices(colliding_pose[:2])))
+        self.assertTrue(grid.footprint_free(free_pose))
+        self.assertFalse(grid.footprint_free(colliding_pose))
+        # Check free first, then colliding (previously cached as safe!).
+        self.assertTrue(planner._footprint_free_exact(free_pose))
+        self.assertFalse(planner._footprint_free_exact(colliding_pose))
+
+    def test_bbs3d_rejects_zero_match_and_icp_failure(self):
+        p = read_pcd(MAP_DIR / "full_cloud.pcd", stride=8)
+        p = p[np.linalg.norm(p[:, :2], axis=1) < 10.0]
+        bbs = BBS3D(p, min_voxel_res=0.25, max_level=4)
+        # Scan far outside the map: zero voxel matches even with score_threshold=0.0.
+        far_scan = p[:150] + np.array([500.0, 500.0, 0.0])
+        res_zero = bbs.search(
+            far_scan,
+            trans_bounds=([-1.0, -1.0, -0.5], [1.0, 1.0, 0.5]),
+            yaw_bounds=(-0.3, 0.3),
+            yaw_step=0.2,
+            score_threshold=0.0,
+        )
+        self.assertFalse(res_zero["success"])
+        self.assertIsNone(res_zero["pose"])
+        self.assertEqual(res_zero["score"], 0)
+        # Coarse hit that fails strict ICP refinement gate must also return success=False.
+        noisy_scan = p[:200] + self.rng.normal(0.0, 0.18, (200, 3))
+        res_bad_icp = bbs.search(
+            noisy_scan,
+            trans_bounds=([-0.5, -0.5, -0.25], [0.5, 0.5, 0.25]),
+            yaw_bounds=(-0.2, 0.2),
+            yaw_step=0.2,
+            score_threshold=0.05,
+            refine_max_rmse=0.01,
+        )
+        self.assertFalse(res_bad_icp["success"])
+        self.assertIsNone(res_bad_icp["pose"])
+        self.assertEqual(res_bad_icp["reason"], "icp_rejected")
+
+    def test_degeneracy_covariance_and_smoother_no_corridor_overconstraint(self):
+        # 2D corridor parallel walls along x -> x is unobservable, y is observable.
+        xs = np.linspace(-8.0, 8.0, 320)
+        map_pts = np.vstack([np.c_[xs, np.full_like(xs, -1.5)], np.c_[xs, np.full_like(xs, 1.5)]])
+        scan_xs = np.linspace(-4.0, 4.0, 120)
+        scan = np.vstack([np.c_[scan_xs, np.full_like(scan_xs, -1.5)], np.c_[scan_xs, np.full_like(scan_xs, 1.5)]])
+        match = PointToLineICP(map_pts).align(scan, np.array([0.0, 0.05, 0.0]))
+        self.assertTrue(match.degenerate)
+        # Unobservable x-variance must remain very large (weak constraint), observable y small.
+        self.assertGreaterEqual(match.covariance[0, 0], 1e3)
+        self.assertLess(match.covariance[1, 1], 0.1)
+        # FixedLagSmoother must trust odometry along unobservable x while correcting y.
+        smoother = FixedLagSmoother()
+        smoother.add(0.0, np.array([0.0, 0.0, 0.0]), np.zeros(3),
+                     prior=np.array([0.0, 0.0, 0.0]), covariance=np.diag([1e-3, 1e-3, 1e-4]))
+        for k in range(1, 5):
+            # True odom moves +0.5m along x per step; degenerate ICP prior falsely says x=0.0, y=0.2.
+            pred = np.array([0.5 * k, 0.0, 0.0])
+            prior_pose = np.array([0.0, 0.2, 0.0]) if k == 4 else None
+            prior_cov = match.covariance if k == 4 else None
+            est = smoother.add(0.1 * k, pred, np.array([0.5, 0.0, 0.0]), prior=prior_pose, covariance=prior_cov)
+        self.assertAlmostEqual(est[0], 2.0, delta=0.05)
+        self.assertAlmostEqual(est[1], 0.2, delta=0.05)
+        # 3D planar floor + corridor walls along x -> x is unobservable, z is observable.
+        gx = np.linspace(-6.0, 6.0, 40)
+        gy = np.linspace(-1.5, 1.5, 12)
+        fx, fy = np.meshgrid(gx, gy)
+        floor = np.c_[fx.ravel(), fy.ravel(), np.zeros(fx.size)]
+        gz = np.linspace(0.0, 2.0, 10)
+        wx, wz = np.meshgrid(gx, gz)
+        wall_l = np.c_[wx.ravel(), np.full(wx.size, -1.5), wz.ravel()]
+        wall_r = np.c_[wx.ravel(), np.full(wx.size, 1.5), wz.ravel()]
+        cloud3d = np.vstack([floor, wall_l, wall_r])
+        scan3d = cloud3d[np.abs(cloud3d[:, 0]) < 3.0]
+        res3d = PointToPlaneICP(cloud3d).align(scan3d, pose_matrix([0.0, 0.05, 0.05, 0.0, 0.0, 0.0]))
+        self.assertTrue(res3d["degenerate"])
+        self.assertGreaterEqual(res3d["covariance"][0, 0], 1e3)
+        self.assertLess(res3d["covariance"][2, 2], 0.1)
+        info6, _ = PoseGraph6D._prior_info(res3d["covariance"])
+        self.assertLess(info6[0, 0], 1e-2)
+        self.assertGreater(info6[2, 2], 1.0)
+
+    def test_dynamic_replanning_triggers_and_detours_without_collision(self):
+        import tempfile
+        from m20_navsim.simulation import run_navigation
+        with tempfile.TemporaryDirectory() as tmp:
+            metrics = run_navigation(scenario="dynamic", output=tmp, seed=7)
+        self.assertTrue(metrics["success"])
+        self.assertEqual(metrics["collisions"], 0)
+        self.assertGreaterEqual(metrics["dynamic_replans"], 1)
+        self.assertEqual(metrics["unsafe_commands_during_loss"], 0)
+
 if __name__=="__main__":unittest.main()

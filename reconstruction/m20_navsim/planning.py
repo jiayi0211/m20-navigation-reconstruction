@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 from scipy import ndimage
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 from .geometry import wrap, rotation, untransform, integrate
 from .maps import ROOT, GridMap
@@ -23,19 +25,34 @@ class HybridAStar:
         self.c = load_config("opt/robot/share/global_planner/config/config_astar.yaml")
         self.c.update(config or {})
         self.expanded = 0
-        self.length = self.c.get("robot_length", .84)
-        self.width = self.c.get("robot_width", .50)
-        self._free_cache = {}
+        self.length = float(self.c.get("robot_length", .84))
+        self.width = float(self.c.get("robot_width", .50))
+        self.margin = float(self.c.get("footprint_margin", .03))
+        # Exact geometric clearance bounds for sound O(1) fast-path screening.
+        self._r_outer = float(np.hypot(self.length / 2 + self.margin, self.width / 2 + self.margin))
+        self._r_inner = float(self.width / 2 + self.margin)
+        # Precompute body-frame footprint sample points for exact checks in the boundary band.
+        xs = np.linspace(-self.length / 2 - self.margin, self.length / 2 + self.margin,
+                         max(3, int(np.ceil((self.length + 2 * self.margin) / (self.map.resolution * .7))) + 1))
+        ys = np.linspace(-self.width / 2 - self.margin, self.width / 2 + self.margin,
+                         max(3, int(np.ceil((self.width + 2 * self.margin) / (self.map.resolution * .7))) + 1))
+        gx, gy = np.meshgrid(xs, ys)
+        self._footprint_local = np.c_[gx.ravel(), gy.ravel()]
 
-    def _footprint_free_cached(self, p):
+    def _footprint_free_exact(self, p):
+        """Sound collision check: O(1) clearance bounds + exact continuous footprint test."""
         q = self.map.indices(p[:2])
-        yaw_bin = int(np.floor((float(wrap(p[2])) + np.pi) / (np.pi / 36))) % 72
-        key = (int(q[0]), int(q[1]), yaw_bin)
-        hit = self._free_cache.get(key)
-        if hit is None:
-            hit = self.map.footprint_free(p, self.length, self.width)
-            self._free_cache[key] = hit
-        return hit
+        h, w = self.map.occupied.shape
+        if not (0 <= q[0] < w and 0 <= q[1] < h):
+            return False
+        clr = float(self.map.clearance[q[1], q[0]])
+        cell_diag = self.map.resolution * np.sqrt(2.0)
+        if clr > self._r_outer + cell_diag:
+            return True
+        if clr < self._r_inner - cell_diag:
+            return False
+        world = self._footprint_local @ rotation(p[2]).T + p[:2]
+        return not self.map.blocked(world).any()
 
     def _key(self, p, direction=1):
         # Preserve continuous pose in each node, quantize only the visited key.
@@ -43,30 +60,41 @@ class HybridAStar:
         return int(q[0]), int(q[1]), int(np.floor((float(wrap(p[2])) + np.pi) / (np.pi / 18))) % 36, direction
 
     def _guide(self, goal):
-        """2D obstacle-aware guide; weighted search is intentionally nonoptimal."""
+        """2D obstacle-aware guide via sparse C-level Dijkstra."""
         occ = self.map.clearance < self.width / 2 + .06
         h, w = occ.shape
         q = self.map.indices(goal[:2])
         distance = np.full((h, w), np.inf)
-        if not (0 <= q[0] < w and 0 <= q[1] < h):
+        if not (0 <= q[0] < w and 0 <= q[1] < h) or occ[q[1], q[0]]:
             return distance
-        distance[q[1], q[0]] = 0
-        heap = [(0., int(q[0]), int(q[1]))]
-        while heap:
-            d, x, y = heapq.heappop(heap)
-            if d != distance[y, x]:
-                continue
-            for dx, dy in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)):
-                xx, yy = x + dx, y + dy
-                if not (0 <= xx < w and 0 <= yy < h) or occ[yy, xx]:
-                    continue
-                if dx and dy and (occ[y, xx] or occ[yy, x]):
-                    continue
-                nd = d + np.hypot(dx, dy) * self.map.resolution
-                if nd < distance[yy, xx]:
-                    distance[yy, xx] = nd
-                    heapq.heappush(heap, (nd, xx, yy))
-        return distance
+        free = ~occ
+        ids = np.arange(h * w, dtype=np.int32).reshape(h, w)
+        rows, cols, weights = [], [], []
+        res = float(self.map.resolution)
+        diag = res * np.sqrt(2.0)
+
+        # Horizontal edges
+        m = free[:, :-1] & free[:, 1:]
+        u, v = ids[:, :-1][m], ids[:, 1:][m]
+        rows.extend([u, v]); cols.extend([v, u]); weights.extend([np.full(len(u), res)] * 2)
+        # Vertical edges
+        m = free[:-1, :] & free[1:, :]
+        u, v = ids[:-1, :][m], ids[1:, :][m]
+        rows.extend([u, v]); cols.extend([v, u]); weights.extend([np.full(len(u), res)] * 2)
+        # Diagonal edges (no corner cutting)
+        m = free[:-1, :-1] & free[1:, 1:] & free[:-1, 1:] & free[1:, :-1]
+        u, v = ids[:-1, :-1][m], ids[1:, 1:][m]
+        rows.extend([u, v]); cols.extend([v, u]); weights.extend([np.full(len(u), diag)] * 2)
+        m = free[:-1, 1:] & free[1:, :-1] & free[:-1, :-1] & free[1:, 1:]
+        u, v = ids[:-1, 1:][m], ids[1:, :-1][m]
+        rows.extend([u, v]); cols.extend([v, u]); weights.extend([np.full(len(u), diag)] * 2)
+
+        graph = coo_matrix(
+            (np.concatenate(weights), (np.concatenate(rows), np.concatenate(cols))),
+            shape=(h * w, h * w),
+        ).tocsr()
+        dist_flat = dijkstra(graph, directed=False, indices=int(q[1] * w + q[0]))
+        return dist_flat.reshape(h, w)
 
     def _segment(self, p, curvature, direction):
         n = max(2, int(np.ceil(self.c["step_size"] / min(self.c["sample_interval"], .1))))
@@ -74,15 +102,14 @@ class HybridAStar:
         states = []
         for _ in range(n):
             p = integrate(p, [direction, 0., direction * curvature], abs(delta))
-            if not self._footprint_free_cached(p):
+            if not self._footprint_free_exact(p):
                 return None
             states.append(p)
         return np.array(states)
 
     def plan(self, start, goal):
         start, goal = np.asarray(start, float), np.asarray(goal, float)
-        self._free_cache.clear()
-        if not self.map.footprint_free(start, self.length, self.width) or not self.map.footprint_free(goal, self.length, self.width):
+        if not self._footprint_free_exact(start) or not self._footprint_free_exact(goal):
             return np.empty((0, 3))
         guide = self._guide(goal)
 
@@ -115,7 +142,7 @@ class HybridAStar:
                 delta_yaw = float(wrap(goal[2]-p[2]))
                 count = max(count, int(np.ceil(abs(delta_yaw)/.08)))
                 tail = p + np.linspace(0, 1, count+1)[1:, None] * np.r_[goal[:2]-p[:2], delta_yaw]
-                if all(self.map.footprint_free(q, self.length, self.width) for q in tail):
+                if all(self._footprint_free_exact(q) for q in tail):
                     pieces = [tail]
                     while index is not None:
                         node = nodes[index]

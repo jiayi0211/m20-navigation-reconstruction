@@ -25,9 +25,13 @@ class Match:
     iterations: int
     degenerate: bool = False
     min_eigenvalue: float = 0.0
+    unmappable_ratio: float = 0.0
+    mappable_inlier_ratio: float = 0.0
 
 
 class PointToLineICP:
+    _DEGENERATE_VAR = 1e4
+
     def __init__(self, points, config=None):
         self.points = np.asarray(points, float)[:, :2]
         if len(self.points) < 6:
@@ -68,13 +72,13 @@ class PointToLineICP:
         scan = np.asarray(scan, float).reshape(-1, 2)
         scan = scan[np.isfinite(scan).all(axis=1)]
         p = np.asarray(initial, float).copy()
-        covariance = np.eye(3) * 1e3
+        covariance = np.eye(3) * self._DEGENERATE_VAR
         converged = False
         degenerate = False
         min_eig = 0.0
         it = 0
         if len(scan) < 6:
-            return Match(p, float("inf"), 0., covariance, False, 0, True, 0.0)
+            return Match(p, float("inf"), 0., covariance, False, 0, True, 0.0, 1.0, 0.0)
         deg_th = float(self.c.get("degeneracy_eigen_thresh", 1.0))
         for it in range(1, int(self.c["max_iterations"]) + 1):
             rotated = scan @ rotation(p[2]).T
@@ -94,33 +98,38 @@ class PointToLineICP:
             eigvals, eigvecs = np.linalg.eigh(0.5 * (hessian + hessian.T))
             min_eig = float(eigvals[0])
             observ = eigvals >= deg_th
+            sigma = max(1e-5, float(np.mean(error ** 2)))
             if not np.all(observ):
                 degenerate = True
                 if not np.any(observ):
+                    covariance = np.eye(3) * self._DEGENERATE_VAR
                     break
                 inv_eigs = np.where(observ, 1.0 / np.maximum(eigvals, 1e-6), 0.0)
                 delta = -(eigvecs * inv_eigs) @ (eigvecs.T @ rhs)
-                cov_eigs = np.where(observ, 1.0 / np.maximum(eigvals, 1e-6), 1e2)
-                h_inv = (eigvecs * cov_eigs) @ eigvecs.T
+                # Keep degenerate directions unscaled by small observable-axis residual variance.
+                var_eigs = np.where(observ, sigma / np.maximum(eigvals, 1e-6), self._DEGENERATE_VAR)
+                covariance = (eigvecs * var_eigs) @ eigvecs.T
             else:
                 h_reg = hessian + np.eye(3) * 1e-6
                 delta = -np.linalg.solve(h_reg, rhs)
-                h_inv = np.linalg.inv(h_reg)
+                covariance = np.linalg.inv(h_reg) * sigma
 
             delta[:2] = np.clip(delta[:2], -.25, .25)
             delta[2] = np.clip(delta[2], -.15, .15)
             p += delta
             p[2] = wrap(p[2])
-            sigma = max(1e-5, float(np.mean(error ** 2)))
-            covariance = h_inv * sigma
             if np.linalg.norm(delta[:2]) < self.c["convergence_thresh_trans"] and abs(delta[2]) < self.c["convergence_thresh_rot"]:
                 converged = True
                 break
         distance, _ = self.tree.query(transform(scan, p))
         thresh = self._eval_thresholds(scan)
         valid = distance < thresh
+        mappable = distance < self.c["optimization_distance"]
+        unmappable_ratio = float(1.0 - np.mean(mappable))
+        mappable_inlier_ratio = float(np.mean(valid[mappable])) if mappable.sum() >= 6 else 0.0
         rmse = np.sqrt(np.mean(distance[valid] ** 2)) if valid.any() else float("inf")
-        return Match(p, float(rmse), float(valid.mean()), covariance, converged, it, degenerate, min_eig)
+        return Match(p, float(rmse), float(valid.mean()), covariance, converged, it,
+                     degenerate, min_eig, unmappable_ratio, mappable_inlier_ratio)
 
 
 class BranchAndBoundRelocalizer:
@@ -232,6 +241,7 @@ class FixedLagSmoother:
     """SE2 fixed-lag smoother with analytic Jacobians and Schur-complement marginalization."""
     _ODOM_SIGMA = np.array([.07, .07, .035])
     _INIT_SIGMA = np.array([.02, .02, .015])
+    _PRIOR_MIN_STD = np.array([.025, .025, .01])
 
     def __init__(self, lag=3., max_frames=12, max_iterations=8, huber_delta=2.0):
         self.lag, self.max_frames = lag, max_frames
@@ -248,11 +258,19 @@ class FixedLagSmoother:
         self._marg_b = None
         self._marg_pose = None
 
-    @staticmethod
-    def _prior_inv_var(covariance):
-        std = np.clip(np.sqrt(np.maximum(np.diag(covariance), 1e-6)),
-                      [.025, .025, .01], [.20, .20, .10])
-        return 1.0 / (std ** 2)
+    @classmethod
+    def _prior_info(cls, covariance):
+        """Build full 3x3 information matrix preserving degenerate directions without upper clamping."""
+        cov = np.asarray(covariance, float)
+        cov = 0.5 * (cov + cov.T)
+        # Floor covariance along each coordinate axis to avoid overconfident ICP priors,
+        # while leaving large degenerate-direction eigenvalues unclamped.
+        cov_floored = cov + np.diag(cls._PRIOR_MIN_STD ** 2)
+        eigvals, eigvecs = np.linalg.eigh(cov_floored)
+        eigvals = np.maximum(eigvals, 1e-6)
+        info = (eigvecs * (1.0 / eigvals)) @ eigvecs.T
+        sqrt_info = (eigvecs * (1.0 / np.sqrt(eigvals))) @ eigvecs.T
+        return 0.5 * (info + info.T), sqrt_info
 
     def _marginalize_oldest(self):
         """Eliminate frame 0 into an exact 3x3 Schur-complement prior on frame 1."""
@@ -272,12 +290,12 @@ class FixedLagSmoother:
             b0 += self._marg_b + self._marg_h @ dx0
 
         if f0["prior"] is not None:
-            inv_var = self._prior_inv_var(f0["cov"])
+            info, sqrt_info = self._prior_info(f0["cov"])
             r = _se2_boxminus(p0, f0["prior"])
-            w = _huber_weight(r * np.sqrt(inv_var), self.huber_delta)
-            w_inv = w * inv_var
-            h00 += np.diag(w_inv)
-            b0 += w_inv * r
+            w = _huber_weight(sqrt_info @ r, self.huber_delta)
+            w_info = w * info
+            h00 += w_info
+            b0 += w_info @ r
 
         r_od, j0, j1 = _se2_odom_residual_jacobians(p0, p1, f1["delta"])
         inv_var_od = 1.0 / (self._ODOM_SIGMA ** 2)
@@ -341,12 +359,12 @@ class FixedLagSmoother:
                     g[sp] += j0.T @ (w_mat @ r)
                     g[si] += j1.T @ (w_mat @ r)
                 if f["prior"] is not None:
-                    inv_var = self._prior_inv_var(f["cov"])
+                    info, sqrt_info = self._prior_info(f["cov"])
                     r = _se2_boxminus(poses[i], f["prior"])
-                    w = _huber_weight(r * np.sqrt(inv_var), self.huber_delta)
-                    w_inv = w * inv_var
-                    h[si, si] += np.diag(w_inv)
-                    g[si] += w_inv * r
+                    w = _huber_weight(sqrt_info @ r, self.huber_delta)
+                    w_info = w * info
+                    h[si, si] += w_info
+                    g[si] += w_info @ r
 
             h[np.diag_indices_from(h)] += 1e-6
             step = -np.linalg.solve(h, g).reshape(n, 3)
@@ -368,29 +386,43 @@ class LocalizationMonitor:
         self.recovery_since = None
         self.last_timestamp = None
 
+    def _effective_inlier_ratio(self, match):
+        """Use mappable-point inlier ratio when unmappable occlusion stays within monitor threshold."""
+        unmap_th = float(self.c.get("unmappable_ratio_th", 0.3))
+        if match.unmappable_ratio <= unmap_th and match.mappable_inlier_ratio > 0.0:
+            return match.mappable_inlier_ratio
+        return match.inlier_ratio
+
     def update(self, stamp, match, global_inserted, speed=0., angular_speed=0.):
-        valid = match.rmse <= self.c["matching_error_th"] and match.inlier_ratio >= self.c["inlier_ratio_th"]
+        eff_ratio = self._effective_inlier_ratio(match)
+        unmap_ok = match.unmappable_ratio <= float(self.c.get("unmappable_ratio_th", 0.3))
+        valid = (match.rmse <= self.c["matching_error_th"]
+                 and eff_ratio >= self.c["inlier_ratio_th"]
+                 and unmap_ok)
         if not np.isfinite(stamp) or (self.last_timestamp is not None and stamp <= self.last_timestamp):
             self.state = "lost"
             self.recovery_since = None
             return self.state
-        stale = self.last_timestamp is not None and stamp-self.last_timestamp > self.c["odom_update_time_limit"]
+        stale = self.last_timestamp is not None and stamp - self.last_timestamp > self.c["odom_update_time_limit"]
         self.last_timestamp = stamp
         self.history.append((stamp, valid))
-        while self.history and stamp-self.history[0][0] > self.c["matching_error_check_duration"]:
+        while self.history and stamp - self.history[0][0] > self.c["matching_error_check_duration"]:
             self.history.popleft()
-        bad_fraction = 1-np.mean([v for _, v in self.history])
+        bad_fraction = 1 - np.mean([v for _, v in self.history])
         excessive = speed > self.c["vel_linear_limit"] or angular_speed > self.c["vel_angular_limit"]
         if stale or excessive or (not valid and bad_fraction >= self.c["matching_error_frac_th"]):
             self.state = "lost"
             self.recovery_since = None
-        strict = match.rmse <= self.c["recovery_matching_error_th"] and match.inlier_ratio >= self.c["recovery_inlier_ratio_th"] and global_inserted
+        strict = (match.rmse <= self.c["recovery_matching_error_th"]
+                  and eff_ratio >= self.c["recovery_inlier_ratio_th"]
+                  and unmap_ok
+                  and global_inserted)
         if self.state in ("initializing", "lost", "recovering"):
             if strict:
                 if self.recovery_since is None:
                     self.recovery_since = stamp
                 self.state = "recovering"
-                if stamp-self.recovery_since >= self.c["recovery_judge_duration"]:
+                if stamp - self.recovery_since >= self.c["recovery_judge_duration"]:
                     self.state = "tracking"
             else:
                 self.recovery_since = None
@@ -428,22 +460,26 @@ class Localizer:
                     "reason": "nonmonotonic_timestamp"}
         delta = np.asarray(odom_delta, float).copy()
         if imu_delta_yaw is not None:
-            delta[2] = wrap(delta[2] + .8*float(wrap(imu_delta_yaw-delta[2])))
+            delta[2] = wrap(delta[2] + .8 * float(wrap(imu_delta_yaw - delta[2])))
         prediction = compose(self.pose, delta)
         match = self.icp.align(scan_points, prediction)
         gate = self.config["static_map_registration"]
-        admitted = match.inlier_ratio >= gate["valid_global_registration_ratio_thresh"] and match.rmse <= gate["valid_global_registration_matching_error_thresh"]
-        # Original map-block unmappable metric is not available in this planar map.
-        self.streak = self.streak+1 if admitted else 0
+        unmap_limit = float(gate.get("valid_global_registration_unmappable_ratio_thresh", 0.7))
+        eff_ratio = match.mappable_inlier_ratio if (match.unmappable_ratio <= unmap_limit and match.mappable_inlier_ratio > 0.0) else match.inlier_ratio
+        admitted = (eff_ratio >= gate["valid_global_registration_ratio_thresh"]
+                    and match.rmse <= gate["valid_global_registration_matching_error_thresh"]
+                    and match.unmappable_ratio <= unmap_limit)
+        self.streak = self.streak + 1 if admitted else 0
         inserted = self.streak >= gate["admission_required_consecutive_success"]
         self.pose = self.smoother.add(timestamp, prediction, delta,
                                      match.pose if inserted else None, match.covariance)
-        dt = timestamp-self.last_stamp if self.last_stamp is not None else .1
-        state = self.monitor.update(timestamp, match, inserted, np.linalg.norm(delta[:2])/dt, abs(delta[2])/dt)
+        dt = timestamp - self.last_stamp if self.last_stamp is not None else .1
+        state = self.monitor.update(timestamp, match, inserted, np.linalg.norm(delta[:2]) / dt, abs(delta[2]) / dt)
         self.last_stamp = timestamp
         return {"pose": self.pose.copy(), "state": state, "rmse": match.rmse,
-                "inlier_ratio": match.inlier_ratio, "converged": match.converged,
-                "degenerate": match.degenerate, "min_eigenvalue": match.min_eigenvalue,
+                "inlier_ratio": match.inlier_ratio, "unmappable_ratio": match.unmappable_ratio,
+                "converged": match.converged, "degenerate": match.degenerate,
+                "min_eigenvalue": match.min_eigenvalue,
                 "global_inserted": inserted, "accepted_frames": self.streak}
 
     def relocalize(self, scan, bounds=None, **kwargs):

@@ -70,6 +70,33 @@ def _grid_with_observed_obstacles(base_grid, observed_xy, inflate_cells=1):
     return GridMap(occ, base_grid.resolution, base_grid.origin, base_grid.unknown)
 
 
+def _novel_obstacles(base_grid, observed_xy, static_margin=0.25):
+    """Filter live observations to unmapped obstacles away from static walls."""
+    if not len(observed_xy):
+        return np.empty((0, 2))
+    q = base_grid.indices(observed_xy)
+    h, w = base_grid.occupied.shape
+    valid = (q[:, 0] >= 0) & (q[:, 0] < w) & (q[:, 1] >= 0) & (q[:, 1] < h)
+    if not valid.any():
+        return np.empty((0, 2))
+    pts = observed_xy[valid]
+    qv = q[valid]
+    return pts[base_grid.clearance[qv[:, 1], qv[:, 0]] > static_margin]
+
+
+def _path_obstructed(path, pose, novel_obs, lookahead=4.5, clearance=0.55):
+    """Return True if the upcoming reference path intersects novel obstacles."""
+    if not len(path) or not len(novel_obs):
+        return False
+    nearest = int(np.argmin(np.linalg.norm(path[:, :2] - pose[:2], axis=1)))
+    ahead = path[nearest:, :2]
+    window = ahead[np.linalg.norm(ahead - pose[:2], axis=1) <= lookahead]
+    if not len(window):
+        return False
+    d_obs = np.linalg.norm(window[:, None, :] - novel_obs[None, :, :], axis=2)
+    return bool(np.min(d_obs) < clearance)
+
+
 def run_navigation(scenario="baseline", output="results/baseline", seed=7, max_steps=1000):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -99,6 +126,7 @@ def run_navigation(scenario="baseline", output="results/baseline", seed=7, max_s
     dynamic_seen = 0
     dynamic_replans = 0
     blocked_streak = 0
+    path_blocked_streak = 0
     last_replan_stamp = -10.0
     for i in range(max_steps):
         stamp = i * dt
@@ -137,23 +165,26 @@ def run_navigation(scenario="baseline", output="results/baseline", seed=7, max_s
         obstacles = np.vstack([map_points, measured_obstacles, terrain_obstacles])
         if result["state"] == "tracking" and len(scan) >= 6:
             command = controller.command(estimate, path, obstacles, dt)
-            if controller.state == "blocked":
-                blocked_streak += 1
-                if blocked_streak >= 4 and stamp - last_replan_stamp >= 2.0:
-                    live_obs = np.vstack([measured_obstacles, terrain_obstacles]) if len(terrain_obstacles) else measured_obstacles
-                    dyn_grid = _grid_with_observed_obstacles(grid, live_obs, inflate_cells=1)
-                    detour = HybridAStar(dyn_grid, config={"max_expansions": 6000}).plan(estimate, goal)
-                    last_replan_stamp = stamp
-                    if len(detour):
-                        path = detour
-                        dynamic_replans += 1
-                        blocked_streak = 0
-                        command = controller.command(estimate, path, obstacles, dt)
-            else:
-                blocked_streak = 0
+            live_obs = np.vstack([measured_obstacles, terrain_obstacles]) if len(terrain_obstacles) else measured_obstacles
+            novel_obs = _novel_obstacles(grid, live_obs)
+            blocked_streak = blocked_streak + 1 if controller.state == "blocked" else 0
+            path_blocked_streak = (
+                path_blocked_streak + 1 if _path_obstructed(path, estimate, novel_obs) else 0
+            )
+            if (blocked_streak >= 4 or path_blocked_streak >= 3) and stamp - last_replan_stamp >= 2.0:
+                dyn_grid = _grid_with_observed_obstacles(grid, novel_obs if len(novel_obs) else live_obs, inflate_cells=1)
+                detour = HybridAStar(dyn_grid, config={"max_expansions": 6000}).plan(estimate, goal)
+                last_replan_stamp = stamp
+                if len(detour):
+                    path = detour
+                    dynamic_replans += 1
+                    blocked_streak = 0
+                    path_blocked_streak = 0
+                    command = controller.command(estimate, path, obstacles, dt)
         else:
             command = np.zeros(3)
             blocked_streak = 0
+            path_blocked_streak = 0
         if scenario == "dynamic" and 11. <= stamp < 24. and controller.state == "blocked":
             dynamic_seen += 1
         truth = plant.truth.copy()

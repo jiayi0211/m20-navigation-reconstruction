@@ -85,6 +85,8 @@ def pose_matrix(vector):
 
 
 class PointToPlaneICP:
+    _DEGENERATE_VAR = 1e4
+
     def __init__(self, map_points, max_iterations=20, max_correspondence=.667,
                  evaluation_distance=.3, eval_dynamic=True, eval_z_range_coeff=0.00135,
                  eval_max_distance=1.0, degeneracy_eigen_thresh=1.0):
@@ -120,7 +122,9 @@ class PointToPlaneICP:
         converged = False
         degenerate = False
         min_eig = 0.0
-        h = np.eye(6) * 1e-8
+        h = np.zeros((6, 6))
+        eigvals = np.zeros(6)
+        eigvecs = np.eye(6)
         iteration = 0
         for iteration in range(1, self.iterations + 1):
             world = transform3d(scan, pose)
@@ -165,7 +169,13 @@ class PointToPlaneICP:
         mask = distance < thresh
         rmse = float(np.sqrt(np.mean(distance[mask] ** 2))) if mask.any() else float("inf")
         h_reg = h + np.eye(6) * 1e-8
-        covariance = np.linalg.pinv(h_reg) * max(1e-6, rmse ** 2) if np.isfinite(rmse) else np.eye(6) * 1e6
+        if np.isfinite(rmse) and np.any(eigvals >= self.degeneracy_eigen_thresh):
+            sigma2 = max(1e-6, rmse ** 2)
+            observ = eigvals >= self.degeneracy_eigen_thresh
+            var_eigs = np.where(observ, sigma2 / np.maximum(eigvals, 1e-8), self._DEGENERATE_VAR)
+            covariance = (eigvecs * var_eigs) @ eigvecs.T
+        else:
+            covariance = np.eye(6) * self._DEGENERATE_VAR
         return dict(pose=pose, rmse=rmse, inlier_ratio=float(mask.mean()) if len(mask) else 0.,
                     covariance=covariance, converged=converged, iterations=iteration,
                     condition_number=float(np.linalg.cond(h_reg)),
@@ -222,8 +232,8 @@ class BBS3D:
 
     def search(self, scan, trans_bounds=None, roll_bounds=(-0.02, 0.02), pitch_bounds=(-0.02, 0.02),
                yaw_bounds=(-np.pi, np.pi), rp_step=0.02, yaw_step=np.deg2rad(10.0),
-               score_threshold=0.0, timeout=15.0, max_nodes=80000, max_scan_points=250,
-               refine_icp=True, cancel=None):
+               score_threshold=0.1, timeout=15.0, max_nodes=80000, max_scan_points=250,
+               refine_icp=True, refine_max_rmse=0.25, refine_min_inlier_ratio=0.5, cancel=None):
         start = time.monotonic()
         scan = np.asarray(scan, float).reshape(-1, 3)
         scan = scan[np.isfinite(scan).all(axis=1)]
@@ -263,7 +273,8 @@ class BBS3D:
         top_level = self.max_level - 1
         top_res = self.min_res * (1 << top_level)
         counts = np.maximum(1, np.ceil((hi - lo + 1e-9) / top_res).astype(int))
-        min_score_int = int(np.floor(score_threshold * len(sub)))
+        # Always require at least 1 matched voxel so zero-overlap scans can never report success.
+        min_score_int = max(1, int(np.ceil(score_threshold * len(sub))))
 
         serial = itertools.count()
         heap = []
@@ -315,12 +326,13 @@ class BBS3D:
                     if upper > best_score:
                         heapq.heappush(heap, (-upper, next_level, next(serial), ri, child_min))
 
-        score = max(0, best_score) / len(sub)
+        matched_score = max(0, best_score) / len(sub) if best_pose is not None else 0.0
+        coarse_ok = best_pose is not None and reason != "cancelled" and best_score >= min_score_int
         result = {
-            "success": best_pose is not None and reason != "cancelled" and score >= score_threshold,
-            "reason": reason,
+            "success": bool(coarse_ok),
+            "reason": reason if coarse_ok else ("no_match" if best_pose is None and reason == "exhausted" else reason),
             "pose": best_pose,
-            "score": float(score),
+            "score": float(matched_score),
             "nodes": nodes,
             "elapsed_s": time.monotonic() - start,
             "optimal_on_lattice": not heap and reason == "exhausted",
@@ -332,6 +344,13 @@ class BBS3D:
             result["pose"] = refined["pose"]
             result["rmse"] = refined["rmse"]
             result["inlier_ratio"] = refined["inlier_ratio"]
+            icp_ok = (np.isfinite(refined["rmse"])
+                      and refined["rmse"] <= refine_max_rmse
+                      and refined["inlier_ratio"] >= refine_min_inlier_ratio)
+            result["success"] = bool(icp_ok)
+            if not icp_ok:
+                result["pose"] = None
+                result["reason"] = "icp_rejected"
         return result
 
 
@@ -375,6 +394,7 @@ class PoseGraph6D:
     """Fixed-window SE3 pose graph with analytic Jacobians and Schur marginalization."""
     _REL_SIGMA = np.array([.07] * 3 + [.035] * 3)
     _INIT_SIGMA = np.array([.02] * 3 + [.01] * 3)
+    _PRIOR_MIN_STD = np.array([.01] * 6)
 
     def __init__(self, window=8, max_iterations=8, huber_delta=1.0):
         self.window = window
@@ -391,10 +411,15 @@ class PoseGraph6D:
         self._marg_b = None
         self._marg_pose = None
 
-    @staticmethod
-    def _prior_inv_var(cov):
-        sigma = np.clip(np.sqrt(np.maximum(np.diag(cov), 1e-6)), .01, .2)
-        return 1.0 / (sigma ** 2)
+    @classmethod
+    def _prior_info(cls, cov):
+        cov = np.asarray(cov, float)
+        cov = 0.5 * (cov + cov.T) + np.diag(cls._PRIOR_MIN_STD ** 2)
+        eigvals, eigvecs = np.linalg.eigh(cov)
+        eigvals = np.maximum(eigvals, 1e-6)
+        info = (eigvecs * (1.0 / eigvals)) @ eigvecs.T
+        sqrt_info = (eigvecs * (1.0 / np.sqrt(eigvals))) @ eigvecs.T
+        return 0.5 * (info + info.T), sqrt_info
 
     def _marginalize_oldest(self):
         f0, f1 = self.frames[0], self.frames[1]
@@ -411,12 +436,12 @@ class PoseGraph6D:
             b0 += self._marg_b + self._marg_h @ dx0
 
         if f0["map_prior"] is not None:
-            inv_var = self._prior_inv_var(f0["cov"])
+            info, sqrt_info = self._prior_info(f0["cov"])
             r, jp = _se3_prior_residual_jacobian(p0, f0["map_prior"])
-            w = _huber_weight_6d(r * np.sqrt(inv_var), self.huber_delta)
-            w_mat = np.diag(w * inv_var)
-            h00 += jp.T @ w_mat @ jp
-            b0 += jp.T @ (w_mat @ r)
+            w = _huber_weight_6d(sqrt_info @ r, self.huber_delta)
+            w_info = w * info
+            h00 += jp.T @ w_info @ jp
+            b0 += jp.T @ (w_info @ r)
 
         if f1["relative"] is not None:
             r_rel, j0, j1 = _se3_relative_residual_jacobians(p0, p1, f1["relative"])
@@ -479,12 +504,12 @@ class PoseGraph6D:
                     g[sp] += j0.T @ (w_mat @ r)
                     g[si] += j1.T @ (w_mat @ r)
                 if f["map_prior"] is not None:
-                    inv_var = self._prior_inv_var(f["cov"])
+                    info, sqrt_info = self._prior_info(f["cov"])
                     r, jp = _se3_prior_residual_jacobian(poses[i], f["map_prior"])
-                    w = _huber_weight_6d(r * np.sqrt(inv_var), self.huber_delta)
-                    w_mat = np.diag(w * inv_var)
-                    h[si, si] += jp.T @ w_mat @ jp
-                    g[si] += jp.T @ (w_mat @ r)
+                    w = _huber_weight_6d(sqrt_info @ r, self.huber_delta)
+                    w_info = w * info
+                    h[si, si] += jp.T @ w_info @ jp
+                    g[si] += jp.T @ (w_info @ r)
 
             h[np.diag_indices_from(h)] += 1e-6
             steps = -np.linalg.solve(h, g).reshape(n, 6)
@@ -568,7 +593,8 @@ class Localizer6D:
             meas_pose[:3, 3] - self.state.position,
             Rotation.from_matrix(self.state.rotation.T @ meas_pose[:3, :3]).as_rotvec(),
         ]
-        r_mat = np.diag(np.clip(np.diag(meas_cov), 1e-5, 0.05))
+        # Preserve full covariance structure (including large degenerate eigenvalues).
+        r_mat = 0.5 * (meas_cov + meas_cov.T) + np.eye(6) * 1e-5
         s = h @ self.cov @ h.T + r_mat
         k = np.linalg.solve(s, (self.cov @ h.T).T).T
         dx = k @ innov

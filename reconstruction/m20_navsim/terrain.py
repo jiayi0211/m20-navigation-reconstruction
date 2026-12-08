@@ -1,6 +1,5 @@
 """2.5D elevation and traversability reconstruction, with explicit unknowns."""
 import numpy as np
-from scipy import ndimage
 import yaml
 from .maps import ROOT
 
@@ -34,15 +33,23 @@ class ElevationTraversability:
         count = np.zeros(shape, int)
         if len(q):
             ids = q[:, 1] * cols + q[:, 0]
-            order = np.argsort(ids)
-            starts = np.r_[0, np.flatnonzero(np.diff(ids[order])) + 1, len(ids)]
-            for a, b in zip(starts[:-1], starts[1:]):
-                selected = order[a:b]
-                y, x = q[selected[0], 1], q[selected[0], 0]
-                zs = points[selected, 2]
-                height[y, x] = np.percentile(zs, 15)
-                top[y, x] = zs.max()
-                count[y, x] = b - a
+            zs = points[:, 2]
+            # Single C-level lexsort by (cell_id, z) replaces per-cell np.percentile loops.
+            order = np.lexsort((zs, ids))
+            ids_s = ids[order]
+            zs_s = zs[order]
+            starts = np.r_[0, np.flatnonzero(np.diff(ids_s)) + 1, len(ids_s)]
+            cell_counts = np.diff(starts)
+            cell_ids = ids_s[starts[:-1]]
+            cy, cx = np.divmod(cell_ids, cols)
+            pos = 0.15 * (cell_counts - 1)
+            lo = np.floor(pos).astype(int)
+            hi = np.ceil(pos).astype(int)
+            frac = pos - lo
+            base = starts[:-1]
+            height[cy, cx] = zs_s[base + lo] * (1.0 - frac) + zs_s[base + hi] * frac
+            top[cy, cx] = zs_s[starts[1:] - 1]
+            count[cy, cx] = cell_counts
 
         observed = count > 0
         slope, roughness, step = (np.full(shape, np.nan) for _ in range(3))
