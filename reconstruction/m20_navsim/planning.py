@@ -7,6 +7,7 @@ import itertools
 from pathlib import Path
 import numpy as np
 import yaml
+from scipy import ndimage
 from scipy.spatial import cKDTree
 from .geometry import wrap, rotation, untransform, integrate
 from .maps import ROOT, GridMap
@@ -26,6 +27,16 @@ class HybridAStar:
         self.width = self.c.get("robot_width", .50)
         self._free_cache = {}
 
+    def _footprint_free_cached(self, p):
+        q = self.map.indices(p[:2])
+        yaw_bin = int(np.floor((float(wrap(p[2])) + np.pi) / (np.pi / 36))) % 72
+        key = (int(q[0]), int(q[1]), yaw_bin)
+        hit = self._free_cache.get(key)
+        if hit is None:
+            hit = self.map.footprint_free(p, self.length, self.width)
+            self._free_cache[key] = hit
+        return hit
+
     def _key(self, p, direction=1):
         # Preserve continuous pose in each node, quantize only the visited key.
         q = np.floor((p[:2] - self.map.origin) / max(self.map.resolution, .2)).astype(int)
@@ -33,7 +44,6 @@ class HybridAStar:
 
     def _guide(self, goal):
         """2D obstacle-aware guide; weighted search is intentionally nonoptimal."""
-        from scipy import ndimage
         occ = self.map.clearance < self.width / 2 + .06
         h, w = occ.shape
         q = self.map.indices(goal[:2])
@@ -64,7 +74,7 @@ class HybridAStar:
         states = []
         for _ in range(n):
             p = integrate(p, [direction, 0., direction * curvature], abs(delta))
-            if not self.map.footprint_free(p, self.length, self.width):
+            if not self._footprint_free_cached(p):
                 return None
             states.append(p)
         return np.array(states)
@@ -137,7 +147,12 @@ class HybridAStar:
 
 
 class TemplatePlanner:
-    """Select actual vendor trajectories; return body vx, vy, yaw-rate."""
+    """Select actual vendor trajectories; return body vx, vy, yaw-rate.
+
+    Uses a 2-circle covering footprint for the 0.84m x 0.50m quadruped body,
+    local ROI distance-field screening with exact local-KDTree top-K verification,
+    and linear-deceleration braking checks.
+    """
     def __init__(self, config=None):
         self.c = load_config("opt/robot/share/planner/config/localplanner.yaml")
         self.c.update(config or {})
@@ -154,67 +169,197 @@ class TemplatePlanner:
         self.last = np.zeros(3)
         self.selected_id = 1215
         self.state = "idle"
-        self.radius = self.c.get("collision_radius", np.hypot(.84, .50)/2 + .06)
         self.times = np.linspace(.1, 1., 10)
 
-    def _safe(self, pose, cmd, obstacle_tree):
+        # Two-circle covering of the 0.84m x 0.50m rectangular body (+ margin).
+        self.robot_length = float(self.c.get("robot_length", .84))
+        self.robot_width = float(self.c.get("robot_width", .50))
+        self.footprint_margin = float(self.c.get("footprint_margin", .04))
+        if "collision_radius" in (config or {}):
+            self._circle_offsets = np.array([0.0])
+            self.radius = float(self.c["collision_radius"])
+        else:
+            half_seg = self.robot_length / 4.0
+            self._circle_offsets = np.array([-half_seg, half_seg])
+            self.radius = float(np.hypot(half_seg, self.robot_width / 2.0) + self.footprint_margin)
+
+        # Precompute velocity-valid subset and exact 2-circle body-frame centers.
+        vel_mask = ((self.velocity[:, 0] <= self.c["maxSpeedX"]) &
+                    (self.velocity[:, 0] >= -.2) &
+                    (np.abs(self.velocity[:, 1]) <= self.c["maxSpeedY"]) &
+                    (np.abs(self.velocity[:, 2]) <= self.c["maxTheta"]))
+        self._valid_ids = np.flatnonzero(vel_mask)
+        self._valid_ends = self.ends[self._valid_ids]
+        self._valid_yaws = self.yaws[self._valid_ids]
+        self._valid_vel = self.velocity[self._valid_ids]
+        valid_pts = self.points[self._valid_ids]  # (M, 10, 2)
+        # Verified: e[:, 3] == wz * 1.0, so heading at t_k is t_k * wz.
+        step_yaws = self._valid_vel[:, 2:3] * self.times[None, :]  # (M, 10)
+        headings = np.stack([np.cos(step_yaws), np.sin(step_yaws)], axis=-1)  # (M, 10, 2)
+        circles = [valid_pts + off * headings for off in self._circle_offsets]
+        self._circle_pts = np.concatenate(circles, axis=1)  # (M, 10*C, 2)
+        self._max_reach = float(np.linalg.norm(self._circle_pts, axis=-1).max()) if len(self._valid_ids) else 2.0
+        self._edt_res = float(self.c.get("local_edt_resolution", .05))
+        self._verify_top_k = int(self.c.get("verify_top_k", 12))
+
+    def _footprint_centers(self, poses):
+        """Return world-frame circle centers for an array of SE2 poses (N, 3)."""
+        poses = np.atleast_2d(poses)
+        if len(self._circle_offsets) == 1 and self._circle_offsets[0] == 0.0:
+            return poses[:, :2]
+        headings = np.c_[np.cos(poses[:, 2]), np.sin(poses[:, 2])]
+        return np.vstack([poses[:, :2] + off * headings for off in self._circle_offsets])
+
+    def _local_obstacles(self, pose, obstacles):
+        if len(obstacles) == 0:
+            return obstacles
+        roi = self._max_reach + self.radius + 1.0
+        diff = np.abs(obstacles - pose[:2])
+        return obstacles[(diff[:, 0] <= roi) & (diff[:, 1] <= roi)]
+
+    def _local_edt(self, pose, local_obs):
+        """Build a fast local Euclidean distance field centered on pose[:2]."""
+        res = self._edt_res
+        roi = self._max_reach + self.radius + 0.9
+        half = int(np.ceil(roi / res))
+        size = 2 * half + 1
+        occ = np.zeros((size, size), dtype=bool)
+        if len(local_obs):
+            idx = np.rint((local_obs - pose[:2]) / res).astype(int) + half
+            valid = (idx[:, 0] >= 0) & (idx[:, 0] < size) & (idx[:, 1] >= 0) & (idx[:, 1] < size)
+            occ[idx[valid, 1], idx[valid, 0]] = True
+        if not occ.any():
+            return np.full((size, size), roi + 1.0), half
+        return ndimage.distance_transform_edt(~occ) * res, half
+
+    def _safe(self, pose, cmd, obstacle_tree, dt=.1):
+        """Verify 2-circle footprint safety over reaction step + linear-deceleration braking."""
         if obstacle_tree is None:
             return True
-        # Test the returned command including braking distance, not just the selected template.
-        duration = max(1., np.linalg.norm(cmd[:2]) / max(.1, self.c.get("brake_acceleration", 1.)))
-        poses = np.array([integrate(pose, cmd, t) for t in np.arange(0., duration+.025, .025)])
-        return np.min(obstacle_tree.query(poses[:, :2])[0]) > self.radius
+        speed = float(np.linalg.norm(cmd[:2]))
+        yaw_rate = abs(float(cmd[2]))
+        brake_acc = max(.1, float(self.c.get("brake_acceleration", 1.0)))
+        brake_w = max(.2, float(self.c.get("brake_angular_acceleration", 1.5)))
+        t_brake = max(speed / brake_acc, yaw_rate / brake_w, .25)
+        step_dt = .05
+        cur = np.asarray(pose, float).copy()
+        poses = [cur.copy()]
+        # Reaction interval at commanded velocity.
+        n_react = max(1, int(np.ceil(dt / step_dt)))
+        dt_r = dt / n_react
+        for _ in range(n_react):
+            cur = integrate(cur, cmd, dt_r)
+            poses.append(cur.copy())
+        # Linear deceleration to full stop.
+        n_brake = max(1, int(np.ceil(t_brake / step_dt)))
+        dt_b = t_brake / n_brake
+        for k in range(n_brake):
+            scale = max(0.0, 1.0 - (k + 0.5) / n_brake)
+            cur = integrate(cur, cmd * scale, dt_b)
+            poses.append(cur.copy())
+        centers = self._footprint_centers(np.asarray(poses))
+        return float(np.min(obstacle_tree.query(centers)[0])) > self.radius
 
     def command(self, pose, path, obstacles, dt=.1):
-        pose, path = np.asarray(pose), np.asarray(path)
-        obstacles = np.asarray(obstacles).reshape(-1, 2)
-        tree = cKDTree(obstacles) if len(obstacles) else None
+        pose, path = np.asarray(pose, float), np.asarray(path, float)
+        obstacles = np.asarray(obstacles, float).reshape(-1, 2)
+        local_obs = self._local_obstacles(pose, obstacles)
+        tree = cKDTree(local_obs) if len(local_obs) else None
         if len(path) == 0:
             self.state, self.last = "no_path", np.zeros(3)
             return self.last.copy()
-        distance = np.linalg.norm(path[-1, :2]-pose[:2])
-        yaw_error = float(wrap(path[-1, 2]-pose[2]))
+        distance = float(np.linalg.norm(path[-1, :2] - pose[:2]))
+        yaw_error = float(wrap(path[-1, 2] - pose[2]))
         if distance < self.c["xy_tolerance"]:
-            cmd = np.array([0., 0., np.clip(1.5*yaw_error, -.7, .7)])
+            cmd = np.array([0., 0., np.clip(1.5 * yaw_error, -.7, .7)])
             self.state = "final_yaw"
             if abs(yaw_error) < self.c["yaw_tolerance"]:
                 cmd[:] = 0
                 self.state = "done"
         elif distance < self.c["dwa_fine_tune_distance"]:
             target = untransform(path[-1:, :2], pose)[0]
-            cmd = np.r_[np.clip(target, [-.4,-.3], [.4,.3]), np.clip(yaw_error, -.6, .6)]
+            cmd = np.r_[np.clip(target, [-.4, -.3], [.4, .3]), np.clip(yaw_error, -.6, .6)]
             self.state = "fine_tune"
         else:
-            nearest = int(np.argmin(np.linalg.norm(path[:, :2]-pose[:2], axis=1)))
+            nearest = int(np.argmin(np.linalg.norm(path[:, :2] - pose[:2], axis=1)))
             remaining = path[nearest:]
             distance_along = np.r_[0., np.cumsum(np.linalg.norm(np.diff(remaining[:, :2], axis=0), axis=1))]
             lookahead = min(self.c["lookAheadDis"], distance_along[-1])
             target_index = int(np.searchsorted(distance_along, lookahead))
-            target = untransform(remaining[target_index:target_index+1, :2], pose)[0]
+            target = untransform(remaining[target_index:target_index + 1, :2], pose)[0]
             bearing = np.arctan2(target[1], target[0])
-            cost = self.c["weight_goal"] * np.linalg.norm(self.ends-target, axis=1)
-            cost += self.c["weight_yaw"] * np.abs(wrap(self.yaws-bearing))
-            cost += self.c["weight_spdy"] * np.abs(self.velocity[:, 1])
-            cost += .10 * np.linalg.norm(self.velocity-self.last, axis=1)
-            valid = (self.velocity[:, 0] <= self.c["maxSpeedX"]) & (self.velocity[:, 0] >= -.2)
-            valid &= np.abs(self.velocity[:, 1]) <= self.c["maxSpeedY"]
-            valid &= np.abs(self.velocity[:, 2]) <= self.c["maxTheta"]
-            if tree is not None:
-                # Exact template coordinates, conservative circumscribed robot footprint.
-                world = self.points @ rotation(pose[2]).T + pose[:2]
-                clearance = tree.query(world.reshape(-1, 2))[0].reshape(4641, 10).min(axis=1)
-                valid &= clearance > self.radius
-                cost += self.c["weight_ob1"] * np.maximum(0., .9-clearance)
-                cost += self.c["weight_ob2"] * np.maximum(0., .7-clearance)
-                cost += self.c["weight_ob3"] * np.maximum(0., .6-clearance)
-            cost[~valid] = np.inf
-            self.selected_id = int(np.argmin(cost))
-            cmd = self.velocity[self.selected_id].copy() if np.isfinite(cost[self.selected_id]) else np.zeros(3)
-            self.state = "track" if np.isfinite(cost[self.selected_id]) else "blocked"
-        # Vendor x_acc_increment is per control cycle. Apply symmetrical simulation limit.
-        inc = self.c["x_acc_increment"] * dt / .1
-        cmd[:2] = np.clip(cmd[:2], self.last[:2]-inc, self.last[:2]+inc)
-        if not self._safe(pose, cmd, tree):
+
+            base_cost = self.c["weight_goal"] * np.linalg.norm(self._valid_ends - target, axis=1)
+            base_cost += self.c["weight_yaw"] * np.abs(wrap(self._valid_yaws - bearing))
+            base_cost += self.c["weight_spdy"] * np.abs(self._valid_vel[:, 1])
+            base_cost += .10 * np.linalg.norm(self._valid_vel - self.last, axis=1)
+
+            if tree is not None and len(self._valid_ids):
+                rot_t = rotation(pose[2]).T
+                # Stage 1: Fast local EDT screening across all velocity-valid templates.
+                edt, half = self._local_edt(pose, local_obs)
+                res = self._edt_res
+                rel_pts = self._circle_pts @ rot_t  # (M, 10*C, 2) relative to pose[:2]
+                grid_idx = np.rint(rel_pts / res).astype(int) + half
+                size = edt.shape[0]
+                np.clip(grid_idx, 0, size - 1, out=grid_idx)
+                edt_clr = edt[grid_idx[:, :, 1], grid_idx[:, :, 0]].min(axis=1)
+                # Conservative half-cell diagonal buffer prevents false-negative pruning.
+                cell_diag = 0.5 * np.sqrt(2.0) * res
+                screened = edt_clr + cell_diag > self.radius
+
+                # Keep surface-clearance penalty bands equivalent to original thresholds.
+                ob1_th = self.radius + .35
+                ob2_th = self.radius + .15
+                ob3_th = self.radius + .05
+                est_cost = base_cost.copy()
+                est_cost += self.c["weight_ob1"] * np.maximum(0., ob1_th - edt_clr)
+                est_cost += self.c["weight_ob2"] * np.maximum(0., ob2_th - edt_clr)
+                est_cost += self.c["weight_ob3"] * np.maximum(0., ob3_th - edt_clr)
+                est_cost[~screened] = np.inf
+
+                # Stage 2: Exact local-KDTree 2-circle verification on top-K candidates.
+                finite = np.flatnonzero(np.isfinite(est_cost))
+                chosen_local = None
+                if len(finite):
+                    k = min(self._verify_top_k, len(finite))
+                    top_part = finite[np.argpartition(est_cost[finite], k - 1)[:k]]
+                    top_sorted = top_part[np.argsort(est_cost[top_part])]
+                    best_exact_cost = np.inf
+                    for idx in top_sorted:
+                        world_c = rel_pts[idx] + pose[:2]
+                        exact_clr = float(tree.query(world_c)[0].min())
+                        if exact_clr <= self.radius:
+                            continue
+                        exact_cost = float(base_cost[idx]
+                                           + self.c["weight_ob1"] * max(0., ob1_th - exact_clr)
+                                           + self.c["weight_ob2"] * max(0., ob2_th - exact_clr)
+                                           + self.c["weight_ob3"] * max(0., ob3_th - exact_clr))
+                        if exact_cost < best_exact_cost:
+                            best_exact_cost = exact_cost
+                            chosen_local = idx
+                if chosen_local is not None:
+                    self.selected_id = int(self._valid_ids[chosen_local])
+                    cmd = self._valid_vel[chosen_local].copy()
+                    self.state = "track"
+                else:
+                    cmd = np.zeros(3)
+                    self.state = "blocked"
+            elif len(self._valid_ids):
+                best_local = int(np.argmin(base_cost))
+                self.selected_id = int(self._valid_ids[best_local])
+                cmd = self._valid_vel[best_local].copy()
+                self.state = "track"
+            else:
+                cmd = np.zeros(3)
+                self.state = "blocked"
+
+        # Vendor x_acc_increment is per control cycle. Apply symmetric limits on vx, vy, and wz.
+        inc_xy = self.c["x_acc_increment"] * dt / .1
+        inc_w = self.c.get("w_acc_increment", .35) * dt / .1
+        cmd[:2] = np.clip(cmd[:2], self.last[:2] - inc_xy, self.last[:2] + inc_xy)
+        cmd[2] = float(np.clip(cmd[2], self.last[2] - inc_w, self.last[2] + inc_w))
+        if not self._safe(pose, cmd, tree, dt=dt):
             cmd = np.zeros(3)
             self.state = "blocked"
         self.last = cmd

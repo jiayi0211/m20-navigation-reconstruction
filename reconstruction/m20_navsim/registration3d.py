@@ -6,12 +6,67 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
-from scipy.optimize import least_squares
 
 
 def skew(x):
     a,b,c=x
     return np.array([[0.,-c,b],[c,0.,-a],[-b,a,0.]])
+
+
+def _so3_right_jacobian_inv(phi):
+    """Exact inverse right Jacobian of SO(3) at rotation vector phi."""
+    theta = float(np.linalg.norm(phi))
+    hat = skew(phi)
+    if theta < 1e-5:
+        return np.eye(3) + 0.5 * hat + (1.0 / 12.0) * (hat @ hat)
+    half_cot = 0.5 * (1.0 + np.cos(theta)) / (theta * np.sin(theta))
+    return np.eye(3) + 0.5 * hat + (1.0 / (theta * theta) - half_cot) * (hat @ hat)
+
+
+def _se3_boxminus(a, b):
+    """Decoupled translation + right-invariant SO(3) difference."""
+    return np.r_[a[:3, 3] - b[:3, 3], Rotation.from_matrix(b[:3, :3].T @ a[:3, :3]).as_rotvec()]
+
+
+def _se3_boxplus(pose, step):
+    out = pose.copy()
+    out[:3, 3] = pose[:3, 3] + step[:3]
+    out[:3, :3] = pose[:3, :3] @ Rotation.from_rotvec(step[3:]).as_matrix()
+    return out
+
+
+def _se3_prior_residual_jacobian(pose, prior):
+    r = _se3_boxminus(pose, prior)
+    j = np.eye(6)
+    j[3:, 3:] = _so3_right_jacobian_inv(r[3:])
+    return r, j
+
+
+def _se3_relative_residual_jacobians(a, b, rel):
+    """Residual of a^{-1} b vs rel and exact Jacobians w.r.t. decoupled right perturbations."""
+    ra_t = a[:3, :3].T
+    diff = b[:3, 3] - a[:3, 3]
+    t_ab = ra_t @ diff
+    r_ab = ra_t @ b[:3, :3]
+    r_t = t_ab - rel[:3, 3]
+    r_phi = Rotation.from_matrix(rel[:3, :3].T @ r_ab).as_rotvec()
+    r = np.r_[r_t, r_phi]
+
+    jr_inv = _so3_right_jacobian_inv(r_phi)
+    j_a = np.zeros((6, 6))
+    j_a[:3, :3] = -ra_t
+    j_a[:3, 3:] = skew(t_ab)
+    j_a[3:, 3:] = -jr_inv @ r_ab.T
+
+    j_b = np.zeros((6, 6))
+    j_b[:3, :3] = ra_t
+    j_b[3:, 3:] = jr_inv
+    return r, j_a, j_b
+
+
+def _huber_weight_6d(whitened_residual, delta=1.0):
+    norm = float(np.linalg.norm(whitened_residual))
+    return 1.0 if norm <= delta else delta / norm
 
 
 def transform3d(points, pose):
@@ -111,36 +166,133 @@ def deskew3d(points, acquisition_poses, end_pose):
 
 
 class PoseGraph6D:
-    """Fixed-window pose priors and relative odometry in SE3.
+    """Fixed-window SE3 pose graph with analytic Jacobians and Schur marginalization.
 
-    Pose-only surrogate: the original joint velocity/bias/gravity graph,
-    incremental elimination, and Schur marginal priors remain unimplemented.
+    Pose-only surrogate: the original joint velocity/bias/gravity graph remains
+    unimplemented; pose marginalization uses an exact 6x6 Schur complement.
     """
-    def __init__(self, window=8):
-        self.window=window;self.frames=[]
+    _REL_SIGMA = np.array([.07]*3 + [.035]*3)
+    _INIT_SIGMA = np.array([.02]*3 + [.01]*3)
+
+    def __init__(self, window=8, max_iterations=8, huber_delta=1.0):
+        self.window = window
+        self.max_iterations = max_iterations
+        self.huber_delta = huber_delta
+        self.frames = []
+        self._marg_h = None
+        self._marg_b = None
+        self._marg_pose = None
+
+    def reset(self):
+        self.frames.clear()
+        self._marg_h = None
+        self._marg_b = None
+        self._marg_pose = None
+
+    @staticmethod
+    def _prior_inv_var(cov):
+        sigma = np.clip(np.sqrt(np.maximum(np.diag(cov), 1e-6)), .01, .2)
+        return 1.0 / (sigma ** 2)
+
+    def _marginalize_oldest(self):
+        f0, f1 = self.frames[0], self.frames[1]
+        p0, p1 = f0["pose"], f1["pose"]
+        h00 = np.zeros((6, 6))
+        h01 = np.zeros((6, 6))
+        h11 = np.zeros((6, 6))
+        b0 = np.zeros(6)
+        b1 = np.zeros(6)
+
+        if self._marg_h is not None:
+            dx0 = _se3_boxminus(p0, self._marg_pose)
+            h00 += self._marg_h
+            b0 += self._marg_b + self._marg_h @ dx0
+
+        if f0["map_prior"] is not None:
+            inv_var = self._prior_inv_var(f0["cov"])
+            r, jp = _se3_prior_residual_jacobian(p0, f0["map_prior"])
+            w = _huber_weight_6d(r * np.sqrt(inv_var), self.huber_delta)
+            w_mat = np.diag(w * inv_var)
+            h00 += jp.T @ w_mat @ jp
+            b0 += jp.T @ (w_mat @ r)
+
+        if f1["relative"] is not None:
+            r_rel, j0, j1 = _se3_relative_residual_jacobians(p0, p1, f1["relative"])
+            inv_var_rel = 1.0 / (self._REL_SIGMA ** 2)
+            w = _huber_weight_6d(r_rel / self._REL_SIGMA, self.huber_delta)
+            w_mat = np.diag(w * inv_var_rel)
+            h00 += j0.T @ w_mat @ j0
+            h01 += j0.T @ w_mat @ j1
+            h11 += j1.T @ w_mat @ j1
+            b0 += j0.T @ (w_mat @ r_rel)
+            b1 += j1.T @ (w_mat @ r_rel)
+
+        h00_reg = h00 + np.eye(6) * 1e-9
+        h00_inv_h01 = np.linalg.solve(h00_reg, h01)
+        h00_inv_b0 = np.linalg.solve(h00_reg, b0)
+        h_schur = h11 - h01.T @ h00_inv_h01
+        h_schur = 0.5 * (h_schur + h_schur.T)
+        eigvals, eigvecs = np.linalg.eigh(h_schur)
+        h_schur = (eigvecs * np.maximum(eigvals, 0.0)) @ eigvecs.T
+
+        self._marg_h = h_schur
+        self._marg_b = b1 - h01.T @ h00_inv_b0
+        self._marg_pose = p1.copy()
+        self.frames.pop(0)
 
     def add(self, predicted, relative=None, map_prior=None, covariance=None):
-        self.frames.append(dict(pose=predicted.copy(),relative=relative,map_prior=map_prior,cov=covariance))
-        if len(self.frames)>self.window:self.frames.pop(0)
-        anchor=self.frames[0]["pose"].copy()
+        if not self.frames:
+            self._marg_h = np.diag(1.0 / (self._INIT_SIGMA ** 2))
+            self._marg_b = np.zeros(6)
+            self._marg_pose = np.asarray(predicted, float).copy()
+        self.frames.append(dict(pose=np.asarray(predicted, float).copy(),
+                                relative=relative, map_prior=map_prior, cov=covariance))
+        if len(self.frames) > self.window:
+            self._marginalize_oldest()
 
-        def difference(a,b):
-            return np.r_[a[:3,3]-b[:3,3],Rotation.from_matrix(b[:3,:3].T@a[:3,:3]).as_rotvec()]
+        n = len(self.frames)
+        poses = [f["pose"].copy() for f in self.frames]
+        inv_var_rel = 1.0 / (self._REL_SIGMA ** 2)
 
-        def residual(x):
-            matrices=[pose_matrix(v) for v in x.reshape(-1,6)]
-            out=list(difference(matrices[0],anchor)/np.array([.02]*3+[.01]*3))
-            for i,(matrix,f) in enumerate(zip(matrices,self.frames)):
+        for _ in range(self.max_iterations):
+            h = np.zeros((6 * n, 6 * n))
+            g = np.zeros(6 * n)
+
+            if self._marg_h is not None:
+                dx0 = _se3_boxminus(poses[0], self._marg_pose)
+                h[:6, :6] += self._marg_h
+                g[:6] += self._marg_b + self._marg_h @ dx0
+
+            for i, f in enumerate(self.frames):
+                si = slice(6 * i, 6 * (i + 1))
                 if i and f["relative"] is not None:
-                    actual=np.linalg.inv(matrices[i-1])@matrix
-                    out.extend(difference(actual,f["relative"])/np.array([.07]*3+[.035]*3))
+                    sp = slice(6 * (i - 1), 6 * i)
+                    r, j0, j1 = _se3_relative_residual_jacobians(poses[i - 1], poses[i], f["relative"])
+                    w = _huber_weight_6d(r / self._REL_SIGMA, self.huber_delta)
+                    w_mat = np.diag(w * inv_var_rel)
+                    h[sp, sp] += j0.T @ w_mat @ j0
+                    h[sp, si] += j0.T @ w_mat @ j1
+                    h[si, sp] += j1.T @ w_mat @ j0
+                    h[si, si] += j1.T @ w_mat @ j1
+                    g[sp] += j0.T @ (w_mat @ r)
+                    g[si] += j1.T @ (w_mat @ r)
                 if f["map_prior"] is not None:
-                    sigma=np.clip(np.sqrt(np.maximum(np.diag(f["cov"]),1e-6)),.01,.2)
-                    out.extend(difference(matrix,f["map_prior"])/sigma)
-            return np.array(out)
-        x=np.array([pose_vector(f["pose"]) for f in self.frames]).ravel()
-        result=least_squares(residual,x,max_nfev=5,loss="huber")
-        for f,v in zip(self.frames,result.x.reshape(-1,6)):f["pose"]=pose_matrix(v)
+                    inv_var = self._prior_inv_var(f["cov"])
+                    r, jp = _se3_prior_residual_jacobian(poses[i], f["map_prior"])
+                    w = _huber_weight_6d(r * np.sqrt(inv_var), self.huber_delta)
+                    w_mat = np.diag(w * inv_var)
+                    h[si, si] += jp.T @ w_mat @ jp
+                    g[si] += jp.T @ (w_mat @ r)
+
+            h[np.diag_indices_from(h)] += 1e-6
+            steps = -np.linalg.solve(h, g).reshape(n, 6)
+            for i in range(n):
+                poses[i] = _se3_boxplus(poses[i], steps[i])
+            if np.max(np.abs(steps)) < 1e-6:
+                break
+
+        for f, pose in zip(self.frames, poses):
+            f["pose"] = pose
         return self.frames[-1]["pose"].copy()
 
 

@@ -10,7 +10,6 @@ import itertools
 import time
 import numpy as np
 from scipy.spatial import cKDTree
-from scipy.optimize import least_squares
 import yaml
 from .maps import ROOT
 from .geometry import rotation, transform, untransform, compose, between, wrap
@@ -158,40 +157,163 @@ class BranchAndBoundRelocalizer:
                 "elapsed_s": time.monotonic()-start, "optimal_on_lattice": not heap and reason == "exhausted"}
 
 
+def _se2_boxminus(a, b):
+    d = np.asarray(a, float) - np.asarray(b, float)
+    d[2] = float(wrap(d[2]))
+    return d
+
+
+def _se2_odom_residual_jacobians(p_prev, p_curr, delta):
+    """Exact SE2 relative-pose residual between(p_prev, p_curr) - delta and Jacobians."""
+    rt = rotation(p_prev[2]).T
+    diff = p_curr[:2] - p_prev[:2]
+    t_local = rt @ diff
+    r = np.array([t_local[0] - delta[0], t_local[1] - delta[1],
+                  float(wrap(p_curr[2] - p_prev[2] - delta[2]))])
+    j_prev = np.zeros((3, 3))
+    j_prev[:2, :2] = -rt
+    j_prev[0, 2] = t_local[1]
+    j_prev[1, 2] = -t_local[0]
+    j_prev[2, 2] = -1.0
+    j_curr = np.zeros((3, 3))
+    j_curr[:2, :2] = rt
+    j_curr[2, 2] = 1.0
+    return r, j_prev, j_curr
+
+
+def _huber_weight(whitened_residual, delta=2.0):
+    norm = float(np.linalg.norm(whitened_residual))
+    return 1.0 if norm <= delta else delta / norm
+
+
 class FixedLagSmoother:
-    """Small SE2 factor window. Boundary pose is frozen, not Schur-marginalized."""
-    def __init__(self, lag=3., max_frames=12):
+    """SE2 fixed-lag smoother with analytic Jacobians and Schur-complement marginalization."""
+    _ODOM_SIGMA = np.array([.07, .07, .035])
+    _INIT_SIGMA = np.array([.02, .02, .015])
+
+    def __init__(self, lag=3., max_frames=12, max_iterations=8, huber_delta=2.0):
         self.lag, self.max_frames = lag, max_frames
+        self.max_iterations = max_iterations
+        self.huber_delta = huber_delta
         self.frames = []
+        self._marg_h = None
+        self._marg_b = None
+        self._marg_pose = None
+
+    def reset(self):
+        self.frames.clear()
+        self._marg_h = None
+        self._marg_b = None
+        self._marg_pose = None
+
+    @staticmethod
+    def _prior_inv_var(covariance):
+        std = np.clip(np.sqrt(np.maximum(np.diag(covariance), 1e-6)),
+                      [.025, .025, .01], [.20, .20, .10])
+        return 1.0 / (std ** 2)
+
+    def _marginalize_oldest(self):
+        """Eliminate frame 0 into an exact 3x3 Schur-complement prior on frame 1."""
+        f0 = self.frames[0]
+        f1 = self.frames[1]
+        p0, p1 = f0["pose"], f1["pose"]
+
+        h00 = np.zeros((3, 3))
+        h01 = np.zeros((3, 3))
+        h11 = np.zeros((3, 3))
+        b0 = np.zeros(3)
+        b1 = np.zeros(3)
+
+        if self._marg_h is not None:
+            dx0 = _se2_boxminus(p0, self._marg_pose)
+            h00 += self._marg_h
+            b0 += self._marg_b + self._marg_h @ dx0
+
+        if f0["prior"] is not None:
+            inv_var = self._prior_inv_var(f0["cov"])
+            r = _se2_boxminus(p0, f0["prior"])
+            w = _huber_weight(r * np.sqrt(inv_var), self.huber_delta)
+            w_inv = w * inv_var
+            h00 += np.diag(w_inv)
+            b0 += w_inv * r
+
+        r_od, j0, j1 = _se2_odom_residual_jacobians(p0, p1, f1["delta"])
+        inv_var_od = 1.0 / (self._ODOM_SIGMA ** 2)
+        w_od = _huber_weight(r_od / self._ODOM_SIGMA, self.huber_delta)
+        w_mat = np.diag(w_od * inv_var_od)
+        h00 += j0.T @ w_mat @ j0
+        h01 += j0.T @ w_mat @ j1
+        h11 += j1.T @ w_mat @ j1
+        b0 += j0.T @ (w_mat @ r_od)
+        b1 += j1.T @ (w_mat @ r_od)
+
+        h00_reg = h00 + np.eye(3) * 1e-9
+        h00_inv_h01 = np.linalg.solve(h00_reg, h01)
+        h00_inv_b0 = np.linalg.solve(h00_reg, b0)
+        h_schur = h11 - h01.T @ h00_inv_h01
+        h_schur = 0.5 * (h_schur + h_schur.T)
+        eigvals, eigvecs = np.linalg.eigh(h_schur)
+        h_schur = (eigvecs * np.maximum(eigvals, 0.0)) @ eigvecs.T
+
+        self._marg_h = h_schur
+        self._marg_b = b1 - h01.T @ h00_inv_b0
+        self._marg_pose = p1.copy()
+        self.frames.pop(0)
 
     def add(self, timestamp, prediction, delta, prior=None, covariance=None):
-        self.frames.append({"t": timestamp, "pose": prediction.copy(), "delta": delta.copy(),
-                            "prior": None if prior is None else prior.copy(), "cov": covariance})
-        while len(self.frames) > 1 and (timestamp-self.frames[0]["t"] > self.lag or len(self.frames) > self.max_frames):
-            self.frames.pop(0)
-        n = len(self.frames)
-        anchor = self.frames[0]["pose"].copy()
+        if not self.frames:
+            self._marg_h = np.diag(1.0 / (self._INIT_SIGMA ** 2))
+            self._marg_b = np.zeros(3)
+            self._marg_pose = np.asarray(prediction, float).copy()
+        self.frames.append({"t": timestamp, "pose": np.asarray(prediction, float).copy(),
+                            "delta": np.asarray(delta, float).copy(),
+                            "prior": None if prior is None else np.asarray(prior, float).copy(),
+                            "cov": covariance})
+        while len(self.frames) > 1 and (timestamp - self.frames[0]["t"] > self.lag or len(self.frames) > self.max_frames):
+            self._marginalize_oldest()
 
-        def residual(flat):
-            poses = flat.reshape(n, 3)
-            out = []
-            a = poses[0]-anchor
-            a[2] = wrap(a[2])
-            out.extend(a/np.array([.02,.02,.015]))
+        n = len(self.frames)
+        poses = np.array([f["pose"] for f in self.frames], dtype=float)
+        inv_var_od = 1.0 / (self._ODOM_SIGMA ** 2)
+
+        for _ in range(self.max_iterations):
+            h = np.zeros((3 * n, 3 * n))
+            g = np.zeros(3 * n)
+
+            if self._marg_h is not None:
+                dx0 = _se2_boxminus(poses[0], self._marg_pose)
+                h[:3, :3] += self._marg_h
+                g[:3] += self._marg_b + self._marg_h @ dx0
+
             for i, f in enumerate(self.frames):
+                si = slice(3 * i, 3 * (i + 1))
                 if i:
-                    r = between(poses[i-1], poses[i])-f["delta"]
-                    r[2] = wrap(r[2])
-                    out.extend(r/np.array([.07,.07,.035]))
+                    sp = slice(3 * (i - 1), 3 * i)
+                    r, j0, j1 = _se2_odom_residual_jacobians(poses[i - 1], poses[i], f["delta"])
+                    w = _huber_weight(r / self._ODOM_SIGMA, self.huber_delta)
+                    w_mat = np.diag(w * inv_var_od)
+                    h[sp, sp] += j0.T @ w_mat @ j0
+                    h[sp, si] += j0.T @ w_mat @ j1
+                    h[si, sp] += j1.T @ w_mat @ j0
+                    h[si, si] += j1.T @ w_mat @ j1
+                    g[sp] += j0.T @ (w_mat @ r)
+                    g[si] += j1.T @ (w_mat @ r)
                 if f["prior"] is not None:
-                    r = poses[i]-f["prior"]
-                    r[2] = wrap(r[2])
-                    std = np.clip(np.sqrt(np.maximum(np.diag(f["cov"]), 1e-6)), [.025,.025,.01], [.20,.20,.10])
-                    out.extend(r/std)
-            return np.asarray(out)
-        initial = np.array([f["pose"] for f in self.frames])
-        solution = least_squares(residual, initial.ravel(), max_nfev=5, loss="huber", f_scale=2.)
-        for f, pose in zip(self.frames, solution.x.reshape(n, 3)):
+                    inv_var = self._prior_inv_var(f["cov"])
+                    r = _se2_boxminus(poses[i], f["prior"])
+                    w = _huber_weight(r * np.sqrt(inv_var), self.huber_delta)
+                    w_inv = w * inv_var
+                    h[si, si] += np.diag(w_inv)
+                    g[si] += w_inv * r
+
+            h[np.diag_indices_from(h)] += 1e-6
+            step = -np.linalg.solve(h, g).reshape(n, 3)
+            poses[:, :2] += step[:, :2]
+            poses[:, 2] = wrap(poses[:, 2] + step[:, 2])
+            if np.max(np.abs(step)) < 1e-6:
+                break
+
+        for f, pose in zip(self.frames, poses):
             f["pose"] = pose
         return self.frames[-1]["pose"].copy()
 
@@ -248,7 +370,7 @@ class Localizer:
 
     def initialize(self, pose):
         self.pose = np.asarray(pose, float).copy()
-        self.smoother.frames.clear()
+        self.smoother.reset()
         self.monitor = LocalizationMonitor(self.config["monitor"])
         self.streak = 0
         self.last_stamp = None

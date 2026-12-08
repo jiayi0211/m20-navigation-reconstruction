@@ -4,10 +4,15 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from m20_navsim.maps import synthetic_map, GridMap, read_pcd, MAP_DIR
 from m20_navsim.geometry import transform, integrate
-from m20_navsim.localization import Localizer, BranchAndBoundRelocalizer
+from m20_navsim.localization import (
+    Localizer, BranchAndBoundRelocalizer, FixedLagSmoother, _se2_odom_residual_jacobians
+)
 from m20_navsim.planning import HybridAStar, TemplatePlanner, LinePlanner
 from m20_navsim.terrain import ElevationTraversability
-from m20_navsim.registration3d import InertialState, PointToPlaneICP, pose_matrix, deskew3d
+from m20_navsim.registration3d import (
+    InertialState, PointToPlaneICP, PoseGraph6D, pose_matrix, deskew3d,
+    _se3_relative_residual_jacobians, _se3_boxplus
+)
 
 
 class ReconstructionChecks(unittest.TestCase):
@@ -40,6 +45,23 @@ class ReconstructionChecks(unittest.TestCase):
         self.assertTrue(np.allclose(command,0))
         self.assertEqual(p.state,"blocked")
 
+    def test_template_planner_narrow_corridor_and_braking_safety(self):
+        p=TemplatePlanner({"maxSpeedX":1.,"maxSpeedY":.5})
+        # 0.90m-wide corridor (+/-0.45m walls): wider than 0.50m robot width + margin,
+        # narrower than the legacy 1.10m circumscribed circle diameter.
+        xs=np.linspace(-1.,4.,100)
+        walls=np.vstack([np.c_[xs,np.full_like(xs,.45)],np.c_[xs,np.full_like(xs,-.45)]])
+        path=np.c_[np.linspace(0,3.5,35),np.zeros(35),np.zeros(35)]
+        cmd=p.command([0.,0.,0.],path,walls)
+        self.assertEqual(p.state,"track")
+        self.assertGreater(cmd[0],0.05)
+        # Wall right in front inside braking distance must stop the robot.
+        front_wall=np.c_[np.full(40,.55),np.linspace(-.6,.6,40)]
+        p.last=np.array([.8,0.,0.])
+        cmd_stop=p.command([0.,0.,0.],path,front_wall)
+        self.assertTrue(np.allclose(cmd_stop,0))
+        self.assertEqual(p.state,"blocked")
+
     def test_line_controller_stops_and_finishes_yaw(self):
         p=LinePlanner()
         command=p.command([0,0,0],[3,0,0],[[.4,0]])
@@ -63,6 +85,57 @@ class ReconstructionChecks(unittest.TestCase):
         result=localizer.update(scan,[0.,0.,0.],0.,1.)
         self.assertEqual(result["state"],"lost")
         self.assertEqual(localizer.monitor.state,"lost")
+
+    def test_fixed_lag_smoother_analytic_jacobian_and_schur_marginalization(self):
+        p0=np.array([1.2,-0.5,0.42])
+        p1=np.array([1.8,-0.1,0.55])
+        delta=np.array([0.65,0.12,0.10])
+        r0,j0,j1=_se2_odom_residual_jacobians(p0,p1,delta)
+        eps=1e-7
+        for k in range(3):
+            dp=np.zeros(3);dp[k]=eps
+            r_plus,_ ,_=_se2_odom_residual_jacobians(p0+dp,p1,delta)
+            r_minus,_,_=_se2_odom_residual_jacobians(p0-dp,p1,delta)
+            self.assertLess(np.max(np.abs((r_plus-r_minus)/(2*eps)-j0[:,k])),1e-6)
+            r_plus,_ ,_=_se2_odom_residual_jacobians(p0,p1+dp,delta)
+            r_minus,_,_=_se2_odom_residual_jacobians(p0,p1-dp,delta)
+            self.assertLess(np.max(np.abs((r_plus-r_minus)/(2*eps)-j1[:,k])),1e-6)
+        # On a pure translation chain with Gaussian factors (huber_delta=1e6),
+        # Schur-marginalized sliding window must match full-batch MAP exactly.
+        batch=FixedLagSmoother(lag=100.,max_frames=100,max_iterations=12,huber_delta=1e6)
+        windowed=FixedLagSmoother(lag=100.,max_frames=4,max_iterations=12,huber_delta=1e6)
+        cov=np.diag([0.05**2,0.05**2,0.02**2])
+        for i in range(10):
+            pred=np.array([i*0.3,0.0,0.0])
+            prior=np.array([i*0.3+0.02*(-1)**i,0.01*np.sin(i),0.0]) if i>=2 else None
+            p_b=batch.add(i*0.1,pred,np.array([0.3,0.0,0.0]),prior,cov)
+            p_w=windowed.add(i*0.1,pred,np.array([0.3,0.0,0.0]),prior,cov)
+        self.assertLess(np.linalg.norm(p_b-p_w),1e-6)
+
+    def test_pose_graph_6d_analytic_jacobian_and_schur_marginalization(self):
+        a=pose_matrix([0.5,-0.3,0.2,0.05,-0.04,0.3])
+        b=pose_matrix([1.1,0.2,0.25,0.08,-0.02,0.45])
+        rel=pose_matrix([0.6,0.1,0.04,0.02,0.01,0.12])
+        r0,ja,jb=_se3_relative_residual_jacobians(a,b,rel)
+        eps=1e-7
+        for k in range(6):
+            dp=np.zeros(6);dp[k]=eps
+            rp,_,_=_se3_relative_residual_jacobians(_se3_boxplus(a,dp),b,rel)
+            rm,_,_=_se3_relative_residual_jacobians(_se3_boxplus(a,-dp),b,rel)
+            self.assertLess(np.max(np.abs((rp-rm)/(2*eps)-ja[:,k])),1e-5)
+            rp,_,_=_se3_relative_residual_jacobians(a,_se3_boxplus(b,dp),rel)
+            rm,_,_=_se3_relative_residual_jacobians(a,_se3_boxplus(b,-dp),rel)
+            self.assertLess(np.max(np.abs((rp-rm)/(2*eps)-jb[:,k])),1e-5)
+        graph=PoseGraph6D(window=4)
+        cov=np.diag([0.03**2]*3+[0.01**2]*3)
+        rel_step=pose_matrix([0.2,0.,0.,0.,0.,0.02])
+        cur=np.eye(4)
+        for i in range(10):
+            cur=cur@rel_step
+            prior=_se3_boxplus(cur,np.array([0.01,-0.01,0.005,0.,0.,0.002])) if i>=2 else None
+            out=graph.add(cur,rel_step if i else None,prior,cov)
+        self.assertEqual(len(graph.frames),4)
+        self.assertLess(np.linalg.norm(out[:3,3]-cur[:3,3]),0.03)
 
     def test_branch_bound_matches_bruteforce_discrete_optimum(self):
         # An asymmetric point set and a very small lattice can be exhaustively checked.
