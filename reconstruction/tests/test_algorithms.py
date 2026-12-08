@@ -5,12 +5,13 @@ from scipy.spatial.transform import Rotation
 from m20_navsim.maps import synthetic_map, GridMap, read_pcd, MAP_DIR
 from m20_navsim.geometry import transform, integrate
 from m20_navsim.localization import (
-    Localizer, BranchAndBoundRelocalizer, FixedLagSmoother, _se2_odom_residual_jacobians
+    Localizer, PointToLineICP, BranchAndBoundRelocalizer, FixedLagSmoother, _se2_odom_residual_jacobians
 )
+from m20_navsim.mapping import LidarMapper
 from m20_navsim.planning import HybridAStar, TemplatePlanner, LinePlanner
 from m20_navsim.terrain import ElevationTraversability
 from m20_navsim.registration3d import (
-    InertialState, PointToPlaneICP, PoseGraph6D, pose_matrix, deskew3d,
+    InertialState, PointToPlaneICP, PoseGraph6D, Localizer6D, BBS3D, pose_matrix, deskew3d,
     _se3_relative_residual_jacobians, _se3_boxplus
 )
 
@@ -86,6 +87,21 @@ class ReconstructionChecks(unittest.TestCase):
         self.assertEqual(result["state"],"lost")
         self.assertEqual(localizer.monitor.state,"lost")
 
+    def test_icp_degeneracy_projection_in_featureless_corridor(self):
+        # Two parallel walls along x: y and yaw are observable, x is degenerate.
+        xs=np.linspace(-6.,6.,120)
+        corridor=np.vstack([np.c_[xs,np.full_like(xs,2.0)],np.c_[xs,np.full_like(xs,-2.0)]])
+        icp=PointToLineICP(corridor)
+        scan_xs=np.linspace(-3.,3.,40)
+        scan=np.vstack([np.c_[scan_xs,np.full_like(scan_xs,2.0)],np.c_[scan_xs,np.full_like(scan_xs,-2.0)]])
+        init=np.array([0.4,0.12,0.03])
+        match=icp.align(scan,init)
+        self.assertTrue(match.degenerate)
+        # Observable y and yaw should be corrected while unobservable x stays near init.
+        self.assertLess(abs(match.pose[1]),0.02)
+        self.assertLess(abs(match.pose[2]),0.01)
+        self.assertLess(abs(match.pose[0]-init[0]),0.05)
+
     def test_fixed_lag_smoother_analytic_jacobian_and_schur_marginalization(self):
         p0=np.array([1.2,-0.5,0.42])
         p1=np.array([1.8,-0.1,0.55])
@@ -136,6 +152,54 @@ class ReconstructionChecks(unittest.TestCase):
             out=graph.add(cur,rel_step if i else None,prior,cov)
         self.assertEqual(len(graph.frames),4)
         self.assertLess(np.linalg.norm(out[:3,3]-cur[:3,3]),0.03)
+
+    def test_bbs3d_hierarchical_relocalization_on_shipped_pcd(self):
+        p=read_pcd(MAP_DIR/"full_cloud.pcd",stride=10)
+        p=p[np.linalg.norm(p[:,:2],axis=1)<10.]
+        ids=self.rng.choice(len(p),600,replace=False)
+        truth=pose_matrix([1.5,-1.0,0.0,0.01,-0.01,0.35])
+        scan=(p[ids]-truth[:3,3])@truth[:3,:3]+self.rng.normal(0,0.01,(len(ids),3))
+        bbs=BBS3D(p,min_voxel_res=0.5,max_level=5)
+        res=bbs.search(scan,trans_bounds=([-1.0,-3.0,-0.5],[4.0,1.0,0.5]),
+                       roll_bounds=(-0.02,0.02),pitch_bounds=(-0.02,0.02),
+                       yaw_bounds=(0.0,0.7),rp_step=0.02,yaw_step=np.deg2rad(10.0),
+                       refine_icp=True)
+        self.assertTrue(res["success"])
+        self.assertLess(np.linalg.norm(res["pose"][:3,3]-truth[:3,3]),0.05)
+        self.assertLess(Rotation.from_matrix(res["pose"][:3,:3].T@truth[:3,:3]).magnitude(),0.02)
+
+    def test_localizer_6d_eskf_estimates_imu_biases(self):
+        p=read_pcd(MAP_DIR/"full_cloud.pcd",stride=10)
+        p=p[np.linalg.norm(p[:,:2],axis=1)<10.]
+        ids=self.rng.choice(len(p),1200,replace=False)
+        truth=pose_matrix([0.4,-0.3,0.0,0.0,0.0,0.1])
+        scan=(p[ids]-truth[:3,3])@truth[:3,:3]+self.rng.normal(0,0.004,(len(ids),3))
+        loc=Localizer6D(p,initial_pose=truth)
+        true_bg=np.array([0.01,-0.015,0.02])
+        true_ba=np.array([0.08,-0.06,0.05])
+        imu_acc=np.array([0.0,0.0,9.80511])+true_ba
+        imu_gyr=true_bg.copy()
+        for i in range(25):
+            samples=[(0.02,imu_acc,imu_gyr) for _ in range(5)]
+            out=loc.update(scan,samples,(i+1)*0.1)
+        self.assertLess(np.linalg.norm(out["pose"][:3,3]-truth[:3,3]),0.03)
+        # ESKF must move gyro & accel bias estimates significantly toward the true biases.
+        self.assertLess(np.linalg.norm(out["gyro_bias"]-true_bg),np.linalg.norm(true_bg)*0.5)
+        self.assertLess(np.linalg.norm(out["accel_bias"]-true_ba),np.linalg.norm(true_ba)*0.6)
+
+    def test_lidar_mapper_incremental_submap_accuracy(self):
+        grid=synthetic_map()
+        mapper=LidarMapper()
+        pose=np.array([3.0,3.0,0.0])
+        mapper.pose=pose.copy()
+        for _ in range(20):
+            scan=grid.lidar(pose,self.rng,beams=180)
+            delta=np.array([0.1,0.0,0.0])
+            pose=integrate(pose,[1.0,0.0,0.0],0.1)
+            est=mapper.update(scan,delta,0.0)
+        self.assertLess(np.linalg.norm(est[:2]-pose[:2]),0.15)
+        self.assertIsNotNone(mapper._submap_icp)
+        self.assertGreater(len(mapper._voxel_map),50)
 
     def test_branch_bound_matches_bruteforce_discrete_optimum(self):
         # An asymmetric point set and a very small lattice can be exhaustively checked.

@@ -23,6 +23,8 @@ class Match:
     covariance: np.ndarray
     converged: bool
     iterations: int
+    degenerate: bool = False
+    min_eigenvalue: float = 0.0
 
 
 class PointToLineICP:
@@ -31,9 +33,17 @@ class PointToLineICP:
         if len(self.points) < 6:
             raise ValueError("ICP needs at least 6 map points")
         self.tree = cKDTree(self.points)
-        self.c = {"max_iterations": 20, "convergence_thresh_rot": 1e-4,
-                  "convergence_thresh_trans": 1e-4, "eval_inlier_distance_thresh": .3,
-                  "optimization_distance": .667}
+        self.c = {
+            "max_iterations": 20,
+            "convergence_thresh_rot": 1e-4,
+            "convergence_thresh_trans": 1e-4,
+            "eval_inlier_distance_thresh": .3,
+            "eval_inlier_dynamic_enable": True,
+            "eval_inlier_z_range_coeff": 0.00135,
+            "eval_inlier_max_distance_thresh": 1.0,
+            "optimization_distance": .667,
+            "degeneracy_eigen_thresh": 1.0,
+        }
         self.c.update(config or {})
         for key in ("convergence_thresh_rot", "convergence_thresh_trans"):
             self.c[key] = float(self.c[key])
@@ -44,16 +54,29 @@ class PointToLineICP:
         _, axes = np.linalg.eigh(covariance)
         self.normals = axes[:, :, 0]
 
+    def _eval_thresholds(self, scan):
+        base = float(self.c["eval_inlier_distance_thresh"])
+        if not self.c.get("eval_inlier_dynamic_enable", False):
+            return np.full(len(scan), base)
+        k = float(self.c.get("eval_inlier_z_range_coeff", 0.00135))
+        max_th = float(self.c.get("eval_inlier_max_distance_thresh", 1.0))
+        ranges = np.linalg.norm(scan, axis=1)
+        # Planar scan has no z column; use nominal 0.5m sensor height scale for range relaxation.
+        return np.minimum(max_th, base + k * 0.5 * ranges)
+
     def align(self, scan, initial):
         scan = np.asarray(scan, float).reshape(-1, 2)
         scan = scan[np.isfinite(scan).all(axis=1)]
         p = np.asarray(initial, float).copy()
-        covariance = np.eye(3)*1e3
+        covariance = np.eye(3) * 1e3
         converged = False
+        degenerate = False
+        min_eig = 0.0
         it = 0
         if len(scan) < 6:
-            return Match(p, float("inf"), 0., covariance, False, 0)
-        for it in range(1, self.c["max_iterations"]+1):
+            return Match(p, float("inf"), 0., covariance, False, 0, True, 0.0)
+        deg_th = float(self.c.get("degeneracy_eigen_thresh", 1.0))
+        for it in range(1, int(self.c["max_iterations"]) + 1):
             rotated = scan @ rotation(p[2]).T
             world = rotated + p[:2]
             distance, ids = self.tree.query(world)
@@ -61,24 +84,43 @@ class PointToLineICP:
             if good.sum() < 6:
                 break
             n = self.normals[ids[good]]
-            error = np.sum((world[good] - self.points[ids[good]])*n, axis=1)
-            jac = np.c_[n, n[:, 0]*(-rotated[good, 1]) + n[:, 1]*rotated[good, 0]]
+            error = np.sum((world[good] - self.points[ids[good]]) * n, axis=1)
+            jac = np.c_[n, n[:, 0] * (-rotated[good, 1]) + n[:, 1] * rotated[good, 0]]
             weight = np.minimum(1., .10 / np.maximum(np.abs(error), 1e-9))
-            hessian = jac.T @ (weight[:, None]*jac) + np.eye(3)*1e-6
-            delta = -np.linalg.solve(hessian, jac.T @ (weight*error))
+            hessian = jac.T @ (weight[:, None] * jac)
+            rhs = jac.T @ (weight * error)
+
+            # Zhang-style eigenvalue degeneracy projection on the 3x3 normal matrix.
+            eigvals, eigvecs = np.linalg.eigh(0.5 * (hessian + hessian.T))
+            min_eig = float(eigvals[0])
+            observ = eigvals >= deg_th
+            if not np.all(observ):
+                degenerate = True
+                if not np.any(observ):
+                    break
+                inv_eigs = np.where(observ, 1.0 / np.maximum(eigvals, 1e-6), 0.0)
+                delta = -(eigvecs * inv_eigs) @ (eigvecs.T @ rhs)
+                cov_eigs = np.where(observ, 1.0 / np.maximum(eigvals, 1e-6), 1e2)
+                h_inv = (eigvecs * cov_eigs) @ eigvecs.T
+            else:
+                h_reg = hessian + np.eye(3) * 1e-6
+                delta = -np.linalg.solve(h_reg, rhs)
+                h_inv = np.linalg.inv(h_reg)
+
             delta[:2] = np.clip(delta[:2], -.25, .25)
             delta[2] = np.clip(delta[2], -.15, .15)
             p += delta
             p[2] = wrap(p[2])
-            sigma = max(1e-5, np.mean(error**2))
-            covariance = np.linalg.inv(hessian)*sigma
+            sigma = max(1e-5, float(np.mean(error ** 2)))
+            covariance = h_inv * sigma
             if np.linalg.norm(delta[:2]) < self.c["convergence_thresh_trans"] and abs(delta[2]) < self.c["convergence_thresh_rot"]:
                 converged = True
                 break
-        distance, ids = self.tree.query(transform(scan, p))
-        valid = distance < self.c["eval_inlier_distance_thresh"]
-        rmse = np.sqrt(np.mean(distance[valid]**2)) if valid.any() else float("inf")
-        return Match(p, float(rmse), float(valid.mean()), covariance, converged, it)
+        distance, _ = self.tree.query(transform(scan, p))
+        thresh = self._eval_thresholds(scan)
+        valid = distance < thresh
+        rmse = np.sqrt(np.mean(distance[valid] ** 2)) if valid.any() else float("inf")
+        return Match(p, float(rmse), float(valid.mean()), covariance, converged, it, degenerate, min_eig)
 
 
 class BranchAndBoundRelocalizer:
@@ -401,6 +443,7 @@ class Localizer:
         self.last_stamp = timestamp
         return {"pose": self.pose.copy(), "state": state, "rmse": match.rmse,
                 "inlier_ratio": match.inlier_ratio, "converged": match.converged,
+                "degenerate": match.degenerate, "min_eigenvalue": match.min_eigenvalue,
                 "global_inserted": inserted, "accepted_frames": self.streak}
 
     def relocalize(self, scan, bounds=None, **kwargs):
