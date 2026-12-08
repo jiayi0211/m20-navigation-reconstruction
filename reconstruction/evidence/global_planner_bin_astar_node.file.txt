@@ -1,0 +1,1 @@
+/home/tian/桌面/M20-106_建图定位导航_20261023-155432/opt/robot/share/global_planner/bin/astar_node: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=1b15a3bce213ca9f1ac8765f6116d746d23e7383, for GNU/Linux 3.7.0, not stripped

@@ -1,0 +1,1858 @@
+M20 NAVIGATION RECONSTRUCTION — SOURCE HANDOFF
+Generated from the repository; binary maps and numeric trajectory libraries are separate files.
+
+
+========================================================================
+FILE: GEMINI.md
+========================================================================
+# Gemini 工程交接
+
+## 任务和当前状态
+
+目标是在已有 M20 定位导航算法重建工程上继续修改。当前可执行的是 SE2 / 平地 2.5D 离线导航闭环，附 6DoF ICP、惯性传播、去畸变与位姿图内核。它不是已经完成的原厂源码恢复，不能将原厂接口/参数、推断、仿真设计选择和运行观测混为一谈。
+
+优先阅读：
+
+1. `README.md` 和 `reconstruction/README.md`
+2. `reconstruction/逆向报告.md`
+3. `reconstruction/results/验证结果.md`
+4. `reconstruction/m20_navsim/simulation.py`
+5. 目标模块与 `reconstruction/tests/test_algorithms.py`
+
+## 代码入口
+
+| 文件 | 作用 |
+|---|---|
+| `maps.py` | 地图/PCD读取，激光射线仿真和足迹检测 |
+| `geometry.py` | 坐标变换和四足全向运动学 |
+| `localization.py` | 二维 ICP、BBS、固定窗口优化、定位监控 |
+| `registration3d.py` | 三维 ICP、IMU 状态、去畸变、6DoF 位姿图和融合 |
+| `mapping.py` | 扫描到地图配准和 log-odds 建图 |
+| `terrain.py` | 高程/坡度/粗糙度/台阶/凸起和未知区域 |
+| `planning.py` | Hybrid A*、原始模板局部规划和直线状态机 |
+| `simulation.py` | 传感器、控制闭环、数据记录和重放 |
+| `demos.py` | 真实 PCD 的合成扰动配准及其他内核演示 |
+
+所有上述文件位于 `reconstruction/m20_navsim/`。从仓库根目录运行，保持 `opt/...` 与 `var/...` 相对位置；`maps.ROOT` 依赖这个结构。
+
+## 接口约定
+
+- 米、秒、弧度；SE2 位姿 `[x,y,yaw]`。
+- SE3 矩阵为 `T_map_body`。
+- 控制速度为机体系 `[vx,vy,wz]`，包含四足横向运动，不要改成只有前进和转向的差速模型。
+- 真值只用于仿真环境与误差评估，不得作为估计器或控制器输入。
+- `pathList.ply` / `path_end.ply` 虽然后缀为 PLY，实际是无表头纯文本数值表。分别为 46410×4 和 4641×8，不要用通用 PLY 头解析器读取。
+- `full_cloud.pcd` 是二进制 PCD，不能作为普通文本改写。
+- 原厂 YAML 中 `1e-4` 可能被 PyYAML 解析为字符串，数值使用前需显式转换。
+- 地形未知区域不能默认为安全。原配置的坡度模式切换阈值不是最大可通行坡度。
+- `auto_reloc: false` 是原配置事实；仿真不应偷偷改成无限自动重定位。
+
+## 验证命令
+
+```bash
+python3 -m pip install -r reconstruction/requirements.txt
+PYTHONPATH=reconstruction python3 -m unittest discover -s reconstruction/tests -v
+bash reconstruction/run_sim.sh --scenario all
+PYTHONPATH=reconstruction python3 -m m20_navsim.demos
+bash reconstruction/run_sim.sh --replay reconstruction/results/loss/sensors.npz
+```
+
+需要时用 `--output /tmp/m20-results` 隔离新的结果。当前基线为 9 个独立测试、4 个成功导航场景、零碰撞、丢失/恢复期间零非零运动命令；389 帧 loss 输入重放的位姿差异为零。修改导致轨迹或指标变化时应解释原因，而不是直接更新数字使测试通过。
+
+动态障碍仅在仿真 11–24 秒存在，静态轨迹图穿过障碍标记可能发生在障碍消失后；检查时序或 GIF。三维 PCD 验证是同地图采样加噪声的扰动恢复测试，不能宣称毫米级实机定位精度。
+
+## 尚待完成的工作
+
+- 原厂联合速度/IMU 偏置/重力状态的完整图优化与正确边缘化；现有图固定窗口边界，只是位姿级近似。
+- 三维体素 hash/buckets 的 BBS3D，包含 roll/pitch 和全图范围；当前是二维平移 BBS + yaw 枚举。
+- IKFoM 完整状态与测量更新、标定、回环和原始传感器同步。
+- 原厂地图分块、LRU、unmappable 指标与完整异常/恢复 episode 状态机。
+- Hybrid A* 的原厂前后搜索协调、精确代价与闭集规则。
+- 原厂模板评分、四层 correspondences 索引和更精确的扫掠碰撞；当前复用了模板本身，碰撞与评分为重建。
+- Gazebo / Isaac Sim / ROS 2 适配器及真实 ARM64/rosbag 的同输入对照。
+
+按用户下一条任务选择其中一项，不要一次重写全部模块。保留原始证据来源；报告的地址与哈希对应未随仓库上传的二进制，不能伪造新的反编译或运行证据。
+
+## 交付修改
+
+给出可审查的文件改动或 patch、修改目的、实际运行的测试和剩余限制。若无法执行测试，明确标注未运行。不要引入机器人 IP、相机口令、API token 或其他凭据。网页会话若无法直接修改仓库，请输出用户可应用的 patch，而不要声称已经推送提交。
+
+
+========================================================================
+FILE: README.md
+========================================================================
+# M20 定位导航算法重建与仿真
+
+这是从 M20 交付物的接口、配置、符号和反汇编证据出发构建的 Python 仿真工程，便于在 GitHub 管理并交给 Gemini 或其他开发工具继续修改。
+
+已实现带噪声激光/IMU/里程计、平面定位、重定位、建图、地形判障、Hybrid A* 和 4,641 条原始局部轨迹模板的闭环导航，另有 6DoF 配准与融合内核。四个导航场景均到达目标且碰撞计数为零，9 项独立测试通过。**完整原厂等价逆向仍未完成**，不能把仿真精度当作实机精度。
+
+## 快速开始
+
+在仓库根目录运行，建议 Python 3.10 或更新版本：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r reconstruction/requirements.txt
+
+PYTHONPATH=reconstruction python3 -m unittest discover -s reconstruction/tests -v
+bash reconstruction/run_sim.sh --scenario baseline
+bash reconstruction/run_sim.sh --scenario all
+PYTHONPATH=reconstruction python3 -m m20_navsim.demos
+```
+
+CI 配置使用 Python 3.10 和相同的 `reconstruction/requirements.txt`。本地原验证环境的具体版本记录在 `reconstruction/results/run_metadata.json`。远程 CI 需首次推送后才能确认运行状态。
+
+## 交给 Gemini 继续修改
+
+首先阅读 [GEMINI.md](GEMINI.md)，其中包含工程结构、真实实现边界、修改后的验证要求和待办。也提供 [GEMINI_CONTEXT.txt](GEMINI_CONTEXT.txt)，汇集源码与交接说明，便于作为后续会话上下文。二进制地图和轨迹数据仍以仓库文件为准。
+
+可使用以下任务说明：
+
+> 请先阅读 GEMINI.md、reconstruction/逆向报告.md 和 reconstruction/results/验证结果.md，在现有工程上继续开发。先确认接口和证据边界，保持估计器不读取仿真真值。完成修改后运行独立测试与相关仿真场景，给出实际修改文件或可应用的 patch，并明确仍未完成的原厂等价实现。
+
+## 工程入口
+
+- [详细运行说明](reconstruction/README.md)
+- [逆向证据与差异报告](reconstruction/逆向报告.md)
+- [验证汇总](reconstruction/results/验证结果.md)
+- [动态障碍动画](reconstruction/results/dynamic/replay.gif)
+- 源码：`reconstruction/m20_navsim/`
+- 独立测试：`reconstruction/tests/`
+- 原始配置与参考头文件：`opt/robot/share/`
+- 实验地图：`var/opt/robot/data/maps/map-20261020-104032/`
+
+## 数据范围
+
+此仓库包含运行所需的配置、两份轨迹模板、地图、参考头文件及静态证据。未包含设备连接/相机脚本、账号凭据、原厂可执行文件、共享库或 244MB 的原始轨迹碰撞加速表。原始资料中的实现和数据来源见逆向报告；本次整理未赋予这些资料新的开源许可。建议先保存在私有仓库。
+
+`reconstruction/evidence/artifact_manifest.json` 记录的是本地分析过、但未随仓库上传的原厂二进制身份，不是仓库附件清单。仓库交付文件清单见 `EXPORT_MANIFEST.json`。
+
+
+========================================================================
+FILE: reconstruction/逆向报告.md
+========================================================================
+# 逆向范围、证据与实现差异
+
+调查日期：2026-12-08。目标为此目录内从 M20 106 主机复制的交付物。所有改动位于 `reconstruction/`，原厂文件保留。原始 ROS bag 的数据库未包含在资料中，只有 metadata；未联系原机器或运行控制脚本。
+
+## 证据与方法
+
+本次使用 REA 的 ELF 依赖检查，以及本机 `file`、`readelf`、`nm -DC`、`aarch64-linux-gnu-objdump -d -C`、头文件、配置、变更日志与数据格式解析。REA 已连接，但 Ghidra/Hopper/IDA/Kuna 深度分析引擎均不可用，故没有生成或声称取得反编译 C++。本地反汇编与符号检查不等同于原程序运行观察。
+
+证据文件保存在 [evidence](evidence/)：
+
+| 证据 | 身份 / 覆盖 |
+|---|---|
+| `artifact_manifest.json` | 六个核心二进制的 SHA256 和大小 |
+| `*.symbols.txt` / `*.dynamic.txt` | 导出符号与动态依赖；不证明每个分支实际执行 |
+| `hybrid_cost.asm.txt` | `astar_node` 的 `0xca180–0xca390`，含正向与后向节点代价函数 |
+| `hybrid_expand.asm.txt` | `0xcb9b8–0xcc988` 的扩展相关代码 |
+| `bbs_search.asm.txt` | `libcpu_bbs3d.so` 的 `0x9390–0xa5b0` |
+| `template_score.asm.txt` | `localPlanner` 的 `0xd4bc8–0xd5310` |
+| `line_states.asm.txt` | `localPlanner` 的 `0xe3288–0xe3ca0` |
+| `rea_bundle.json` | 可导入的 REA 原始证据包，含完整依赖条目及来源限制 |
+
+REA 依赖检查的父 Evidence ID：
+
+- `libLocalization.so`：`ev_3cbb683ba3245141720413f73da651f7d3766e5136a1026edd47dd1d9e031722`
+- `libcpu_bbs3d.so`：`ev_b8333c0c94479a7af738bfe2edab184e7180ed919b8dea419eb6081e4e36a954`
+- `astar_node`：`ev_a84b86c956080c09037c0837fb279f117fab24b4dcf4d939ee52793e480e86f3`
+
+其中定位库的 SHA256 为 `09b9c39d1e3e2e4e660c824fda0f7e368f42e1ee42a44b38cfc0bf4a71d59726`，BBS 库为 `e23094ae027cbec234586638b9d82e5c89fcc198b5274516cd299d153bee8907`。依赖检查未解析板端完整加载路径，也未验证 ABI 兼容性。
+
+## 已确认的数据流
+
+```mermaid
+flowchart LR
+  L[激光点云] --> P[预处理与去畸变]
+  I[IMU] --> P
+  P --> O[激光里程计]
+  P --> M[先验地图点到面配准]
+  O --> F[固定时滞因子图]
+  M --> F
+  I --> F
+  E[足式里程计 / RTK等] --> F
+  F --> H[定位质量与恢复监控]
+  F --> T[地形 / 障碍点]
+  G[栅格地图 / 导航目标] --> A[Hybrid A*]
+  A --> D[局部目标]
+  D --> C[模板局部规划 / 直线状态机]
+  T --> C
+  H --> C
+  C --> V[机体系前进 / 横移 / 转向速度]
+```
+
+这是静态证据支持的模块结构；实际 DDS 话题绑定、调用次序、同步与并发行为未作运行验证。
+
+## 分模块结论
+
+### 建图与惯性预处理：部分回答
+
+`slam/include/dr_lio/use-ikfom.h` 声明位置、SO3 姿态、雷达到 IMU 外参、速度、陀螺与加计偏置及 S2 重力状态，具有 IMU 过程噪声与状态导数接口。二进制动态符号包含 `ImuProcess::IMUInit`、`UndistortPcl`、`Process`、IKFoM 状态操作。由此可确认存在基于误差状态滤波的激光惯性链路；不能仅依据名称断言与某个开源版本逐行一致。
+
+重建提供惯性中点传播、SE2/SE3 去畸变、扫描到地图配准和 log-odds 栅格建图。建图演示从扫描和带噪声里程计构建地图，未向建图器传真值。原厂 IKFoM 完整测量模型、偏置初始化/在线估计、外参标定、回环与位姿图优化没有等价实现。
+
+### 地图定位与融合：部分回答
+
+定位库依赖 `libgtsam_points.so`。符号可见 `offline_icp::Registration::align`、`LocalizationImpl::addOdomFactor`、`addPriorFactor`、`addGravityFactor`、`optimizeAndUpdate`、`resetMarginalization`。`localization/change_log.md` 明确记录点到面 ICP、H/b 线程累加、IMU 预积分 deltaP/V/R 和 fixed_lag_smoother 诊断，构成算法族的直接交付文档证据。
+
+配置可直接确认：地图与里程计配准迭代上限 20；收敛阈值 `1e-4`；静态地图分块、LRU 缓存；ICP 评估内点基础距离 0.3m；混合模式连续 6 帧成功后插入全局先验；准入内点率 0.8、匹配误差 0.25m。配置还标注固定优化距离约 0.667m 的兼容逻辑。
+
+重建：二维点到线与三维点到面 ICP 均使用近邻 PCA 法向量、Huber 权重、正规方程和几何协方差；这些权重/法向量实现是可解释的复现选择，不是已反编译出的完整原厂实现。二维固定窗口图融合地图先验与相对里程计，IMU 提供旋转预测；三维版本具备 IMU 传播、相对位姿与地图先验图。窗口边界固定旧位姿，未实现原厂 Schur 边缘化、联合速度/偏置/重力图，噪声模型也不等价。
+
+原厂动态内点阈值 `base+k*|z|*range`、地图不可映射比例、退化判别、chunk 载入、RTK/VIO/反光标记等因子没有完整重建。真实地图闭环采用 PGM 派生的几何扫描；PCD 另外用于三维内核验证。
+
+### BBS 重定位：部分回答
+
+`cpu_bbs3d/bbs3d.hpp`、`voxelmaps.hpp` 给出多层体素、旋转离散、平移范围、打分、超时与取消接口。二进制含 `calc_angular_info`、`create_init_transset`、`calc_score`、`localize`。配置为最小体素分辨率 0.5m、层数 6、分数阈值 0.9、roll/pitch ±0.02、yaw 约 0–2π、超时 600000ms；GPS 初值窗口是 ±15m。
+
+重建实现二维平移分支定界与 yaw 枚举。每个平移盒以“中心最近距离 ≤ 匹配距离阈值 + 盒外接半径”的点数作为上界，优先扩展上界最高者；独立穷举测试验证离散最优打分。附超时、取消、是否遍历完成标记，最后由 ICP 精化。它采用 KDTree 距离上界，未实现原厂三维体素 hash/buckets 与 roll/pitch 搜索。演示在声明的 6m×5m 初值区域搜索，不能据此声称验证了全场三维重定位。
+
+### 定位监控：部分回答
+
+`Localization/monitor.h` 给出初始化、正常、丢失、恢复及输入/里程计/发布/局部支撑异常结构；配置给出内点率 0.85、RMSE 0.25m、恢复连续 5 秒且内点率 0.90 等阈值。当前交付配置 `auto_reloc: false`，因此仿真未在丢失后自动开启 BBS。
+
+复现了 6 帧准入、匹配比例窗口、时间戳单调检查、丢失与 5 秒恢复、异常期间禁止运动。雷达无有效扫描时另设立即停车保护，这是仿真设计选择。原厂多来源异常优先级、unmappable 指标、120 秒/100 米局部支撑、恢复窗口占比、超时和完整重定位 episode 状态机未全部还原。
+
+### 地形与累积：部分回答
+
+`TraversabilityEstimator.hpp` 明确输入高程地图、点云、机器人位置，输出障碍点与可通行地图，并支持 `cost_h/cost_r/cost_total`。M20 仿真配置给出 0.05m 栅格、0.2m 障碍高度、0.3m 临界台阶、固定测量方差、障碍累积与 2 秒历史 TTL；`costmap_switch` 默认为 false。
+
+复现按格稳健地面高程、局部平面坡度、去坡后的残差粗糙度与台阶、凸起障碍及未知区域。仿真采用 0.2m 地形栅格降低开销，每 5 个控制周期更新，输出障碍加入局部规划。`slope_angle_threshold` 在原厂用于坡度模式切换，不能直接解释成最大可通行坡度；代码另设明确命名的 `simulation_max_slope=0.55` 与 `simulation_max_roughness=0.12`。平地 2.5D 传感器模型是仿真假设。原厂高程 Kalman 更新、姿态误差传播、可见性掩码、运动高度与精确累积清除策略仍未知/未复现。
+
+### Hybrid A*：算法族与局部代价已确认，整体部分回答
+
+`astar_node` 保留 `HybridAstar::planHybridAstar`、`expandNode`、`expandNodeBack`、`isCollision`、`atGoal` 等符号。`calcuNodeCost` 的 `0xca180` 反汇编直接展示距离平方和开方、目标方位 `atan2`、角差归一化、`cos`、`1-cos` 与加权融合。因此“距离 + 朝向惩罚，再与 g 加权”有机器码支持。字段偏移到参数名的对应参考配置，尚未逐个追踪构造函数证明。
+
+配置提供 g/h 权重 1.0/1.3、朝向权重 0.8、步长 0.8m、采样间隔 0.2m、转向/换向/倒车代价。复现连续状态运动原语、离散访问表、正反运动、矩形机体扫掠和姿态化路径；另用二维障碍距离场作搜索引导。仿真使用保守的 0.84m×0.50m 机体，而原全局配置 0.45m×0.45m、局部 robot profile 为 0.84m×0.45m，模块间尺寸确有差异。
+
+复现为单起点加权搜索，未恢复原厂前后搜索协调、精确闭集索引、代价衰减 `cost_reduce`、样条及动态地图逻辑；`cost_reduce` 特意不直接套入累计 g，防止未经确认的循环低代价行为。不能声称路径长度、扩展次序或最优性与原程序相同。末段允许四足独立平移和旋转，是仿真连接策略。
+
+### 局部规划与直线状态机：模板数据直接复用，评分部分回答
+
+`planner/paths/first/readme.md` 与实际数据解析一致：`pathList.ply` 是 46410×4 纯文本，记录 4641 条轨迹的 10 个采样；`path_end.ply` 是 4641×8，含终点、yaw、`vx/vy/wz` 和 ID。还有四层体素到路径索引。模板包含横向运动、倒行、原地旋转与静止轨迹。
+
+二进制符号直接含 `DwaPlanner::judgePath`、`pathScoreAndSelect`、`updatePathPenalty`、`runDWA`；直线分支含 `executeAlignLine`、`executeTrackXY`、`executeNearGoalFinetune`、`executeFinalYaw`、停障去抖等。配置默认 `directLine_mode: true`，但任务可选择自主模式；本次导航闭环使用自主模板模式，直线分支有独立测试。
+
+复现实际读取原模板坐标与三轴速度，按目标/角度/横移/障碍权重评分。碰撞采用圆形外接足迹的 KDTree 检查并重新验证最终限加速后的命令；没有加载原厂四层 correspondences 加速表，精确评分、去抖、坡度限速和近目标 DWA 未全部恢复。直线状态名与参数来自交付物，控制切换细节是重建。不能把它写成通用差速 DWA 的完整原厂等价实现。
+
+### 任务接口与外部仿真：静态接口已梳理，运行等价性未回答
+
+原交付物还有 handler、DDS 消息、服务、TCP 任务管理和示教巡航脚本。它们用于下发目标、查询状态及地图管理，不是底层定位规划算法本身。本次保留其接口资料，未启动 TCP 服务、相机、机器人驱动或外部 Gazebo/Isaac 插件。真实 DDS 连接、系统服务生命周期、传感器标定和板端实时性能未验证。
+
+## 验证的含义与剩余工作
+
+[验证结果](results/验证结果.md) 区分导航场景和内核测试。真值仅存在于传感器仿真与评估层；估计器只读取带噪声传感器和指定初始位姿。局部规划读取估计位姿、先验地图、扫描和地形输出。记录的传感器可脱离真值文件内容重算位姿。
+
+本次完成了“有证据的模块分析 + 可运行算法重建 + 离线验证”。**原厂完整等价逆向仍未完成**。要继续验证原厂等价性，需要可用的 ARM64 运行环境/原始 rosbag、深度分析引擎或厂商核心源码，并逐项恢复三维图优化、BBS3D、地图管理和状态机，再对相同输入比较输出；目前的数据和测试不足以得出该结论。
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/__init__.py
+========================================================================
+"""Evidence-guided, planar reconstruction of the M20 navigation stack."""
+
+__version__ = "0.1.0"
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/__main__.py
+========================================================================
+import argparse
+import json
+from pathlib import Path
+from .simulation import run_navigation, replay_sensors
+
+
+def main():
+    parser=argparse.ArgumentParser(description="M20 evidence-guided offline navigation reconstruction")
+    parser.add_argument("--scenario",choices=["baseline","dynamic","loss","realmap","all"],default="baseline")
+    parser.add_argument("--output",type=Path,default=Path(__file__).resolve().parents[1]/"results")
+    parser.add_argument("--seed",type=int,default=7)
+    parser.add_argument("--max-steps",type=int,default=1000)
+    parser.add_argument("--replay",type=Path)
+    args=parser.parse_args()
+    if args.replay:
+        print(json.dumps(replay_sensors(args.replay),indent=2));return
+    scenarios=["baseline","dynamic","loss","realmap"] if args.scenario=="all" else [args.scenario]
+    results=[]
+    for scenario in scenarios:
+        result=run_navigation(scenario,args.output/scenario,args.seed,args.max_steps)
+        print(json.dumps(result,indent=2,ensure_ascii=False),flush=True)
+        results.append(result)
+    if not all(r["success"] and r["collisions"]==0 for r in results):
+        raise SystemExit(1)
+
+
+if __name__=="__main__":
+    main()
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/demos.py
+========================================================================
+"""Reproducible evidence-independent demonstrations of the remaining kernels."""
+from pathlib import Path
+import json
+import os
+import numpy as np
+from scipy.spatial.transform import Rotation
+from .maps import MAP_DIR, read_pcd, synthetic_map
+from .registration3d import PointToPlaneICP, pose_matrix, transform3d, Localizer6D
+from .localization import Localizer
+from .terrain import ElevationTraversability
+from .mapping import LidarMapper
+from .geometry import integrate, between
+
+
+def run(output):
+    os.environ.setdefault("MPLCONFIGDIR","/tmp/m20-matplotlib")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    output=Path(output);output.mkdir(parents=True,exist_ok=True)
+    rng=np.random.default_rng(5)
+    cloud=read_pcd(MAP_DIR/"full_cloud.pcd",5)
+    cloud=cloud[np.linalg.norm(cloud[:,:2],axis=1)<12]
+    ids=rng.choice(len(cloud),2500,replace=False)
+    truth=pose_matrix([1.2,-.7,.1,.01,-.02,.12])
+    initial=pose_matrix([1.3,-.6,.15,.03,-.01,.15])
+    scan=(cloud[ids]-truth[:3,3])@truth[:3,:3]+rng.normal(0,.005,(len(ids),3))
+    result=PointToPlaneICP(cloud).align(scan,initial)
+    translation_error=float(np.linalg.norm(result["pose"][:3,3]-truth[:3,3]))
+    rotation_error=float(Rotation.from_matrix(result["pose"][:3,:3].T@truth[:3,:3]).magnitude())
+    metrics={"pointcloud_6dof":{"map_points":len(cloud),"scan_points":len(scan),
+                              "translation_error_m":translation_error,"rotation_error_rad":rotation_error,
+                              "rmse_m":result["rmse"],"inlier_ratio":result["inlier_ratio"],
+                              "converged":result["converged"],"iterations":result["iterations"],
+                              "sensor_model":"Sampled shipped 3D map + 5mm Gaussian noise; not a real lidar recording"}}
+    fig,axes=plt.subplots(1,2,figsize=(11,5))
+    for ax,pose,title in zip(axes,[initial,result["pose"]],["Before registration","After 6DoF point-to-plane ICP"]):
+        ax.scatter(cloud[::12,0],cloud[::12,1],s=1,c="#bcc5c8",alpha=.6)
+        p=transform3d(scan,pose);ax.scatter(p[:,0],p[:,1],s=2,c=p[:,2],cmap="viridis",vmin=0,vmax=3)
+        ax.set(xlabel="Map x (m)",ylabel="Map y (m)",title=title);ax.axis("equal")
+    fig.tight_layout();fig.savefig(output/"registration3d.png",dpi=150);plt.close(fig)
+    # Exercise the 6DoF graph/IMU chain at rest in the scanner's body orientation.
+    loc6=Localizer6D(cloud,initial)
+    acceleration=truth[:3,:3].T@np.array([0,0,9.80511])
+    for i in range(12):
+        estimate6=loc6.update(scan,[(.01,acceleration,np.zeros(3))]*10,i*.1,np.eye(4))
+    metrics["fusion_6dof"]={"frames":12,"accepted_frames":estimate6["accepted_frames"],
+                           "state":estimate6["state"],"translation_error_m":float(np.linalg.norm(estimate6["pose"][:3,3]-truth[:3,3])),
+                           "limits":"Pose-only graph; IMU biases fixed; a 12-frame stationary kernel test"}
+    m=synthetic_map();pose=np.array([4.,3.,.35]);s=m.lidar(pose,rng,beams=180)
+    localizer=Localizer(m.boundary_points())
+    reloc=localizer.relocalize(s,bounds=([1,1],[7,6]),timeout=15.)
+    metrics["relocalization"]={k:v for k,v in reloc.items() if k!="pose"}
+    metrics["relocalization"]["position_error_m"]=float(np.linalg.norm(reloc["pose"][:2]-pose[:2]))
+    metrics["relocalization"]["search_bounds"]=[[1,1],[7,6]]
+    # Rebuild a local occupancy map from noisy scans and noisy odometry only.
+    mapper=LidarMapper(shape=(260,300),origin=(-12.,-12.))
+    truth_pose=np.array([3.,3.,0.]);initial_truth=truth_pose.copy();estimated=[];actual=[]
+    for i in range(90):
+        command=np.array([.45,0.,.2]) if i else np.zeros(3)
+        truth_pose=integrate(truth_pose,command,.1)
+        scan2=m.lidar(truth_pose,rng,beams=120,max_range=10.)
+        measured=command+rng.normal(0,[.012,.008,.004],3)
+        delta=integrate(np.zeros(3),measured,.1)
+        estimated.append(mapper.update(scan2,delta,command[2]*.1+rng.normal(0,.0006)))
+        actual.append(between(initial_truth,truth_pose))
+    estimated,actual=np.array(estimated),np.array(actual)
+    metrics["mapping"]={"frames":90,"position_rmse_m":float(np.sqrt(np.mean(np.sum((estimated[:,:2]-actual[:,:2])**2,axis=1)))),
+                        "map_points":len(mapper.points),"observed_cells":int(mapper.observed.sum()),
+                        "limits":"SE2 scan-to-map + log-odds; no IKFoM or loop closure"}
+    np.savez_compressed(output/"rebuilt_map.npz",logodds=mapper.logodds,observed=mapper.observed,
+                        points=mapper.points,estimated=estimated,truth=actual,origin=mapper.origin,resolution=mapper.resolution)
+    fig,ax=plt.subplots(figsize=(7,6));grid=mapper.grid()
+    image=np.where(grid.unknown,.5,np.where(grid.occupied,1.,0.))
+    ax.imshow(image,origin="lower",cmap="gray_r",extent=[-12.,18.,-12.,14.])
+    ax.plot(actual[:,0],actual[:,1],label="Truth in initial frame",c="#187c67")
+    ax.plot(estimated[:,0],estimated[:,1],label="Scan-to-map estimate",c="#e38836")
+    ax.set(xlabel="Local map x (m)",ylabel="Local map y (m)",title="Rebuilt occupancy map from noisy sensors")
+    ax.legend();fig.tight_layout();fig.savefig(output/"mapping.png",dpi=150);plt.close(fig)
+    xy=np.array([(x,y) for x in np.arange(.025,4,.05) for y in np.arange(.025,3,.05)])
+    ground=np.c_[xy,.1*xy[:,0]]
+    obstacle=ground[(xy[:,0]>1.7)&(xy[:,0]<2.3)&(xy[:,1]>1.2)&(xy[:,1]<1.8)].copy();obstacle[:,2]+=.5
+    layers=ElevationTraversability().build(np.vstack([ground,obstacle]),.1,[0,0],(32,42))
+    metrics["terrain"]={"obstacle_cells":int(layers["obstacle"].sum()),"unknown_cells":int(layers["unknown"].sum()),
+                        "obstacle_detected":bool(layers["obstacle"].any()),"costmap_enabled":layers["costmap_enabled"]}
+    fig,axes=plt.subplots(1,3,figsize=(11,4))
+    for ax,key,title in zip(axes,["height","roughness","obstacle"],["Elevation (m)","Plane residual RMS (m)","Obstacle mask"]):
+        im=ax.imshow(layers[key],origin="lower",extent=[0,4.2,0,3.2],cmap="magma")
+        ax.set(title=title,xlabel="x (m)",ylabel="y (m)");fig.colorbar(im,ax=ax,fraction=.04)
+    fig.tight_layout();fig.savefig(output/"terrain.png",dpi=150);plt.close(fig)
+    (output/"metrics.json").write_text(json.dumps(metrics,indent=2,ensure_ascii=False)+"\n")
+    if not(translation_error<.015 and rotation_error<.005 and reloc["success"] and layers["obstacle"].any()):
+        raise RuntimeError("Kernel validation failed")
+    return metrics
+
+
+if __name__=="__main__":
+    import argparse
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,default=Path(__file__).resolve().parents[1]/"results/kernels")
+    print(json.dumps(run(p.parse_args().output),indent=2,ensure_ascii=False))
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/geometry.py
+========================================================================
+import numpy as np
+
+
+def wrap(a):
+    return (np.asarray(a) + np.pi) % (2 * np.pi) - np.pi
+
+
+def rotation(yaw):
+    c, s = np.cos(yaw), np.sin(yaw)
+    return np.array([[c, -s], [s, c]])
+
+
+def transform(points, pose):
+    return np.asarray(points)[..., :2] @ rotation(pose[2]).T + pose[:2]
+
+
+def untransform(points, pose):
+    return (np.asarray(points)[..., :2] - pose[:2]) @ rotation(pose[2])
+
+
+def compose(a, b):
+    return np.r_[transform(np.asarray(b[:2])[None], a)[0], wrap(a[2] + b[2])]
+
+
+def between(a, b):
+    return np.r_[untransform(np.asarray(b[:2])[None], a)[0], wrap(b[2] - a[2])]
+
+
+def integrate(pose, velocity, dt):
+    """Exact constant body twist integration for a holonomic quadruped."""
+    vx, vy, w = velocity
+    angle = w * dt
+    if abs(w) < 1e-8:
+        delta = np.array([vx * dt, vy * dt, angle])
+    else:
+        s, c = np.sin(angle) / w, (1 - np.cos(angle)) / w
+        delta = np.array([s * vx - c * vy, c * vx + s * vy, angle])
+    return compose(pose, delta)
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/localization.py
+========================================================================
+"""Planar lidar/IMU/odometry fusion, discrete B&B, and health monitoring.
+
+These implementations reconstruct the evidenced algorithm families in SE(2).
+They do not claim binary equivalence to the vendor's six-DoF GTSAM stack.
+"""
+from collections import deque
+from dataclasses import dataclass
+import heapq
+import itertools
+import time
+import numpy as np
+from scipy.spatial import cKDTree
+from scipy.optimize import least_squares
+import yaml
+from .maps import ROOT
+from .geometry import rotation, transform, untransform, compose, between, wrap
+
+
+@dataclass
+class Match:
+    pose: np.ndarray
+    rmse: float
+    inlier_ratio: float
+    covariance: np.ndarray
+    converged: bool
+    iterations: int
+
+
+class PointToLineICP:
+    def __init__(self, points, config=None):
+        self.points = np.asarray(points, float)[:, :2]
+        if len(self.points) < 6:
+            raise ValueError("ICP needs at least 6 map points")
+        self.tree = cKDTree(self.points)
+        self.c = {"max_iterations": 20, "convergence_thresh_rot": 1e-4,
+                  "convergence_thresh_trans": 1e-4, "eval_inlier_distance_thresh": .3,
+                  "optimization_distance": .667}
+        self.c.update(config or {})
+        for key in ("convergence_thresh_rot", "convergence_thresh_trans"):
+            self.c[key] = float(self.c[key])
+        _, ids = self.tree.query(self.points, k=min(9, len(self.points)))
+        local = self.points[ids]
+        centered = local - local.mean(axis=1, keepdims=True)
+        covariance = np.einsum("nki,nkj->nij", centered, centered)
+        _, axes = np.linalg.eigh(covariance)
+        self.normals = axes[:, :, 0]
+
+    def align(self, scan, initial):
+        scan = np.asarray(scan, float).reshape(-1, 2)
+        scan = scan[np.isfinite(scan).all(axis=1)]
+        p = np.asarray(initial, float).copy()
+        covariance = np.eye(3)*1e3
+        converged = False
+        it = 0
+        if len(scan) < 6:
+            return Match(p, float("inf"), 0., covariance, False, 0)
+        for it in range(1, self.c["max_iterations"]+1):
+            rotated = scan @ rotation(p[2]).T
+            world = rotated + p[:2]
+            distance, ids = self.tree.query(world)
+            good = distance < self.c["optimization_distance"]
+            if good.sum() < 6:
+                break
+            n = self.normals[ids[good]]
+            error = np.sum((world[good] - self.points[ids[good]])*n, axis=1)
+            jac = np.c_[n, n[:, 0]*(-rotated[good, 1]) + n[:, 1]*rotated[good, 0]]
+            weight = np.minimum(1., .10 / np.maximum(np.abs(error), 1e-9))
+            hessian = jac.T @ (weight[:, None]*jac) + np.eye(3)*1e-6
+            delta = -np.linalg.solve(hessian, jac.T @ (weight*error))
+            delta[:2] = np.clip(delta[:2], -.25, .25)
+            delta[2] = np.clip(delta[2], -.15, .15)
+            p += delta
+            p[2] = wrap(p[2])
+            sigma = max(1e-5, np.mean(error**2))
+            covariance = np.linalg.inv(hessian)*sigma
+            if np.linalg.norm(delta[:2]) < self.c["convergence_thresh_trans"] and abs(delta[2]) < self.c["convergence_thresh_rot"]:
+                converged = True
+                break
+        distance, ids = self.tree.query(transform(scan, p))
+        valid = distance < self.c["eval_inlier_distance_thresh"]
+        rmse = np.sqrt(np.mean(distance[valid]**2)) if valid.any() else float("inf")
+        return Match(p, float(rmse), float(valid.mean()), covariance, converged, it)
+
+
+class BranchAndBoundRelocalizer:
+    """Translation branch-and-bound with admissible nearest-distance bounds.
+
+    Yaw is enumerated on a discrete lattice. For a translation box, nearest
+    distance at its center minus its circumradius bounds every point's distance.
+    A point outside threshold+radius cannot match anywhere in that box. Thus
+    the count is an upper bound; pruning is valid for this discrete objective.
+    """
+    def __init__(self, points, resolution=.25, yaw_step=np.deg2rad(5), threshold=.30):
+        self.points = np.asarray(points)[:, :2]
+        self.tree = cKDTree(self.points)
+        self.resolution, self.yaw_step, self.threshold = resolution, yaw_step, threshold
+
+    def search(self, scan, bounds=None, yaw_bounds=(-np.pi, np.pi), timeout=20., max_nodes=100000, cancel=None):
+        start = time.monotonic()
+        scan = np.asarray(scan).reshape(-1, 2)
+        if len(scan) < 6:
+            return {"success": False, "reason": "too_few_points", "pose": None, "score": 0., "nodes": 0}
+        # Deterministic subsampling bounds search cost, independent of truth.
+        scan = scan[::max(1, int(np.ceil(len(scan)/120)))]
+        if bounds is None:
+            bounds = (self.points.min(axis=0), self.points.max(axis=0))
+        lo, hi = np.asarray(bounds[0]), np.asarray(bounds[1])
+        if np.any(hi < lo):
+            raise ValueError("Invalid relocalization bounds")
+        counts = np.floor((hi-lo)/self.resolution).astype(int)+1
+        yaws = np.arange(yaw_bounds[0], yaw_bounds[1], self.yaw_step)
+        rotated = [scan @ rotation(y).T for y in yaws]
+        serial = itertools.count()
+        heap = []
+        best_score, best_pose, nodes = -1, None, 0
+
+        def push(ai, ix, iy, nx, ny):
+            center = lo + self.resolution*np.array([ix+(nx-1)/2, iy+(ny-1)/2])
+            radius = self.resolution*np.hypot(nx-1, ny-1)/2
+            distances = self.tree.query(rotated[ai] + center)[0]
+            upper = int(np.sum(distances <= self.threshold+radius+1e-10))
+            if upper > best_score:
+                heapq.heappush(heap, (-upper, radius, next(serial), ai, ix, iy, nx, ny))
+
+        # Tiled roots tighten the bound early without changing the search grid.
+        for ai in range(len(yaws)):
+            for ix in range(0, counts[0], 16):
+                for iy in range(0, counts[1], 16):
+                    push(ai, ix, iy, min(16, counts[0]-ix), min(16, counts[1]-iy))
+            if time.monotonic()-start > timeout:
+                return {"success": False, "reason": "timeout_initialization", "pose": None,
+                        "score": 0., "nodes": 0, "elapsed_s": time.monotonic()-start}
+        reason = "exhausted"
+        while heap:
+            if cancel is not None and cancel():
+                reason = "cancelled"
+                break
+            if time.monotonic()-start > timeout or nodes >= max_nodes:
+                reason = "budget"
+                break
+            neg_upper, _, _, ai, ix, iy, nx, ny = heapq.heappop(heap)
+            if -neg_upper <= best_score:
+                continue
+            nodes += 1
+            if nx == 1 and ny == 1:
+                best_score = -neg_upper
+                best_pose = np.r_[lo+self.resolution*np.array([ix, iy]), yaws[ai]]
+            elif nx >= ny:
+                n = nx//2
+                push(ai, ix, iy, n, ny)
+                push(ai, ix+n, iy, nx-n, ny)
+            else:
+                n = ny//2
+                push(ai, ix, iy, nx, n)
+                push(ai, ix, iy+n, nx, ny-n)
+        return {"success": best_pose is not None and reason != "cancelled", "reason": reason,
+                "pose": best_pose, "score": max(0, best_score)/len(scan), "nodes": nodes,
+                "elapsed_s": time.monotonic()-start, "optimal_on_lattice": not heap and reason == "exhausted"}
+
+
+class FixedLagSmoother:
+    """Small SE2 factor window. Boundary pose is frozen, not Schur-marginalized."""
+    def __init__(self, lag=3., max_frames=12):
+        self.lag, self.max_frames = lag, max_frames
+        self.frames = []
+
+    def add(self, timestamp, prediction, delta, prior=None, covariance=None):
+        self.frames.append({"t": timestamp, "pose": prediction.copy(), "delta": delta.copy(),
+                            "prior": None if prior is None else prior.copy(), "cov": covariance})
+        while len(self.frames) > 1 and (timestamp-self.frames[0]["t"] > self.lag or len(self.frames) > self.max_frames):
+            self.frames.pop(0)
+        n = len(self.frames)
+        anchor = self.frames[0]["pose"].copy()
+
+        def residual(flat):
+            poses = flat.reshape(n, 3)
+            out = []
+            a = poses[0]-anchor
+            a[2] = wrap(a[2])
+            out.extend(a/np.array([.02,.02,.015]))
+            for i, f in enumerate(self.frames):
+                if i:
+                    r = between(poses[i-1], poses[i])-f["delta"]
+                    r[2] = wrap(r[2])
+                    out.extend(r/np.array([.07,.07,.035]))
+                if f["prior"] is not None:
+                    r = poses[i]-f["prior"]
+                    r[2] = wrap(r[2])
+                    std = np.clip(np.sqrt(np.maximum(np.diag(f["cov"]), 1e-6)), [.025,.025,.01], [.20,.20,.10])
+                    out.extend(r/std)
+            return np.asarray(out)
+        initial = np.array([f["pose"] for f in self.frames])
+        solution = least_squares(residual, initial.ravel(), max_nfev=5, loss="huber", f_scale=2.)
+        for f, pose in zip(self.frames, solution.x.reshape(n, 3)):
+            f["pose"] = pose
+        return self.frames[-1]["pose"].copy()
+
+
+class LocalizationMonitor:
+    def __init__(self, config):
+        self.c = config
+        self.state = "initializing"
+        self.history = deque(maxlen=config["matching_error_win_size"])
+        self.recovery_since = None
+        self.last_timestamp = None
+
+    def update(self, stamp, match, global_inserted, speed=0., angular_speed=0.):
+        valid = match.rmse <= self.c["matching_error_th"] and match.inlier_ratio >= self.c["inlier_ratio_th"]
+        if not np.isfinite(stamp) or (self.last_timestamp is not None and stamp <= self.last_timestamp):
+            self.state = "lost"
+            self.recovery_since = None
+            return self.state
+        stale = self.last_timestamp is not None and stamp-self.last_timestamp > self.c["odom_update_time_limit"]
+        self.last_timestamp = stamp
+        self.history.append((stamp, valid))
+        while self.history and stamp-self.history[0][0] > self.c["matching_error_check_duration"]:
+            self.history.popleft()
+        bad_fraction = 1-np.mean([v for _, v in self.history])
+        excessive = speed > self.c["vel_linear_limit"] or angular_speed > self.c["vel_angular_limit"]
+        if stale or excessive or (not valid and bad_fraction >= self.c["matching_error_frac_th"]):
+            self.state = "lost"
+            self.recovery_since = None
+        strict = match.rmse <= self.c["recovery_matching_error_th"] and match.inlier_ratio >= self.c["recovery_inlier_ratio_th"] and global_inserted
+        if self.state in ("initializing", "lost", "recovering"):
+            if strict:
+                if self.recovery_since is None:
+                    self.recovery_since = stamp
+                self.state = "recovering"
+                if stamp-self.recovery_since >= self.c["recovery_judge_duration"]:
+                    self.state = "tracking"
+            else:
+                self.recovery_since = None
+        return self.state
+
+
+class Localizer:
+    def __init__(self, map_points, config=None):
+        self.config = yaml.safe_load((ROOT / "opt/robot/share/localization/conf/params.yaml").read_text())
+        for key, values in (config or {}).items():
+            self.config[key].update(values)
+        self.icp = PointToLineICP(map_points, self.config["static_map_registration"]["registration"])
+        self.relocator = BranchAndBoundRelocalizer(map_points)
+        self.smoother = FixedLagSmoother(self.config["optimization"]["smoother_lag"])
+        self.monitor = LocalizationMonitor(self.config["monitor"])
+        self.pose = np.zeros(3)
+        self.streak = 0
+        self.last_stamp = None
+
+    def initialize(self, pose):
+        self.pose = np.asarray(pose, float).copy()
+        self.smoother.frames.clear()
+        self.monitor = LocalizationMonitor(self.config["monitor"])
+        self.streak = 0
+        self.last_stamp = None
+
+    def update(self, scan_points, odom_delta, imu_delta_yaw=None, timestamp=None):
+        timestamp = time.monotonic() if timestamp is None else float(timestamp)
+        if self.last_stamp is not None and timestamp <= self.last_stamp:
+            self.monitor.state = "lost"
+            self.monitor.recovery_since = None
+            self.streak = 0
+            return {"pose": self.pose.copy(), "state": "lost", "rmse": float("inf"),
+                    "inlier_ratio": 0., "global_inserted": False, "accepted_frames": 0,
+                    "reason": "nonmonotonic_timestamp"}
+        delta = np.asarray(odom_delta, float).copy()
+        if imu_delta_yaw is not None:
+            delta[2] = wrap(delta[2] + .8*float(wrap(imu_delta_yaw-delta[2])))
+        prediction = compose(self.pose, delta)
+        match = self.icp.align(scan_points, prediction)
+        gate = self.config["static_map_registration"]
+        admitted = match.inlier_ratio >= gate["valid_global_registration_ratio_thresh"] and match.rmse <= gate["valid_global_registration_matching_error_thresh"]
+        # Original map-block unmappable metric is not available in this planar map.
+        self.streak = self.streak+1 if admitted else 0
+        inserted = self.streak >= gate["admission_required_consecutive_success"]
+        self.pose = self.smoother.add(timestamp, prediction, delta,
+                                     match.pose if inserted else None, match.covariance)
+        dt = timestamp-self.last_stamp if self.last_stamp is not None else .1
+        state = self.monitor.update(timestamp, match, inserted, np.linalg.norm(delta[:2])/dt, abs(delta[2])/dt)
+        self.last_stamp = timestamp
+        return {"pose": self.pose.copy(), "state": state, "rmse": match.rmse,
+                "inlier_ratio": match.inlier_ratio, "converged": match.converged,
+                "global_inserted": inserted, "accepted_frames": self.streak}
+
+    def relocalize(self, scan, bounds=None, **kwargs):
+        result = self.relocator.search(scan, bounds, **kwargs)
+        if result["success"]:
+            match = self.icp.align(scan, result["pose"])
+            result["pose"], result["rmse"], result["inlier_ratio"] = match.pose, match.rmse, match.inlier_ratio
+            result["success"] = match.inlier_ratio >= .9 and match.rmse <= .25 and result["reason"] != "cancelled"
+            if result["success"]:
+                self.initialize(match.pose)
+        return result
+
+
+def deskew(scan, offsets, body_velocity):
+    """Transform individual planar returns from acquisition time to scan end."""
+    from .geometry import integrate
+    scan, offsets = np.asarray(scan), np.asarray(offsets)
+    if len(scan) != len(offsets):
+        raise ValueError("Each lidar point needs one time offset")
+    return np.array([transform(p[None], integrate(np.zeros(3), body_velocity, float(t)))[0]
+                     for p, t in zip(scan, offsets)])
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/mapping.py
+========================================================================
+"""Planar scan-to-map SLAM surrogate; vendor IKFoM implementation is absent."""
+import numpy as np
+from .geometry import transform, compose, between
+from .localization import PointToLineICP
+from .maps import GridMap
+
+
+class LidarMapper:
+    def __init__(self, resolution=.10, shape=(220,300), origin=(-5.,-5.)):
+        self.resolution, self.shape, self.origin = resolution, shape, np.asarray(origin)
+        self.logodds = np.zeros(shape)
+        self.observed = np.zeros(shape,bool)
+        self.pose = np.zeros(3)
+        self.points = np.empty((0,2))
+        self.trajectory = []
+
+    def update(self, scan, odom_delta, imu_delta_yaw=None):
+        delta = np.asarray(odom_delta).copy()
+        if imu_delta_yaw is not None:
+            delta[2] = .2*delta[2]+.8*imu_delta_yaw
+        prediction = compose(self.pose,delta)
+        if len(self.points) > 30 and len(scan)>10:
+            match = PointToLineICP(self.points).align(scan,prediction)
+            self.pose = match.pose if match.inlier_ratio>.6 and match.rmse<.25 else prediction
+        else:
+            self.pose = prediction
+        endpoints = transform(scan,self.pose)
+        self.points = np.vstack([self.points,endpoints])
+        voxels = np.floor(self.points/.1).astype(int)
+        _, ids = np.unique(voxels,axis=0,return_index=True)
+        self.points = self.points[ids]
+        # Log odds ray integration. Each scan cell is counted once to avoid
+        # beam-density-dependent confidence; occupied endpoints take precedence.
+        free_cells, occupied_cells = [], []
+        for endpoint in endpoints:
+            n = max(2,int(np.ceil(np.linalg.norm(endpoint-self.pose[:2])/self.resolution*2)))
+            ray = np.linspace(self.pose[:2],endpoint,n)
+            q = np.floor((ray-self.origin)/self.resolution).astype(int)
+            free_cells.extend(q[:-1])
+            occupied_cells.append(q[-1])
+        for cells, update in ((free_cells,-.35),(occupied_cells,.85)):
+            if not cells:
+                continue
+            q = np.unique(np.asarray(cells),axis=0)
+            valid=(q[:,0]>=0)&(q[:,0]<self.shape[1])&(q[:,1]>=0)&(q[:,1]<self.shape[0])
+            q=q[valid]
+            self.logodds[q[:,1],q[:,0]] += update
+            self.observed[q[:,1],q[:,0]] = True
+        self.logodds = np.clip(self.logodds,-4.,4.)
+        self.trajectory.append(self.pose.copy())
+        return self.pose.copy()
+
+    def grid(self):
+        return GridMap((self.logodds>0.65)|~self.observed,self.resolution,self.origin,~self.observed)
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/maps.py
+========================================================================
+from pathlib import Path
+from dataclasses import dataclass
+import re
+import numpy as np
+import yaml
+from scipy import ndimage
+from .geometry import rotation
+
+ROOT = Path(__file__).resolve().parents[2]
+MAP_DIR = ROOT / "var/opt/robot/data/maps/map-20261020-104032"
+
+
+def read_pgm(path):
+    # A token parser, rather than splitting binary pixels on whitespace.
+    data = Path(path).read_bytes()
+    match = re.match(rb"P([25])\s+((?:#[^\n]*\n\s*)*)(\d+)\s+(\d+)\s+(\d+)\s", data)
+    if not match:
+        raise ValueError("Unsupported PGM header")
+    mode, _, w, h, maximum = match.groups()
+    w, h, maximum = int(w), int(h), int(maximum)
+    payload = data[match.end():]
+    if mode == b"5":
+        dtype = np.uint8 if maximum < 256 else ">u2"
+        pixels = np.frombuffer(payload, dtype=dtype, count=w * h)
+    else:
+        pixels = np.fromstring(payload.decode(), sep=" ", dtype=int)
+    if pixels.size != w * h:
+        raise ValueError("Truncated PGM")
+    return pixels.reshape(h, w).astype(float) / maximum
+
+
+def read_pcd(path, stride=1):
+    """Read shipped PCD binary/ascii (not binary_compressed), preserve xyz."""
+    header = {}
+    with open(path, "rb") as f:
+        while True:
+            line = f.readline()
+            if not line:
+                raise ValueError("PCD DATA header absent")
+            parts = line.decode("ascii").strip().split()
+            if not parts or parts[0].startswith("#"):
+                continue
+            header[parts[0]] = parts[1:]
+            if parts[0] == "DATA":
+                break
+        if parts[1] == "binary":
+            fields = header["FIELDS"]
+            counts = header.get("COUNT", ["1"] * len(fields))
+            types = {"F": "f", "I": "i", "U": "u"}
+            dtype = np.dtype([(n, "<" + types[t] + s, (int(c),))
+                              for n, t, s, c in zip(fields, header["TYPE"], header["SIZE"], counts)])
+            a = np.fromfile(f, dtype=dtype, count=int(header["POINTS"][0]))
+            xyz = np.column_stack([a[n][:, 0] for n in ("x", "y", "z")])
+        elif parts[1] == "ascii":
+            a = np.loadtxt(f)
+            xyz = a[:, [header["FIELDS"].index(n) for n in ("x", "y", "z")]]
+        else:
+            raise ValueError("binary_compressed PCD requires an LZF decoder")
+    return xyz[::stride][np.isfinite(xyz[::stride]).all(axis=1)]
+
+
+@dataclass
+class GridMap:
+    occupied: np.ndarray
+    resolution: float
+    origin: np.ndarray
+    unknown: np.ndarray = None
+
+    def __post_init__(self):
+        self.occupied = np.asarray(self.occupied, bool)
+        self.origin = np.asarray(self.origin, float)[:2]
+        if self.unknown is None:
+            self.unknown = np.zeros_like(self.occupied)
+        self.clearance = ndimage.distance_transform_edt(~self.occupied) * self.resolution
+
+    @classmethod
+    def load(cls, yaml_path, unknown_blocked=True):
+        p = Path(yaml_path)
+        c = yaml.safe_load(p.read_text())
+        # Original paths are absolute on robot; resolve locally by basename.
+        img = np.flipud(read_pgm(p.parent / Path(c["image"]).name))
+        probability = img if c.get("negate", 0) else 1 - img
+        known_occ = probability >= c["occupied_thresh"]
+        unknown = (probability > c["free_thresh"]) & ~known_occ
+        return cls(known_occ | (unknown & unknown_blocked), c["resolution"], c["origin"], unknown)
+
+    def indices(self, xy):
+        return np.floor((np.asarray(xy) - self.origin) / self.resolution).astype(int)
+
+    def blocked(self, xy):
+        q = self.indices(xy)
+        shape = q.shape[:-1]
+        q = q.reshape(-1, 2)
+        h, w = self.occupied.shape
+        valid = (q[:, 0] >= 0) & (q[:, 0] < w) & (q[:, 1] >= 0) & (q[:, 1] < h)
+        out = np.ones(len(q), bool)
+        out[valid] = self.occupied[q[valid, 1], q[valid, 0]]
+        return out.reshape(shape)
+
+    def footprint_free(self, pose, length=0.84, width=0.50, margin=0.03):
+        xs = np.linspace(-length / 2 - margin, length / 2 + margin,
+                         max(3, int(np.ceil((length + 2 * margin) / (self.resolution * .7))) + 1))
+        ys = np.linspace(-width / 2 - margin, width / 2 + margin,
+                         max(3, int(np.ceil((width + 2 * margin) / (self.resolution * .7))) + 1))
+        x, y = np.meshgrid(xs, ys)
+        world = np.c_[x.ravel(), y.ravel()] @ rotation(pose[2]).T + pose[:2]
+        return not self.blocked(world).any()
+
+    def boundary_points(self, include_unknown=False):
+        wall = self.occupied if include_unknown else self.occupied & ~self.unknown
+        edge = wall & ~ndimage.binary_erosion(wall)
+        y, x = np.nonzero(edge)
+        return self.origin + (np.c_[x, y] + .5) * self.resolution
+
+    def lidar(self, pose, rng, beams=360, max_range=14., noise=.012):
+        angles = np.linspace(-np.pi, np.pi, beams, endpoint=False)
+        directions = np.c_[np.cos(angles + pose[2]), np.sin(angles + pose[2])]
+        ranges = np.arange(self.resolution * .5, max_range, self.resolution * .5)
+        samples = pose[:2] + directions[:, None, :] * ranges[None, :, None]
+        hit = self.blocked(samples)
+        has_hit = hit.any(axis=1)
+        distances = ranges[np.argmax(hit, axis=1)][has_hit]
+        distances = np.maximum(.05, distances + rng.normal(0, noise, len(distances)))
+        return np.c_[np.cos(angles[has_hit]), np.sin(angles[has_hit])] * distances[:, None]
+
+
+def synthetic_map():
+    grid = np.zeros((160, 220), bool)
+    grid[:3] = grid[-3:] = True
+    grid[:, :3] = grid[:, -3:] = True
+    grid[3:105, 100:106] = True  # a wall with a southern passage
+    grid[122:135, 40:70] = True
+    grid[38:57, 155:175] = True
+    return GridMap(grid, .1, np.array([0., 0.]))
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/planning.py
+========================================================================
+"""Hybrid A* and the actual shipped 4,641 holonomic motion templates.
+
+The search and template scoring are reconstructions, not recovered C++ source.
+"""
+import heapq
+import itertools
+from pathlib import Path
+import numpy as np
+import yaml
+from scipy.spatial import cKDTree
+from .geometry import wrap, rotation, untransform, integrate
+from .maps import ROOT, GridMap
+
+
+def load_config(relative):
+    return yaml.safe_load((ROOT / relative).read_text())
+
+
+class HybridAStar:
+    def __init__(self, grid, resolution=None, origin=(0, 0), config=None):
+        self.map = grid if isinstance(grid, GridMap) else GridMap(grid, resolution, origin)
+        self.c = load_config("opt/robot/share/global_planner/config/config_astar.yaml")
+        self.c.update(config or {})
+        self.expanded = 0
+        self.length = self.c.get("robot_length", .84)
+        self.width = self.c.get("robot_width", .50)
+        self._free_cache = {}
+
+    def _key(self, p, direction=1):
+        # Preserve continuous pose in each node, quantize only the visited key.
+        q = np.floor((p[:2] - self.map.origin) / max(self.map.resolution, .2)).astype(int)
+        return int(q[0]), int(q[1]), int(np.floor((float(wrap(p[2])) + np.pi) / (np.pi / 18))) % 36, direction
+
+    def _guide(self, goal):
+        """2D obstacle-aware guide; weighted search is intentionally nonoptimal."""
+        from scipy import ndimage
+        occ = self.map.clearance < self.width / 2 + .06
+        h, w = occ.shape
+        q = self.map.indices(goal[:2])
+        distance = np.full((h, w), np.inf)
+        if not (0 <= q[0] < w and 0 <= q[1] < h):
+            return distance
+        distance[q[1], q[0]] = 0
+        heap = [(0., int(q[0]), int(q[1]))]
+        while heap:
+            d, x, y = heapq.heappop(heap)
+            if d != distance[y, x]:
+                continue
+            for dx, dy in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)):
+                xx, yy = x + dx, y + dy
+                if not (0 <= xx < w and 0 <= yy < h) or occ[yy, xx]:
+                    continue
+                if dx and dy and (occ[y, xx] or occ[yy, x]):
+                    continue
+                nd = d + np.hypot(dx, dy) * self.map.resolution
+                if nd < distance[yy, xx]:
+                    distance[yy, xx] = nd
+                    heapq.heappush(heap, (nd, xx, yy))
+        return distance
+
+    def _segment(self, p, curvature, direction):
+        n = max(2, int(np.ceil(self.c["step_size"] / min(self.c["sample_interval"], .1))))
+        delta = self.c["step_size"] / n * direction
+        states = []
+        for _ in range(n):
+            p = integrate(p, [direction, 0., direction * curvature], abs(delta))
+            if not self.map.footprint_free(p, self.length, self.width):
+                return None
+            states.append(p)
+        return np.array(states)
+
+    def plan(self, start, goal):
+        start, goal = np.asarray(start, float), np.asarray(goal, float)
+        self._free_cache.clear()
+        if not self.map.footprint_free(start, self.length, self.width) or not self.map.footprint_free(goal, self.length, self.width):
+            return np.empty((0, 3))
+        guide = self._guide(goal)
+
+        def heuristic(p):
+            x, y = self.map.indices(p[:2])
+            d = guide[y, x] if 0 <= y < guide.shape[0] and 0 <= x < guide.shape[1] else np.inf
+            if not np.isfinite(d):
+                return np.inf
+            heading = np.arctan2(goal[1]-p[1], goal[0]-p[0])
+            # calcuNodeCost has the observed 1-cos(bearing-yaw) term.
+            return d + self.c["weight_heading"] * (1-np.cos(heading-p[2]))
+
+        counter = itertools.count()
+        heap = [(heuristic(start), next(counter), 0)]
+        nodes = [(start, 0., None, np.empty((0, 3)), 1, 0.)]
+        best = {self._key(start): 0.}
+        self.expanded = 0
+        limit = self.c.get("max_expansions", 25000)
+        steering = np.linspace(-self.c["max_steer"], self.c["max_steer"], 2 * self.c["num_steerind"] + 1)
+        while heap and self.expanded < limit:
+            _, _, index = heapq.heappop(heap)
+            p, cost, parent, seg, direct, prev_steer = nodes[index]
+            if cost > best.get(self._key(p, direct), np.inf) + 1e-8:
+                continue
+            self.expanded += 1
+            dist = np.linalg.norm(goal[:2]-p[:2])
+            if dist < self.c.get("connector_distance", .85):
+                count = max(2, int(np.ceil(dist/.05)))
+                # Quadruped can translate and rotate independently at the end.
+                delta_yaw = float(wrap(goal[2]-p[2]))
+                count = max(count, int(np.ceil(abs(delta_yaw)/.08)))
+                tail = p + np.linspace(0, 1, count+1)[1:, None] * np.r_[goal[:2]-p[:2], delta_yaw]
+                if all(self.map.footprint_free(q, self.length, self.width) for q in tail):
+                    pieces = [tail]
+                    while index is not None:
+                        node = nodes[index]
+                        pieces.append(node[3])
+                        index = node[2]
+                    return np.vstack([start[None]] + pieces[::-1])
+            for direction in (1, -1):
+                for steer in steering:
+                    segment = self._segment(p.copy(), float(steer), direction)
+                    if segment is None:
+                        continue
+                    end = segment[-1]
+                    x, y = self.map.indices(end[:2])
+                    obs = max(0., 1. - self.map.clearance[y, x])
+                    step = self.c["step_size"] * (self.c["cost_backward"] if direction < 0 else 1.)
+                    step *= self.c["cost_steer"] if abs(steer) > .05 else 1.
+                    step += self.c["cost_steerchange"] * abs(steer-prev_steer) + self.c["cost_gear"] * obs
+                    if direction != direct:
+                        step += self.c["cost_gear"]
+                    newcost = cost + step  # no cost_reduce: prevents negative/cyclic path preference
+                    key = self._key(end, direction)
+                    if newcost >= best.get(key, np.inf):
+                        continue
+                    best[key] = newcost
+                    nodes.append((end, newcost, index, segment, direction, steer))
+                    score = self.c["weight_a"] * newcost + self.c["weight_b"] * heuristic(end)
+                    heapq.heappush(heap, (score, next(counter), len(nodes)-1))
+        return np.empty((0, 3))
+
+
+class TemplatePlanner:
+    """Select actual vendor trajectories; return body vx, vy, yaw-rate."""
+    def __init__(self, config=None):
+        self.c = load_config("opt/robot/share/planner/config/localplanner.yaml")
+        self.c.update(config or {})
+        folder = ROOT / "opt/robot/share/planner/paths/first"
+        p = np.loadtxt(folder / "pathList.ply")
+        e = np.loadtxt(folder / "path_end.ply")
+        if p.shape != (46410, 4) or e.shape != (4641, 8):
+            raise ValueError("Shipped motion template dimensions differ")
+        if not np.array_equal(p[:, 3].astype(int), np.repeat(np.arange(4641), 10)):
+            raise ValueError("Unordered path template ids")
+        self.points = p[:, :2].reshape(4641, 10, 2)
+        self.ends, self.velocity = e[:, :2], e[:, 4:7]
+        self.yaws = e[:, 3]
+        self.last = np.zeros(3)
+        self.selected_id = 1215
+        self.state = "idle"
+        self.radius = self.c.get("collision_radius", np.hypot(.84, .50)/2 + .06)
+        self.times = np.linspace(.1, 1., 10)
+
+    def _safe(self, pose, cmd, obstacle_tree):
+        if obstacle_tree is None:
+            return True
+        # Test the returned command including braking distance, not just the selected template.
+        duration = max(1., np.linalg.norm(cmd[:2]) / max(.1, self.c.get("brake_acceleration", 1.)))
+        poses = np.array([integrate(pose, cmd, t) for t in np.arange(0., duration+.025, .025)])
+        return np.min(obstacle_tree.query(poses[:, :2])[0]) > self.radius
+
+    def command(self, pose, path, obstacles, dt=.1):
+        pose, path = np.asarray(pose), np.asarray(path)
+        obstacles = np.asarray(obstacles).reshape(-1, 2)
+        tree = cKDTree(obstacles) if len(obstacles) else None
+        if len(path) == 0:
+            self.state, self.last = "no_path", np.zeros(3)
+            return self.last.copy()
+        distance = np.linalg.norm(path[-1, :2]-pose[:2])
+        yaw_error = float(wrap(path[-1, 2]-pose[2]))
+        if distance < self.c["xy_tolerance"]:
+            cmd = np.array([0., 0., np.clip(1.5*yaw_error, -.7, .7)])
+            self.state = "final_yaw"
+            if abs(yaw_error) < self.c["yaw_tolerance"]:
+                cmd[:] = 0
+                self.state = "done"
+        elif distance < self.c["dwa_fine_tune_distance"]:
+            target = untransform(path[-1:, :2], pose)[0]
+            cmd = np.r_[np.clip(target, [-.4,-.3], [.4,.3]), np.clip(yaw_error, -.6, .6)]
+            self.state = "fine_tune"
+        else:
+            nearest = int(np.argmin(np.linalg.norm(path[:, :2]-pose[:2], axis=1)))
+            remaining = path[nearest:]
+            distance_along = np.r_[0., np.cumsum(np.linalg.norm(np.diff(remaining[:, :2], axis=0), axis=1))]
+            lookahead = min(self.c["lookAheadDis"], distance_along[-1])
+            target_index = int(np.searchsorted(distance_along, lookahead))
+            target = untransform(remaining[target_index:target_index+1, :2], pose)[0]
+            bearing = np.arctan2(target[1], target[0])
+            cost = self.c["weight_goal"] * np.linalg.norm(self.ends-target, axis=1)
+            cost += self.c["weight_yaw"] * np.abs(wrap(self.yaws-bearing))
+            cost += self.c["weight_spdy"] * np.abs(self.velocity[:, 1])
+            cost += .10 * np.linalg.norm(self.velocity-self.last, axis=1)
+            valid = (self.velocity[:, 0] <= self.c["maxSpeedX"]) & (self.velocity[:, 0] >= -.2)
+            valid &= np.abs(self.velocity[:, 1]) <= self.c["maxSpeedY"]
+            valid &= np.abs(self.velocity[:, 2]) <= self.c["maxTheta"]
+            if tree is not None:
+                # Exact template coordinates, conservative circumscribed robot footprint.
+                world = self.points @ rotation(pose[2]).T + pose[:2]
+                clearance = tree.query(world.reshape(-1, 2))[0].reshape(4641, 10).min(axis=1)
+                valid &= clearance > self.radius
+                cost += self.c["weight_ob1"] * np.maximum(0., .9-clearance)
+                cost += self.c["weight_ob2"] * np.maximum(0., .7-clearance)
+                cost += self.c["weight_ob3"] * np.maximum(0., .6-clearance)
+            cost[~valid] = np.inf
+            self.selected_id = int(np.argmin(cost))
+            cmd = self.velocity[self.selected_id].copy() if np.isfinite(cost[self.selected_id]) else np.zeros(3)
+            self.state = "track" if np.isfinite(cost[self.selected_id]) else "blocked"
+        # Vendor x_acc_increment is per control cycle. Apply symmetrical simulation limit.
+        inc = self.c["x_acc_increment"] * dt / .1
+        cmd[:2] = np.clip(cmd[:2], self.last[:2]-inc, self.last[:2]+inc)
+        if not self._safe(pose, cmd, tree):
+            cmd = np.zeros(3)
+            self.state = "blocked"
+        self.last = cmd
+        return cmd.copy()
+
+
+LocalPlanner = TemplatePlanner
+
+
+class LinePlanner:
+    """Evidence-guided AlignLine/TrackXY/NearGoalFinetune/FinalYaw states."""
+    def __init__(self, config=None):
+        self.c = load_config("opt/robot/share/planner/config/localplanner.yaml")
+        self.c.update(config or {})
+        self.state = "AlignLine"
+        self.last_v = 0.
+
+    def command(self, pose, goal, obstacles=(), dt=.1):
+        target = untransform(np.asarray(goal)[None, :2], pose)[0]
+        distance = np.linalg.norm(target)
+        yaw_error = float(wrap(goal[2]-pose[2]))
+        line_error = np.arctan2(target[1], target[0])
+        cmd = np.zeros(3)
+        if distance <= self.c["xy_tolerance"]:
+            self.state = "Done" if abs(yaw_error) <= self.c["yaw_tolerance"] else "FinalYaw"
+            if self.state != "Done":
+                cmd[2] = np.clip(1.5*yaw_error, -self.c["handle_turn_fixed_yaw"], self.c["handle_turn_fixed_yaw"])
+        elif distance < self.c["r_align"]:
+            self.state = "NearGoalFinetune"
+            cmd[:2] = np.clip(target, [-.25,-.3],[.25,.3])
+        elif abs(line_error) > .35:
+            self.state = "AlignLine"
+            cmd[2] = np.sign(line_error) * self.c["handle_turn_fixed_yaw"]
+        else:
+            self.state = "TrackXY"
+            cmd[0] = min(self.c["maxSpeedX"], self.c["barking_deceleration"] * distance)
+            cmd[0] = min(cmd[0], self.last_v + self.c["x_acc_increment"] * dt/.1)
+            cmd[2] = np.clip(self.c["turn_yaw_kp"]*line_error, -self.c["maxTheta"], self.c["maxTheta"])
+        obs = np.asarray(obstacles).reshape(-1, 2)
+        if len(obs):
+            tree = cKDTree(obs)
+            swept = np.array([integrate(pose, cmd, t)[:2] for t in np.arange(0., 1.05, .05)])
+            if tree.query(swept)[0].min() < np.hypot(.84,.5)/2+.06:
+                cmd[:] = 0
+                self.state = "Blocked"
+        self.last_v = cmd[0]
+        return cmd
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/registration3d.py
+========================================================================
+"""Six-DoF point-to-plane registration and inertial propagation kernels.
+
+Not a replacement for the original GTSAM/IKFoM covariance and bias estimator.
+"""
+from dataclasses import dataclass, field
+import numpy as np
+from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation
+from scipy.optimize import least_squares
+
+
+def skew(x):
+    a,b,c=x
+    return np.array([[0.,-c,b],[c,0.,-a],[-b,a,0.]])
+
+
+def transform3d(points, pose):
+    return np.asarray(points) @ pose[:3,:3].T + pose[:3,3]
+
+
+def pose_vector(pose):
+    return np.r_[pose[:3,3],Rotation.from_matrix(pose[:3,:3]).as_rotvec()]
+
+
+def pose_matrix(vector):
+    pose=np.eye(4)
+    pose[:3,3]=vector[:3]
+    pose[:3,:3]=Rotation.from_rotvec(vector[3:]).as_matrix()
+    return pose
+
+
+class PointToPlaneICP:
+    def __init__(self, map_points, max_iterations=20, max_correspondence=.667, evaluation_distance=.3):
+        self.points=np.asarray(map_points,float).reshape(-1,3)
+        if len(self.points)<12:
+            raise ValueError("At least 12 finite map points are required")
+        self.tree=cKDTree(self.points)
+        _,ids=self.tree.query(self.points,k=12)
+        q=self.points[ids];q=q-q.mean(axis=1,keepdims=True)
+        eigenvalues,eigenvectors=np.linalg.eigh(np.einsum("nki,nkj->nij",q,q))
+        self.normals=eigenvectors[:,:,0]
+        self.planarity=eigenvalues[:,0]/np.maximum(eigenvalues.sum(axis=1),1e-12)
+        self.iterations,self.max_distance,self.eval_distance=max_iterations,max_correspondence,evaluation_distance
+
+    def align(self, scan, initial=None):
+        scan=np.asarray(scan,float).reshape(-1,3)
+        scan=scan[np.isfinite(scan).all(axis=1)]
+        pose=np.eye(4) if initial is None else np.array(initial,float).copy()
+        converged=False;h=np.eye(6)*1e-8;iteration=0
+        for iteration in range(1,self.iterations+1):
+            world=transform3d(scan,pose)
+            distance,ids=self.tree.query(world)
+            mask=(distance<self.max_distance)&(self.planarity[ids]<.15)
+            if mask.sum()<12:
+                break
+            n=self.normals[ids[mask]];p=world[mask]
+            residual=np.sum(n*(p-self.points[ids[mask]]),axis=1)
+            jac=np.c_[n,np.cross(p,n)]
+            weight=np.minimum(1.,.1/np.maximum(abs(residual),1e-10))
+            h=jac.T@(jac*weight[:,None])+np.eye(6)*1e-8
+            delta=-np.linalg.solve(h,jac.T@(weight*residual))
+            norm=np.linalg.norm(delta[:3]);angle=np.linalg.norm(delta[3:])
+            if norm>.5:delta[:3]*=.5/norm
+            if angle>.2:delta[3:]*=.2/angle
+            dr=Rotation.from_rotvec(delta[3:]).as_matrix()
+            pose[:3,:3]=dr@pose[:3,:3]
+            pose[:3,3]=dr@pose[:3,3]+delta[:3]
+            if norm<1e-4 and angle<1e-4:
+                converged=True;break
+        distance,_=self.tree.query(transform3d(scan,pose))
+        mask=distance<self.eval_distance
+        rmse=float(np.sqrt(np.mean(distance[mask]**2))) if mask.any() else float("inf")
+        covariance=np.linalg.pinv(h)*max(1e-6,rmse**2) if np.isfinite(rmse) else np.eye(6)*1e6
+        return dict(pose=pose,rmse=rmse,inlier_ratio=float(mask.mean()) if len(mask) else 0.,
+                    covariance=covariance,converged=converged,iterations=iteration,
+                    condition_number=float(np.linalg.cond(h)))
+
+
+@dataclass
+class InertialState:
+    position: np.ndarray = field(default_factory=lambda:np.zeros(3))
+    rotation: np.ndarray = field(default_factory=lambda:np.eye(3))
+    velocity: np.ndarray = field(default_factory=lambda:np.zeros(3))
+    gyro_bias: np.ndarray = field(default_factory=lambda:np.zeros(3))
+    accel_bias: np.ndarray = field(default_factory=lambda:np.zeros(3))
+
+    def matrix(self):
+        p=np.eye(4);p[:3,:3]=self.rotation;p[:3,3]=self.position
+        return p
+
+    def propagate(self, acceleration, gyro, dt, gravity=np.array([0.,0.,-9.80511])):
+        if dt<=0 or not np.isfinite(dt):
+            raise ValueError("IMU dt must be finite and positive")
+        omega=np.asarray(gyro)-self.gyro_bias
+        mid=self.rotation@Rotation.from_rotvec(omega*dt/2).as_matrix()
+        a=mid@(np.asarray(acceleration)-self.accel_bias)+gravity
+        self.position=self.position+self.velocity*dt+.5*a*dt**2
+        self.velocity=self.velocity+a*dt
+        self.rotation=self.rotation@Rotation.from_rotvec(omega*dt).as_matrix()
+        return self
+
+
+def deskew3d(points, acquisition_poses, end_pose):
+    """Known/interpolated IMU poses at each return; transform into scan-end frame."""
+    points=np.asarray(points)
+    acquisition_poses=np.asarray(acquisition_poses)
+    if acquisition_poses.shape!=(len(points),4,4):
+        raise ValueError("One acquisition pose is required per point")
+    world=np.einsum("nij,nj->ni",acquisition_poses[:,:3,:3],points)+acquisition_poses[:,:3,3]
+    return (world-end_pose[:3,3])@end_pose[:3,:3]
+
+
+class PoseGraph6D:
+    """Fixed-window pose priors and relative odometry in SE3.
+
+    Pose-only surrogate: the original joint velocity/bias/gravity graph,
+    incremental elimination, and Schur marginal priors remain unimplemented.
+    """
+    def __init__(self, window=8):
+        self.window=window;self.frames=[]
+
+    def add(self, predicted, relative=None, map_prior=None, covariance=None):
+        self.frames.append(dict(pose=predicted.copy(),relative=relative,map_prior=map_prior,cov=covariance))
+        if len(self.frames)>self.window:self.frames.pop(0)
+        anchor=self.frames[0]["pose"].copy()
+
+        def difference(a,b):
+            return np.r_[a[:3,3]-b[:3,3],Rotation.from_matrix(b[:3,:3].T@a[:3,:3]).as_rotvec()]
+
+        def residual(x):
+            matrices=[pose_matrix(v) for v in x.reshape(-1,6)]
+            out=list(difference(matrices[0],anchor)/np.array([.02]*3+[.01]*3))
+            for i,(matrix,f) in enumerate(zip(matrices,self.frames)):
+                if i and f["relative"] is not None:
+                    actual=np.linalg.inv(matrices[i-1])@matrix
+                    out.extend(difference(actual,f["relative"])/np.array([.07]*3+[.035]*3))
+                if f["map_prior"] is not None:
+                    sigma=np.clip(np.sqrt(np.maximum(np.diag(f["cov"]),1e-6)),.01,.2)
+                    out.extend(difference(matrix,f["map_prior"])/sigma)
+            return np.array(out)
+        x=np.array([pose_vector(f["pose"]) for f in self.frames]).ravel()
+        result=least_squares(residual,x,max_nfev=5,loss="huber")
+        for f,v in zip(self.frames,result.x.reshape(-1,6)):f["pose"]=pose_matrix(v)
+        return self.frames[-1]["pose"].copy()
+
+
+class Localizer6D:
+    """Runnable 6DoF fusion surrogate, accepting only sensor measurements.
+
+    IMU tuples are (dt, specific_acceleration_xyz, angular_velocity_xyz).
+    The scan is already deskewed in the body frame. Fixed known extrinsics
+    must be applied by the caller. Biases are propagated, not estimated.
+    """
+    def __init__(self,map_points,initial_pose=None):
+        from .localization import LocalizationMonitor
+        import yaml
+        from .maps import ROOT
+        self.config=yaml.safe_load((ROOT/"opt/robot/share/localization/conf/params.yaml").read_text())
+        self.icp=PointToPlaneICP(map_points)
+        self.state=InertialState()
+        if initial_pose is not None:
+            self.state.position=initial_pose[:3,3].copy()
+            self.state.rotation=initial_pose[:3,:3].copy()
+        self.graph=PoseGraph6D()
+        self.monitor=LocalizationMonitor(self.config["monitor"])
+        self.streak=0
+        self.last_timestamp=None
+
+    def update(self,scan,imu_samples,timestamp,leg_delta=None):
+        from .localization import Match
+        old=self.state.matrix()
+        if self.last_timestamp is not None and timestamp<=self.last_timestamp:
+            raise ValueError("Nonmonotonic 6DoF sensor timestamp")
+        for dt,acceleration,gyro in imu_samples:
+            self.state.propagate(acceleration,gyro,dt)
+        prediction=self.state.matrix()
+        if leg_delta is not None:
+            leg_prediction=old@leg_delta
+            prediction[:3,3]=.2*prediction[:3,3]+.8*leg_prediction[:3,3]
+        relative=np.linalg.inv(old)@prediction
+        match=self.icp.align(scan,prediction)
+        gate=self.config["static_map_registration"]
+        good=match["inlier_ratio"]>=gate["valid_global_registration_ratio_thresh"] and match["rmse"]<=gate["valid_global_registration_matching_error_thresh"]
+        self.streak=self.streak+1 if good else 0
+        inserted=self.streak>=gate["admission_required_consecutive_success"]
+        pose=self.graph.add(prediction,relative,match["pose"] if inserted else None,match["covariance"])
+        dt=timestamp-self.last_timestamp if self.last_timestamp is not None else .1
+        dt=max(dt,1e-6)
+        self.state.position=pose[:3,3].copy();self.state.rotation=pose[:3,:3].copy()
+        self.state.velocity=.5*self.state.velocity+.5*(pose[:3,3]-old[:3,3])/dt
+        proxy=Match(np.zeros(3),match["rmse"],match["inlier_ratio"],np.eye(3),match["converged"],match["iterations"])
+        speed=np.linalg.norm(relative[:3,3])/dt
+        angular=Rotation.from_matrix(relative[:3,:3]).magnitude()/dt
+        health=self.monitor.update(timestamp,proxy,inserted,speed,angular)
+        self.last_timestamp=timestamp
+        return dict(pose=pose,state=health,rmse=match["rmse"],inlier_ratio=match["inlier_ratio"],
+                    global_inserted=inserted,accepted_frames=self.streak)
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/simulation.py
+========================================================================
+"""Deterministic sensor/estimator/controller/plant closed-loop simulation."""
+from pathlib import Path
+import json
+import time
+import numpy as np
+from scipy import ndimage
+from .maps import GridMap, synthetic_map, MAP_DIR
+from .geometry import integrate, transform, wrap
+from .planning import HybridAStar, TemplatePlanner
+from .localization import Localizer
+from .terrain import ElevationTraversability
+
+
+class SensorSimulator:
+    """Truth is private to the simulated environment and evaluation layer."""
+    def __init__(self, grid, start, rng):
+        self.grid, self.truth, self.rng = grid, np.asarray(start,float), rng
+        self.collisions = 0
+
+    def measure(self, previous_command, dt, environment, drop_lidar=False):
+        # Small actuator error, noisy leg odometry and IMU; no truth pose is
+        # passed through the estimator/controller APIs.
+        actual = np.asarray(previous_command)*np.array([.995,1.005,1.002])
+        candidate = integrate(self.truth,actual,dt)
+        if not environment.footprint_free(candidate):
+            self.collisions += 1
+            actual[:] = 0.
+        self.truth = integrate(self.truth,actual,dt)
+        measured_velocity = actual.copy()
+        measured_velocity[:2] += self.rng.normal(0,.012,2)
+        measured_velocity[0] += .006
+        measured_velocity[2] += self.rng.normal(0,.006)
+        odom_delta = integrate(np.zeros(3),measured_velocity,dt)
+        imu_delta = actual[2]*dt + self.rng.normal(0,.002)*np.sqrt(dt) + .0002*dt
+        scan = np.empty((0,2)) if drop_lidar else environment.lidar(self.truth,self.rng,beams=360)
+        return scan, odom_delta, imu_delta
+
+
+def real_map_endpoints(grid):
+    labels, count = ndimage.label(grid.clearance>.8)
+    sizes = np.bincount(labels.ravel()); sizes[0]=0
+    if count == 0:
+        raise ValueError("No connected free area for M20 footprint")
+    y,x = np.nonzero(labels==int(sizes.argmax()))
+    xy = grid.origin+(np.c_[x,y]+.5)*grid.resolution
+    index = int(np.argmin(np.linalg.norm(xy,axis=1)))
+    start = xy[index]
+    distance = np.linalg.norm(xy-start,axis=1)
+    # Keep an inspectable, bounded test route on the copied real map.
+    target_index = np.argmin(abs(distance-8.) + .03*np.abs(xy[:,1]-start[1]))
+    goal = xy[target_index]
+    yaw = np.arctan2(goal[1]-start[1],goal[0]-start[0])
+    return np.r_[start,yaw],np.r_[goal,yaw]
+
+
+def run_navigation(scenario="baseline", output="results/baseline", seed=7, max_steps=1000):
+    output = Path(output); output.mkdir(parents=True,exist_ok=True)
+    rng = np.random.default_rng(seed)
+    grid = GridMap.load(MAP_DIR/"occ_grid.yaml") if scenario=="realmap" else synthetic_map()
+    start,goal = real_map_endpoints(grid) if scenario=="realmap" else (np.array([2.,2.,0.]),np.array([19.,12.,0.]))
+    map_points = grid.boundary_points(include_unknown=True)
+    # Map, start/goal are task inputs. The estimator never receives truth.
+    localizer = Localizer(map_points)
+    localizer.initialize(start+np.array([.10,.06,.015]))
+    planner = HybridAStar(grid)
+    wall_start = time.monotonic()
+    path = planner.plan(localizer.pose,goal)
+    planning_s = time.monotonic()-wall_start
+    if not len(path):
+        raise RuntimeError("Hybrid A* found no safe path")
+    controller = TemplatePlanner({"maxSpeedX":1.,"maxSpeedY":.5})
+    terrain=ElevationTraversability()
+    terrain_obstacles=np.empty((0,2))
+    terrain_updates=0
+    plant = SensorSimulator(grid,start,rng)
+    command = np.zeros(3)
+    records, scans, odom_records, imu_records = [],[],[],[]
+    states, controller_states = [],[]
+    dt=.1
+    min_clearance=float("inf")
+    dynamic_seen=0
+    for i in range(max_steps):
+        stamp=i*dt
+        environment=grid
+        # Environment-only obstacle event. Its position is never sent to a planner.
+        if scenario=="dynamic" and 11. <= stamp < 24.:
+            occupied=grid.occupied.copy()
+            yy,xx=np.indices(occupied.shape)
+            world=grid.origin+np.stack([xx+.5,yy+.5],axis=-1)*grid.resolution
+            center=np.array([7.,7.])
+            occupied |= np.linalg.norm(world-center,axis=-1)<.6
+            environment=GridMap(occupied,grid.resolution,grid.origin)
+        dropped=scenario=="loss" and 17.<=stamp<22.
+        scan,odom,imu=plant.measure(command,dt,environment,dropped)
+        result=localizer.update(scan,odom,imu,stamp)
+        estimate=result["pose"]
+        # Scan endpoints in the estimated map frame are the only dynamic input.
+        measured_obstacles=transform(scan,estimate)
+        if len(scan) and i%5==0:
+            # Flat-floor 2.5D sensor model: horizontal wall returns at z=.6m,
+            # and downward ground returns on the unobstructed part of each ray.
+            # This model is a simulation assumption, not recovered sensor data.
+            body_floor=np.concatenate([scan*f for f in (.25,.5,.75,.90)])
+            floor=transform(body_floor,estimate)
+            cloud=np.vstack([np.c_[floor,np.zeros(len(floor))],
+                             np.c_[measured_obstacles,np.full(len(scan),.6)]])
+            terrain_origin=estimate[:2]-6.
+            layers=terrain.build(cloud,.2,terrain_origin,(60,60))
+            yy,xx=np.nonzero(layers["obstacle"])
+            terrain_obstacles=terrain_origin+(np.c_[xx,yy]+.5)*.2
+            terrain_updates+=1
+        if not len(scan):
+            terrain_obstacles=np.empty((0,2))
+        obstacles=np.vstack([map_points,measured_obstacles,terrain_obstacles])
+        if result["state"]=="tracking" and len(scan)>=6:
+            command=controller.command(estimate,path,obstacles,dt)
+        else:
+            command=np.zeros(3)
+        if scenario=="dynamic" and 11.<=stamp<24. and controller.state=="blocked":
+            dynamic_seen+=1
+        truth=plant.truth.copy()
+        q=environment.indices(truth[:2]); min_clearance=min(min_clearance,environment.clearance[q[1],q[0]])
+        records.append(np.r_[stamp,truth,estimate,command,result["rmse"],result["inlier_ratio"],result["global_inserted"]])
+        scans.append(scan); odom_records.append(odom); imu_records.append(imu)
+        states.append(result["state"]); controller_states.append(controller.state)
+        if controller.state=="done" and result["state"]=="tracking":
+            break
+    a=np.array(records)
+    errors=np.linalg.norm(a[:,1:3]-a[:,4:6],axis=1)
+    status_counts={s:states.count(s) for s in sorted(set(states))}
+    metrics={"scenario":scenario,"seed":seed,"success":controller.state=="done",
+             "steps":len(a),"simulation_seconds":float(a[-1,0]),
+             "wall_seconds":time.monotonic()-wall_start,"planning_seconds":planning_s,
+             "hybrid_expansions":planner.expanded,"trajectory_templates":len(controller.points),
+             "terrain_updates":terrain_updates,
+             "position_rmse_m":float(np.sqrt(np.mean(errors**2))),"max_position_error_m":float(errors.max()),
+             "final_goal_error_m":float(np.linalg.norm(plant.truth[:2]-goal[:2])),
+             "final_yaw_error_rad":abs(float(wrap(plant.truth[2]-goal[2]))),
+             "collisions":plant.collisions,"minimum_center_clearance_m":min_clearance,
+             "localization_states":status_counts,"dynamic_blocked_frames":dynamic_seen,
+             "final_localization_state":states[-1],"final_controller_state":controller.state,
+             "unsafe_commands_during_loss":int(np.sum((np.array(states)!="tracking") & (np.linalg.norm(a[:,7:10],axis=1)>1e-10))),
+             "start":start.tolist(),"goal":goal.tolist(),
+             "limits":"SE2 plant and localization; grid-raycast synthetic sensors, not original binary runtime"}
+    (output/"metrics.json").write_text(json.dumps(metrics,indent=2,ensure_ascii=False)+"\n")
+    np.savez_compressed(output/"trajectory.npz",records=a,path=path,states=np.array(states),
+                        controller_states=np.array(controller_states),grid=grid.occupied,origin=grid.origin,resolution=grid.resolution,goal=goal)
+    lengths=np.array([len(s) for s in scans])
+    np.savez_compressed(output/"sensors.npz",scan_points=np.vstack(scans),scan_lengths=lengths,
+                        odom=np.array(odom_records),imu_delta_yaw=np.array(imu_records),
+                        timestamps=a[:,0],initial_pose=start+np.array([.10,.06,.015]))
+    render_result(output)
+    return metrics
+
+
+def render_result(output):
+    import os
+    os.environ.setdefault("MPLCONFIGDIR","/tmp/m20-matplotlib")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    output=Path(output); data=np.load(output/"trajectory.npz")
+    a,p,g,o,r=data["records"],data["path"],data["grid"],data["origin"],float(data["resolution"])
+    fig,(ax,err)=plt.subplots(1,2,figsize=(13,5),gridspec_kw={"width_ratios":[1.5,1]})
+    ax.imshow(g,origin="lower",cmap="gray_r",extent=[o[0],o[0]+g.shape[1]*r,o[1],o[1]+g.shape[0]*r],vmin=0,vmax=1)
+    ax.plot(p[:,0],p[:,1],"--",color="#929aa5",label="Hybrid A* plan")
+    ax.plot(a[:,1],a[:,2],color="#187c67",lw=2,label="Simulated truth")
+    ax.plot(a[:,4],a[:,5],color="#e38836",lw=1,label="Estimated pose")
+    ax.scatter(*data["goal"][:2],marker="*",s=100,color="#9f4d9c",label="Goal")
+    if output.name=="dynamic":
+        from matplotlib.patches import Circle
+        ax.add_patch(Circle((7.,7.),.6,color="#b54d43",alpha=.6,label="Obstacle active 11-24s"))
+    ax.set(xlabel="Map x (m)",ylabel="Map y (m)",title=output.name+" | M20 reconstruction")
+    ax.legend(fontsize=8);ax.set_aspect("equal")
+    error=np.linalg.norm(a[:,1:3]-a[:,4:6],axis=1)
+    err.plot(a[:,0],error,color="#e38836",label="Position error")
+    states=data["states"]
+    err.fill_between(a[:,0],0,max(.2,error.max()),where=states!="tracking",color="#dde3ed",alpha=.6,label="Initializing / lost / recovery")
+    err.set(xlabel="Simulation time (s)",ylabel="Position error (m)",title="Noisy lidar + IMU + leg odometry")
+    err.legend(fontsize=8);err.grid(alpha=.2)
+    fig.tight_layout();fig.savefig(output/"trajectory.png",dpi=150);plt.close(fig)
+
+
+def replay_sensors(path):
+    path=Path(path);data=np.load(path)
+    trajectory=np.load(path.with_name("trajectory.npz"))
+    grid=GridMap(trajectory["grid"],float(trajectory["resolution"]),trajectory["origin"])
+    localizer=Localizer(grid.boundary_points(include_unknown=True));localizer.initialize(data["initial_pose"])
+    poses=[];start=0
+    for i,length in enumerate(data["scan_lengths"]):
+        scan=data["scan_points"][start:start+length];start+=length
+        poses.append(localizer.update(scan,data["odom"][i],data["imu_delta_yaw"][i],data["timestamps"][i])["pose"])
+    difference=float(np.max(np.abs(np.array(poses)-trajectory["records"][:,4:7])))
+    return {"frames":len(poses),"max_replay_pose_difference":difference,"deterministic":difference<1e-9}
+
+
+def animate_result(output):
+    """Render a standalone animated plot with the obstacle's actual lifetime."""
+    import os
+    os.environ.setdefault("MPLCONFIGDIR","/tmp/m20-matplotlib")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FuncAnimation,PillowWriter
+    from matplotlib.patches import Circle
+    output=Path(output);data=np.load(output/"trajectory.npz")
+    a,p,g,o,r=data["records"],data["path"],data["grid"],data["origin"],float(data["resolution"])
+    fig,ax=plt.subplots(figsize=(8,6))
+    ax.imshow(g,origin="lower",cmap="gray_r",extent=[o[0],o[0]+g.shape[1]*r,o[1],o[1]+g.shape[0]*r])
+    ax.plot(p[:,0],p[:,1],"--",color="#a4adb8",label="Global plan")
+    ax.scatter(*data["goal"][:2],marker="*",s=100,color="#9f4d9c")
+    trail,=ax.plot([],[],c="#187c67",lw=2,label="Simulated motion")
+    robot,=ax.plot([],[],"o",c="#187c67",markersize=7)
+    estimate,=ax.plot([],[],"+",c="#e38836",markersize=8,label="Estimated pose")
+    status=ax.text(.02,.97,"",transform=ax.transAxes,va="top",fontsize=9,
+                   bbox=dict(facecolor="white",edgecolor="none",alpha=.8))
+    obstacle=Circle((7.,7.),.6,color="#b54d43",alpha=.65);ax.add_patch(obstacle)
+    ax.set(xlabel="Map x (m)",ylabel="Map y (m)",title="M20 offline navigation | "+output.name)
+    ax.legend(loc="lower right",fontsize=8);ax.set_aspect("equal");fig.tight_layout()
+    frames=list(range(0,len(a),4))
+    if frames[-1]!=len(a)-1:frames.append(len(a)-1)
+
+    def update(i):
+        trail.set_data(a[:i+1,1],a[:i+1,2]);robot.set_data([a[i,1]],[a[i,2]])
+        estimate.set_data([a[i,4]],[a[i,5]])
+        active=output.name=="dynamic" and 11.<=a[i,0]<24.
+        obstacle.set_visible(active)
+        status.set_text(f"t = {a[i,0]:.1f} s | localization: {data['states'][i]}\ncontroller: {data['controller_states'][i]}"+
+                        ("\nDynamic obstacle active" if active else ""))
+        return trail,robot,estimate,status,obstacle
+    animation=FuncAnimation(fig,update,frames=frames,interval=80,blit=False)
+    animation.save(output/"replay.gif",writer=PillowWriter(fps=12));plt.close(fig)
+
+
+========================================================================
+FILE: reconstruction/m20_navsim/terrain.py
+========================================================================
+"""2.5D elevation and traversability reconstruction, with explicit unknowns."""
+import numpy as np
+from scipy import ndimage
+import yaml
+from .maps import ROOT
+
+
+class ElevationTraversability:
+    def __init__(self, config=None):
+        c = yaml.safe_load((ROOT / "opt/robot/share/traversability_estimation/config_simu/traversability_estimation_params_m20_simu.yaml").read_text())
+        self.c = c["traversability_estimation_node"]["ros__parameters"]
+        self.c.update(config or {})
+        self.history = []
+
+    def accumulate(self, points_map, timestamp, ttl=2.):
+        """Input must already be transformed into a fixed map coordinate frame."""
+        self.history = [(t,p) for t,p in self.history if timestamp-t <= ttl]
+        self.history.append((timestamp, np.asarray(points_map).copy()))
+        return np.vstack([p for _,p in self.history])
+
+    def build(self, points, resolution, origin, shape):
+        points = np.asarray(points, float).reshape(-1, 3)
+        points = points[np.isfinite(points).all(axis=1)]
+        rows, cols = shape
+        q = np.floor((points[:, :2]-origin)/resolution).astype(int)
+        good = (q[:,0]>=0)&(q[:,0]<cols)&(q[:,1]>=0)&(q[:,1]<rows)
+        points, q = points[good], q[good]
+        height, top = np.full(shape, np.nan), np.full(shape, np.nan)
+        count = np.zeros(shape, int)
+        if len(q):
+            ids = q[:,1]*cols+q[:,0]
+            order = np.argsort(ids)
+            starts = np.r_[0, np.flatnonzero(np.diff(ids[order]))+1, len(ids)]
+            for a,b in zip(starts[:-1], starts[1:]):
+                selected = order[a:b]
+                y,x = q[selected[0],1], q[selected[0],0]
+                height[y,x] = np.percentile(points[selected,2], 15)
+                top[y,x] = points[selected,2].max()
+                count[y,x] = b-a
+        observed = count > 0
+        slope, roughness, step = (np.full(shape, np.nan) for _ in range(3))
+        for y,x in zip(*np.nonzero(observed)):
+            ya,yb,xa,xb = max(0,y-1),min(rows,y+2),max(0,x-1),min(cols,x+2)
+            sub = height[ya:yb,xa:xb]
+            yy,xx = np.nonzero(np.isfinite(sub))
+            if len(xx) < 3:
+                continue
+            a = np.c_[(xx+xa-x)*resolution,(yy+ya-y)*resolution,np.ones(len(xx))]
+            if np.linalg.matrix_rank(a) < 3:
+                continue
+            z = sub[yy,xx]
+            coeff = np.linalg.lstsq(a,z,rcond=None)[0]
+            residual = z-a@coeff
+            slope[y,x] = np.arctan(np.linalg.norm(coeff[:2]))
+            roughness[y,x] = np.sqrt(np.mean(residual**2))
+            # Remove the fitted slope so smooth ramps do not become steps.
+            step[y,x] = np.ptp(residual)
+        protrusion = top-height
+        obstacle = observed & ((protrusion > self.c["obstacle_z_threshold"]) |
+                              (step > self.c["step_critical"]))
+        # slope_angle_threshold switches vendor slope mode, not an evidenced
+        # absolute passability limit. A separate, labelled simulation option is used.
+        obstacle |= observed & (slope > self.c.get("simulation_max_slope", .55))
+        obstacle |= observed & (roughness > self.c.get("simulation_max_roughness", .12))
+        unknown = ~observed | ~np.isfinite(slope)
+        cost = self.c["costmap_height_weight"]*np.nan_to_num(protrusion) + self.c["costmap_roughness_weight"]*np.nan_to_num(roughness)
+        return dict(height=height, count=count, slope=slope, roughness=roughness,
+                    step=step, obstacle=obstacle, observed=observed, unknown=unknown,
+                    cost=cost, costmap_enabled=self.c["costmap_switch"])
+
+
+========================================================================
+FILE: reconstruction/tests/test_algorithms.py
+========================================================================
+"""Independent geometric/failure checks, rather than implementation snapshots."""
+import unittest
+import numpy as np
+from scipy.spatial.transform import Rotation
+from m20_navsim.maps import synthetic_map, GridMap, read_pcd, MAP_DIR
+from m20_navsim.geometry import transform, integrate
+from m20_navsim.localization import Localizer, BranchAndBoundRelocalizer
+from m20_navsim.planning import HybridAStar, TemplatePlanner, LinePlanner
+from m20_navsim.terrain import ElevationTraversability
+from m20_navsim.registration3d import InertialState, PointToPlaneICP, pose_matrix, deskew3d
+
+
+class ReconstructionChecks(unittest.TestCase):
+    def setUp(self):
+        self.rng=np.random.default_rng(23)
+
+    def test_global_path_routes_around_wall_with_full_footprint(self):
+        grid=synthetic_map()
+        path=HybridAStar(grid).plan([2,2,0],[19,12,0])
+        self.assertGreater(len(path),10)
+        self.assertTrue(all(grid.footprint_free(p) for p in path))
+        self.assertLess(np.linalg.norm(path[-1,:2]-[19,12]),1e-8)
+        # Direct line crosses the wall: the test actually requires obstacle avoidance.
+        line=np.linspace([2.,2.],[19.,12.],200)
+        self.assertTrue(grid.blocked(line).any())
+
+    def test_disconnected_goal_and_outside_start_return_no_path(self):
+        occupied=np.zeros((50,70),bool);occupied[:,34:37]=True
+        m=GridMap(occupied,.1,[0,0])
+        self.assertEqual(HybridAStar(m,config={"max_expansions":1000}).plan([1,2,0],[6,2,0]).size,0)
+        self.assertEqual(HybridAStar(m).plan([-1,0,0],[6,2,0]).size,0)
+
+    def test_real_template_shape_and_blocked_command(self):
+        p=TemplatePlanner();self.assertEqual(p.points.shape,(4641,10,2))
+        # All available directions are blocked inside the conservative footprint.
+        angles=np.linspace(-np.pi,np.pi,200)
+        obstacles=.35*np.c_[np.cos(angles),np.sin(angles)]
+        path=np.c_[np.linspace(0,3,30),np.zeros(30),np.zeros(30)]
+        command=p.command([0,0,0],path,obstacles)
+        self.assertTrue(np.allclose(command,0))
+        self.assertEqual(p.state,"blocked")
+
+    def test_line_controller_stops_and_finishes_yaw(self):
+        p=LinePlanner()
+        command=p.command([0,0,0],[3,0,0],[[.4,0]])
+        self.assertTrue(np.allclose(command,0))
+        command=p.command([3,0,.5],[3,0,0])
+        self.assertLess(command[2],0)
+        self.assertEqual(p.state,"FinalYaw")
+
+    def test_lidar_localization_recovery_and_timestamp_fault(self):
+        m=synthetic_map();truth=np.array([4.,3.,.35]);scan=m.lidar(truth,self.rng)
+        localizer=Localizer(m.boundary_points());localizer.initialize(truth+[.12,-.08,.02])
+        for i in range(65):
+            result=localizer.update(scan,[0.,0.,0.],0.,i*.1)
+            if i<5:self.assertFalse(result["global_inserted"])
+        self.assertEqual(result["state"],"tracking")
+        self.assertLess(np.linalg.norm(result["pose"][:2]-truth[:2]),.08)
+        for i in range(65,85):result=localizer.update([], [0.,0.,0.],0.,i*.1)
+        self.assertEqual(result["state"],"lost")
+        for i in range(85,150):result=localizer.update(scan,[0.,0.,0.],0.,i*.1)
+        self.assertEqual(result["state"],"tracking")
+        result=localizer.update(scan,[0.,0.,0.],0.,1.)
+        self.assertEqual(result["state"],"lost")
+        self.assertEqual(localizer.monitor.state,"lost")
+
+    def test_branch_bound_matches_bruteforce_discrete_optimum(self):
+        # An asymmetric point set and a very small lattice can be exhaustively checked.
+        from scipy.spatial import cKDTree
+        points=self.rng.uniform(-2,2,(40,2));scan=points[:20]-[.5,-.25]
+        search=BranchAndBoundRelocalizer(points,resolution=.25,yaw_step=.5,threshold=.08)
+        result=search.search(scan,([0,-.5],[1,0]),yaw_bounds=(0,.01))
+        scores=[]
+        tree=cKDTree(points)
+        for x in np.arange(0,1.01,.25):
+            for y in np.arange(-.5,.01,.25):
+                scores.append(np.mean(tree.query(scan+[x,y])[0]<=.08))
+        self.assertEqual(result["score"],max(scores))
+        self.assertTrue(result["optimal_on_lattice"])
+        cancelled=search.search(scan,([0,-.5],[1,0]),yaw_bounds=(0,.01),cancel=lambda:True)
+        self.assertFalse(cancelled["success"])
+
+    def test_terrain_ramp_obstacle_and_unknown(self):
+        xy=np.array([(x,y) for x in np.arange(.025,2,.05) for y in np.arange(.025,2,.05)])
+        ramp=np.c_[xy,.1*xy[:,0]]
+        terrain=ElevationTraversability()
+        result=terrain.build(ramp,.1,[0,0],(22,22))
+        self.assertLess(np.nanmax(result["roughness"]),.02)
+        self.assertFalse(result["obstacle"].any())
+        self.assertTrue(result["unknown"][-1,-1])
+        raised=ramp[(xy[:,0]>.8)&(xy[:,0]<1.1)&(xy[:,1]>.8)&(xy[:,1]<1.1)].copy();raised[:,2]+=.5
+        result=terrain.build(np.vstack([ramp,raised]),.1,[0,0],(22,22))
+        self.assertTrue(result["obstacle"].any())
+
+    def test_six_dof_registration_on_shipped_pointcloud(self):
+        p=read_pcd(MAP_DIR/"full_cloud.pcd",stride=5)
+        p=p[np.linalg.norm(p[:,:2],axis=1)<12.]
+        ids=self.rng.choice(len(p),2500,replace=False)
+        truth=pose_matrix([1.2,-.7,.1,.01,-.02,.12])
+        scan=(p[ids]-truth[:3,3])@truth[:3,:3]+self.rng.normal(0,.005,(len(ids),3))
+        result=PointToPlaneICP(p).align(scan,pose_matrix([1.3,-.6,.15,.03,-.01,.15]))
+        self.assertLess(np.linalg.norm(result["pose"][:3,3]-truth[:3,3]),.015)
+        self.assertLess(Rotation.from_matrix(result["pose"][:3,:3].T@truth[:3,:3]).magnitude(),.005)
+        self.assertGreater(result["inlier_ratio"],.95)
+
+    def test_imu_gravity_and_motion_deskew(self):
+        state=InertialState()
+        for _ in range(100):state.propagate([0.,0.,9.80511],[0.,0.,0.],.01)
+        self.assertLess(np.linalg.norm(state.position),1e-9)
+        self.assertLess(np.linalg.norm(state.velocity),1e-9)
+        # A fixed world point must coincide after correcting acquisition motion.
+        acquisitions=np.array([pose_matrix([i*.1,0,0,0,0,i*.03]) for i in range(10)])
+        world=np.array([3.,2.,1.])
+        returns=np.array([(world-p[:3,3])@p[:3,:3] for p in acquisitions])
+        corrected=deskew3d(returns,acquisitions,acquisitions[-1])
+        self.assertLess(np.max(np.linalg.norm(corrected-corrected[0],axis=1)),1e-9)
+
+
+if __name__=="__main__":unittest.main()
+
+
+========================================================================
+FILE: reconstruction/requirements.txt
+========================================================================
+numpy>=1.21
+scipy>=1.8
+PyYAML>=5.4
+matplotlib>=3.5

@@ -1,0 +1,129 @@
+# ============ 被 basic server 覆盖参数 ============
+lookAheadDis: 1.5
+maxSpeedX: 1.5              # 启动初始化 maxSpeedX_flat；运行期平地限速以 SetParam maxSpeedX 为准
+maxSpeedX_uphill: 1.0     # /slope_mode=1
+maxSpeedX_downhill: 1.0     # /slope_mode=2
+maxSpeedY: 0.6
+maxTheta: 1.0
+barking_deceleration: 1.0      # [共用] 直线导航 x 轴速度比例增益
+stop_distance: 0.7
+max_v_threshold: 1.2
+
+# ============== 运行模式  ==================
+# package: 打包上机    sim: 纯仿真   local:本地接包回测
+# working_mode: "package"
+
+# domain_id: 42            # 在working_mode非package时使用
+# log_path: "/home/zzx/ysc_projects/ca9/log"
+# log_properties_path: "/home/zzx/ysc_projects/ca9/log.properties"
+# network_port: "wlp0s20f3"   # 网口配置，在working_mode非package时使用
+
+# ============ 机器人和传感器配置 ============
+# robotLength/robotWidth 由 config/robot_profiles.yaml + config/robot_type.yaml 提供；可在此可选覆盖
+dds_network_interface: "eth0/eno1"   # DrDDS 网口名
+sensorOffsetX: 0
+sensorOffsetY: 0
+ob_check_z_max: 0.30       # 直线点云判障 Z 上界（m）；下界为当前点云中有限点的最小 z，不设单独参数
+
+# =========== 地图处理相关 ===========
+grid_size_: 0.05
+grid_occu_num_: 2
+
+# =========== 模式选择（直线 / 自主） ===========
+directLine_mode: true
+judge_close: false      # false:开启停障检测   true：关闭停障
+change_close: true
+backward_mode: false
+
+# --- 到点阈值 ---
+xy_tolerance: 0.1
+yaw_tolerance: 0.1
+
+# ========== 直线导航（差速：仅 x+yaw，逻辑见 line_planner.cpp 顶部注释） ==========
+block_number: 1
+r_align: 0.3                     # 近距微调：goal_distance ≤ r_align 进入 NearGoalFinetune
+
+# ---------- TrackXY 远距 yaw 模式 ----------
+# trackxy_yaw_use_line_deltay: false → v118；true → v119
+trackxy_yaw_use_line_deltay: false
+trackxy_adjust_yaw_min_: 3    # 度；maxSpeedX<0.8 时 |delta_theta_line| 低于此值则 TrackXY 不下发 yaw
+track_yaw_virtual_dist: 2.0   # m；距 goal 超过此值时用 start-goal 直线虚拟前瞻点算 delta_theta_line
+
+# --- [v118] P 控车体→目标连线角 delta_theta_line（trackxy_yaw_use_line_deltay: false）---
+turn_yaw_kp: 1.5
+dl_line_yaw_min: 0.05
+
+# --- [v119] 垂距 line_deltay × |vx| × trackxy_rate（trackxy_yaw_use_line_deltay: true）---
+trackxy_rate_low: 4.0
+trackxy_rate_medium: 2.0
+trackxy_rate_high: 0.4
+deal_minimum_v: false
+execute_min_yaw: 0.15        # execute_min_yaw < dl_min_yaw
+
+# --- [共用] 转向 / 近距 / x 平滑 / 停障 ---
+handle_turn_fixed_yaw: 0.7
+dl_min_x_deadband: 0.05
+dl_min_x: 0.25
+dl_min_y: 0.30
+dl_min_yaw: 0.30
+
+# ------ 匀加速相关参数 ----------
+vel_acc_threshold: 0.8
+x_acc_increment: 0.05
+
+count_num: 10              # 停障计数（line_planner stop_count 等）
+input_count_num: 3         # 输入连续性：odom/点云/栅格 no_*_count 告警阈值（PlannerLoop）
+only_rotate_yaw: 0.35
+adjust_yaw_min_: 3         # 度，直线走偏停障时的原地旋转
+lateral_deadband: 0.0       # [直线逻辑未使用] loadParameters 强制读取时需存在；设为 0 即可
+rotate_detect_dis: 0.0
+ob_check_num: 5               # ROI 点数 > 此值：本帧立即停障
+detect_ob_num: 3              # 0 < 点数 <= ob_check_num：连续 N 帧才停障
+publish_line_nav_roi_markers: true
+
+
+
+
+# ===================================  自主导航  ===================================
+# ---  DWA微调阶段相关系数  ---
+pl_min_yaw: 0.30
+pl_min_x: 0.25
+pl_min_y: 0.30
+close_deceleration: 1.0       
+# ---- 目标点是否在障碍中 ----
+goal_in_ob_dis: 0.05
+goal_in_ob_z: 0.5
+
+# ============ DWA/DWB 权重 / 全局-局部衔接 ============
+dwa_fine_tune_distance: 0.5
+weight_goal: 1.0
+weight_yaw: 0.5
+weight_spdy: 0.2
+weight_ob1: 0.6
+weight_ob2: 0.8
+weight_ob3: 1.0
+local_point_dis: 3.0
+local_point_dis_v_max: 5.0
+local_try: true
+
+path_num: 4641
+path_sample_num: 10
+grid_voxel_size: 0.05
+grid_voxel_offset_x: -1.475
+grid_voxel_offset_y: -1.975
+grid_voxel_num_x: 90
+grid_voxel_num_y: 80
+
+pointPerPathThre: 1                # 路径模板筛选相关
+
+# =========== 控制参数相关（路径跟踪 / 曲率，多用于自主模式） ===========
+angleThreshold: 30.0
+sumAngleThreshold: 75.0
+minSegmentLength: 0.02
+trackDis: 1.5
+speed_ratio: 1.0
+speed_ratio_yaw: 1.0
+sharp_turn_angle: 60.0
+
+monitor_loop_frequency: 2.0
+

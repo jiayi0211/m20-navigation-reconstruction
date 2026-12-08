@@ -1,0 +1,124 @@
+traversability_estimation_node:
+  ros__parameters:
+    model: "M20"
+    # 地图几何，备注：map坐标系，长宽相同
+    map_length_x: 10.0
+    # map_length_y: 10.0
+    map_resolution: 0.05
+
+    # 地图几何
+    robot_length: 0.84
+    robot_width: 0.5
+    # baselink相对地面的高度
+    robot_baselink_height: 0.54
+    # 相对地面高度超过阈值作为障碍物（平面检测障碍物）
+    obstacle_z_threshold: 0.2
+    # map系相对baselink原点高度超过阈值会被过滤
+    obstacle_map_z_threshold: 0.4
+    obstacle_map_z_slope_mode_threshold: 1.0
+    fix_radius: 2
+
+    # 固定测量方差 (m^2)
+    measurement_variance: 0.0025
+
+    # 体素滤波边长 (0 表示不滤波)
+    voxel_leaf_size: 0.05
+
+    # 话题名
+    input_cloud_topic: "/LOC_BODY_POINTS"
+    odom_topic: "/ODOM"
+    # output_cloud_topic: "/impassable_area"
+    # input_cloud_topic: "/CLOUD_REGISTERED_BODY"
+    # odom_topic: "/LIO_ODOM"
+    output_cloud_topic: "/terrain_obstacle_points"
+    switch_flag_topic: "/PASSABLE_AREA_ENABLE"
+    status_code_pub_topic: "/traversability_status_code"
+
+    # 坐标系
+    map_frame_id: "map"
+    base_link_frame_id: "base_link"
+    base_gravity_frame_id: "base_gravity"
+
+    # 同步队列大小
+    sync_queue_size: 10
+
+    # 地图更新阈值
+    map_update_threshold: 1.0
+
+    # 调试参数
+    use_relative_odom: false
+    wait_for_switch_flag: false
+    pub_rawmap: true  # 研发分析问题需要，正式版本建议关闭，排查问题再打开
+
+    # 滤波参数
+    step_critical: 0.3
+    filter_ground_height: 0.1
+    robot_cloudpoint_filter_buffer_f: 0.0 # 机体前方的过滤
+    robot_cloudpoint_filter_buffer_r: 0.10 # 机体后方的过滤
+    robot_cloudpoint_filter_buffer_w: 0.01 # 机体左右的过滤
+    robot_cloudpoint_filter_lidar: 0.1  # 雷达位置10cm内会被过滤
+    # baselink下z大于阈值的点云会被滤除
+    robot_cloudpoint_filter_buffer_z: 0.4
+    robot_cloudpoint_filter_slope: 0.577 # 废弃
+    slope_angle_threshold: 0.15
+    slope_check_distance: 1.0
+    use_motion_height: true
+    outlier_filter_radius: 0.1  # 离群点半径阈值/m
+    outlier_filter_min_neighbors: 3  # 离群点数量阈值/个
+
+    # 代价地图相关
+    costmap_switch: false
+    costmap_roughness_window: 3
+    costmap_max_cost: 0.5
+    costmap_cutoff_cost: 0.5
+    costmap_roughness_weight: 0.2
+    costmap_height_weight: 0.8
+    costmap_topic: "/traversability_cost_map"
+
+    # 点云累积参数（M20 / ca9_airy）
+    accumulate_cloud:
+      M20:
+        enabled: true
+        obstacle_cloud_pub_topic: "/accumulate_cloud/obstacle_points"
+        status_code_pub_topic: "/accumulate_cloud/status_code"
+        in_min_x: -5.0
+        in_max_x: 5.0
+        in_min_y: -5.0
+        in_max_y: 5.0
+        in_min_z: -1.5
+        in_max_z: 1.0
+        out_min_x: -5.0
+        out_max_x: 5.0
+        out_min_y: -5.0
+        out_max_y: 5.0
+        out_min_z: -1.5
+        out_max_z: 1.0
+        enable_obstacle_remove: true
+        obstacle_remove_box_min_x: -0.42
+        obstacle_remove_box_max_x: 0.42
+        obstacle_remove_box_min_y: -0.23
+        obstacle_remove_box_max_y: 0.23
+        obstacle_visibility_mask:
+          mask_yaml_file: "resources/visibility_masks/ca9_airy/visibility_mask.yaml"
+          blocked_history_ttl_sec: 2.0
+          lidar_ids: [front, rear]
+          lidars:
+            front:
+              side: "front"
+              t_body_lidar_mm: [319.6, 0.0, -13.0]
+              r_body_lidar: [0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 1.0, 0.0, 0.0]
+            rear:
+              side: "rear"
+              t_body_lidar_mm: [-319.6, 0.0, -13.0]
+              r_body_lidar: [0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0]
+        leaf_size_xy: 0.045
+        leaf_size_z: 0.06
+        sync_watchdog_timeout_sec: 1.0
+        odom_jump_dis_thres: 0.3
+        odom_jump_rot_thres: 0.3
+        odom_jump_z_thres: 0.2
+        startup_input_grace_period_sec: 2.0
+        input_watchdog_timeout_sec: 1.0
+        status_output_stall_frames: 5
+        enable_timing_debug_logs: false
+        publish_gravity_tf: true

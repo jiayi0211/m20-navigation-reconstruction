@@ -1,0 +1,39 @@
+{
+  "scenario": "loss",
+  "seed": 7,
+  "success": true,
+  "steps": 389,
+  "simulation_seconds": 38.800000000000004,
+  "wall_seconds": 20.79894566599978,
+  "planning_seconds": 0.5538949359997787,
+  "hybrid_expansions": 42,
+  "trajectory_templates": 4641,
+  "terrain_updates": 68,
+  "position_rmse_m": 0.024015389438970497,
+  "max_position_error_m": 0.12318922065621231,
+  "final_goal_error_m": 0.10197970036825385,
+  "final_yaw_error_rad": 0.0755363475525388,
+  "collisions": 0,
+  "minimum_center_clearance_m": 0.7211102550927979,
+  "localization_states": {
+    "initializing": 5,
+    "lost": 46,
+    "recovering": 100,
+    "tracking": 238
+  },
+  "dynamic_blocked_frames": 0,
+  "final_localization_state": "tracking",
+  "final_controller_state": "done",
+  "unsafe_commands_during_loss": 0,
+  "start": [
+    2.0,
+    2.0,
+    0.0
+  ],
+  "goal": [
+    19.0,
+    12.0,
+    0.0
+  ],
+  "limits": "SE2 plant and localization; grid-raycast synthetic sensors, not original binary runtime"
+}

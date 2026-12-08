@@ -1,0 +1,7 @@
+# Preserve supplied reference files byte-for-byte, including original whitespace.
+opt/** -whitespace
+*.pcd binary
+*.pgm binary
+*.npz binary
+*.png binary
+*.gif binary

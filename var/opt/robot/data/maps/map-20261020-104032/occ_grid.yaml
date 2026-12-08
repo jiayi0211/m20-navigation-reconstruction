@@ -1,0 +1,6 @@
+image: /var/opt/robot/data/maps//map-20261020-104032/occ_grid.pgm
+resolution: 0.1
+origin: [-33.4, -27.9, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

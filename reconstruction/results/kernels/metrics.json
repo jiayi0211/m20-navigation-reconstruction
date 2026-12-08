@@ -1,0 +1,54 @@
+{
+  "pointcloud_6dof": {
+    "map_points": 67782,
+    "scan_points": 2500,
+    "translation_error_m": 0.0003631695719529354,
+    "rotation_error_rad": 1.8633995524004662e-05,
+    "rmse_m": 0.008738333204550192,
+    "inlier_ratio": 1.0,
+    "converged": true,
+    "iterations": 6,
+    "sensor_model": "Sampled shipped 3D map + 5mm Gaussian noise; not a real lidar recording"
+  },
+  "fusion_6dof": {
+    "frames": 12,
+    "accepted_frames": 12,
+    "state": "recovering",
+    "translation_error_m": 0.0003741717618031413,
+    "limits": "Pose-only graph; IMU biases fixed; a 12-frame stationary kernel test"
+  },
+  "relocalization": {
+    "success": true,
+    "reason": "exhausted",
+    "score": 1.0,
+    "nodes": 39,
+    "elapsed_s": 0.01950853200014535,
+    "optimal_on_lattice": true,
+    "rmse": 0.043066322899969416,
+    "inlier_ratio": 1.0,
+    "position_error_m": 0.01500702609847868,
+    "search_bounds": [
+      [
+        1,
+        1
+      ],
+      [
+        7,
+        6
+      ]
+    ]
+  },
+  "mapping": {
+    "frames": 90,
+    "position_rmse_m": 0.019297950655750604,
+    "map_points": 644,
+    "observed_cells": 10335,
+    "limits": "SE2 scan-to-map + log-odds; no IKFoM or loop closure"
+  },
+  "terrain": {
+    "obstacle_cells": 36,
+    "unknown_cells": 144,
+    "obstacle_detected": true,
+    "costmap_enabled": false
+  }
+}

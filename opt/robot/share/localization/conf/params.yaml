@@ -1,0 +1,143 @@
+common:
+  mode: 2
+  max_thread_num: 2  # 定位模块 OMP 硬顶（可用核数）
+  extrinsic_I_B: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+    0.0, 0.0, 1.0]                                                                                   # base_link -> imu 外参
+  init_pose: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]          # x, y, z,w,x,y,z
+  frame_queue_keep_length: 3
+node:
+  input_lidar_topic: "/LIDAR/POINTS"
+  input_imu_topic: "/IMU"
+  input_rtk_topic: "/GPYBM"
+  leg_odom_topic: "/leg_odom"
+  output_odom_topic: "/ODOM"
+  output_enu_topic: "/RTK_RAW_ODOM"
+  output_global_map_topic: "/FULL_CLOUD_MAP"
+  fibo_fusion_pose_topic: "/fibo_fusion_pose_"
+  fibo_fusion_state_topic: "/fibo_fusion_state"
+  fibocom_rtk_gngga_topic: "/FIBOCOM/net_rtk/gngga"
+  fibocom_rtk_heading_topic: "/FIBOCOM/net_rtk/heading"
+  global_map_leaf_size_viz: 0.5
+  lidar_type: 1             # 雷达类型，0为livox雷达，1为速腾雷达
+  lidar_use_system_time: false      # 雷达是否使用接收到时的系统时间作为时间戳
+  imu_use_system_time: false         # imu是否使用接收到时的系统时间作为时间戳
+  body_cloud_box_filter: false          # 是否对机身点云进行box滤波
+  body_cloud_box_min: [-5.0, -5.0, -1.5]  # 机身点云box滤波的最小值(x, y, z)
+  body_cloud_box_max: [5.0, 5.0, 1.5]             # 机身点云box滤波的最大值(x, y, z)
+  body_cloud_voxel_filter: false           # 是否对机身点云进行下采样
+  body_cloud_voxel_leaf_size: 0.03   # 机身点云下采样的体素大小
+cloud_preprocess:
+  skip_num: 3
+  leaf_size: 0.3
+  box_filter_enable: false   # 主点云预处理box裁切开关
+  box_filter_min: [-1.0, -1.0, -0.8]   # 主点云预处理box最小值(x, y, z)
+  box_filter_max: [1.0, 1.0, 0.8]      # 主点云预处理box最大值(x, y, z)
+  extrinsic_I_L: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+    0.0, 0.0, 1.0]                                                                                   # imu -> lidar 外参
+
+optimization:
+  smoother_lag: 3.0
+  update_count: 1
+  acc_cov: 100.0
+  gyr_cov: 100.0
+  bias_acc_cov: 1.00
+  bias_gyr_cov: 1.00
+  integration_cov: 0.1
+  ght_vio_cov_scale: 1.0
+  imu_gravity: 9.80511
+  max_edge: [0.6, 0.6, 0.5]
+  min_edge: [-0.6, -0.6, -0.5]
+  vel_lim: [5.0, 5.0, 10.0]
+  default_prior_pose_cov: [1e-8, 1e-8, 1e-8, 1e-6, 1e-6, 1e-6]  # 位置和姿态先验协方差
+  default_prior_vel_cov: [1e8, 1e8, 1e8]  # 速度先验协方差
+  default_prior_bias_cov: [1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4]  # IMU偏置先验协方差
+  fixed_global_registration_cov: [0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001]  # 固定的全局配准先验协方差（已废弃，当前使用ICP估计协方差）
+  global_registration_cov_scale: 1.0  # 全局配准先验协方差缩放因子，>1减弱约束，<1增强约束
+  global_registration_cov_max: 0.05  # 全局配准先验协方差对角线上限，scale较大时需同步调大
+  leg_odom_cov: [0.005, 0.005, 0.005, 0.005, 0.005, 0.005]  # 足式里程计协方差
+  grav_cov: [1e5, 1e5, 1e15]  # 重力方向因子协方差
+  factor_graph_export:
+    factor_graph_json_enable: false
+    factor_graph_json_path: "/var/opt/robot/log/localization/factor_graph.json"
+    factor_graph_cloud_export_enable: true
+    factor_graph_cloud_export_dir: "factor_graph_clouds"
+    factor_graph_cloud_voxel_leaf_size_m: 0.2
+    factor_graph_cloud_max_points: 20000
+
+lidar_odom_registration:
+  num_threads: 2  # 不得超过 common.max_thread_num
+  max_iterations: 20
+  convergence_thresh_rot: 1e-4
+  convergence_thresh_trans: 1e-4
+
+static_map_registration:
+  static_map_path: "/var/opt/robot/data/maps/active/"
+  pcd_file_name: "full_cloud.pcd"
+  chunk_size: 20  # 单 chunk 边长(blocks)，空间范围=0.1*16*chunk_size 米；10→16m，20→32m；修改后需重新预处理地图
+  lru_cache_size: 150  # 已加载 chunk LRU 缓存容量；原硬编码 300，推荐 80~120 按内存调参
+  registration:
+    num_threads: 2  # 不得超过 common.max_thread_num
+    max_iterations: 20
+    convergence_thresh_rot: 1e-4
+    convergence_thresh_trans: 1e-4
+    eval_inlier_distance_thresh: 0.3  # 评估内点距离基础阈值(下限)，仅影响报告指标，不影响优化迭代
+    eval_inlier_dynamic_enable: true  # 按 body 系 |z|*range 动态放宽评估内点距离
+    eval_inlier_z_range_coeff: 0.00135  # 动态阈值系数 k: thresh = base + k*|z|*range
+    eval_inlier_max_distance_thresh: 1.0  # 动态阈值上限(m)
+    opt_inlier_distance_thresh_schedule_enable: false  # false: v3.5.7 固定 0.667m (weight>0.4)；true: 按迭代递减
+    opt_inlier_distance_thresh_schedule: [1.0, 0.9, 0.8, 0.6]  # enable=true 时按迭代轮次递减，末值用于后续轮次直至收敛
+  valid_global_registration_ratio_thresh: 0.80  # 非纯定位模式下，全局配准结果有效的内点比例阈值
+  valid_global_registration_matching_error_thresh: 0.25  # 非纯定位模式下，全局配准结果有效的匹配误差阈值
+  valid_global_registration_unmappable_ratio_thresh: 0.7  # 非纯定位模式下，无地图/区块未加载/核心外点占本帧点数比例上限
+  admission_enable_in_mode2: true  # 混合模式(mode=2)启用全局配准准入门控
+  admission_required_consecutive_success: 6  # 连续成功帧达到该阈值后才插入全局配准先验
+  prior_reset_distance_thresh: 1.0  # 首次先验准入时，先验位置与当前位置距离超过此值才触发reset(单位:米)
+
+monitor:
+  state_win_size: 10
+  error_win_size: 10
+  vel_check_duration: 1.0
+  vel_linear_limit: 5.0          # 估计线速度上限 (m/s)，Mode2丢失检测收紧（原 ros1:2.5 / drdds:5.0）
+  vel_angular_limit: 6.0         # 帧间角速度上限 (rad/s)，丢失检测
+  vel_error_frac_th: 0.8
+  pose_jump_instant_enable: false  # 帧间位姿跳变：单帧超阈即 odom_error=2（false 则恢复 1s 窗口占比判定）
+  zero_vel_enable: false          # 启用零速/运动矛盾检测（原 false）
+  zero_vel_gyr_th: 0.05         # 零速检测陀螺仪阈值 (rad/s)
+  zero_vel_acc_th: 0.3          # 零速检测加速度计与重力偏差阈值 (m/s^2)
+  zero_vel_speed_th: 0.3        # IMU静止时估计速度上限 (m/s)，超出判丢失
+  motion_static_speed_th: 0.15  # IMU运动时估计速度下限 (m/s)，低于判「动而不动」丢失
+  predict_error_check_duration: 1.0
+  error_linear_limit: 0.5
+  error_angular_limit: 0.5
+  predict_error_frac_th: 0.8
+  matching_error_win_size: 20
+  matching_error_check_duration: 2.0
+  matching_error_th: 0.25
+  inlier_ratio_th: 0.85
+  unmappable_ratio_th: 0.3  # 无地图/区块未加载/核心外点占本帧点数比例上限（监控标准高于全局配准准入 0.5）
+  matching_error_frac_th: 0.5
+  odom_update_time_limit: 1.0
+  found_judge_time_limit: 3.0   # [deprecated] 旧软恢复滞回时间，recovery_enable=true 时不使用
+  recovery_enable: true                    # Recovery阶段总开关；false时回退为旧3s软恢复逻辑
+  recovery_judge_duration: 5.0             # Recovery连续达标时长 (s)，替代 found_judge_time_limit 用于恢复判定
+  recovery_timeout: 10.0                   # Recovery最长等待 (s)，超时触发重定位或保持丢失
+  recovery_matching_error_th: 0.25         # Recovery高标准配准 RMSE 上限（正常 matching_error_th: 0.25）
+  recovery_inlier_ratio_th: 0.90           # Recovery高标准内点率下限（正常 inlier_ratio_th: 0.85）
+  recovery_unmappable_ratio_th: 0.7     # Recovery高标准无地图/区块未加载/核心外点比例上限（正常 unmappable_ratio_th: 0.3）
+  recovery_matching_frac_th: 0.8           # Recovery窗口内达标帧占比阈值
+  recovery_required_global_frames: 1       # Mode2 Recovery窗口内至少须有多少帧全局/RTK约束
+  auto_reloc: false
+  reloc_loss_time: 10.0          # [deprecated] 不再作为 BBS 触发条件
+  reloc_loss_again_time: 10.0    # [deprecated] 不再作为 BBS 触发条件
+  reloc_retry_interval: 60.0     # [deprecated] 单次丢失 episode 内不再按间隔重试
+  local_odom_loss_enable: true
+  local_odom_max_distance_m: 100.0
+  local_odom_max_duration_s: 120.0  # 2min
+
+ght:
+  extrinsic: [-1.0, 0.0, 0.0, 0.16, 0.0, 0.0, -1.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0,
+    0.0, 0.0, 1.0]                                                                                # ght -> base_link
+  vio_default_cov: [0.001, 0.001, 0.001, 0.001, 0.001, 0.001]
+  viro_default_cov: [0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001]
+  rtk_default_cov: [0.00001, 0.00001, 0.00001, 0.00001, 0.00001, 0.00001]
+  path: "/var/opt/robot/data/maps/active/"

@@ -1,0 +1,473 @@
+
+/home/tian/桌面/M20-106_建图定位导航_20261023-155432/opt/robot/share/planner/bin/localPlanner：     文件格式 elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000d4bc8 <DwaPlanner::pathScoreAndSelect(PathData*, int)>:
+   d4bc8:	a9b47bfd 	stp	x29, x30, [sp, #-192]!
+   d4bcc:	9297ffe4 	mov	x4, #0xffffffffffff4000    	// #-49152
+   d4bd0:	f2a8c384 	movk	x4, #0x461c, lsl #16
+   d4bd4:	910003fd 	mov	x29, sp
+   d4bd8:	a90573fb 	stp	x27, x28, [sp, #80]
+   d4bdc:	9000029b 	adrp	x27, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   d4be0:	a90153f3 	stp	x19, x20, [sp, #16]
+   d4be4:	aa0003f3 	mov	x19, x0
+   d4be8:	52880000 	mov	w0, #0x4000                	// #16384
+   d4bec:	72a8c380 	movk	w0, #0x461c, lsl #16
+   d4bf0:	90000294 	adrp	x20, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   d4bf4:	f947f765 	ldr	x5, [x27, #4072]
+   d4bf8:	1e270000 	fmov	s0, w0
+   d4bfc:	91080263 	add	x3, x19, #0x200
+   d4c00:	b2407fe0 	mov	x0, #0xffffffff            	// #4294967295
+   d4c04:	a9025bf5 	stp	x21, x22, [sp, #32]
+   d4c08:	f94000a6 	ldr	x6, [x5]
+   d4c0c:	f9005fe6 	str	x6, [sp, #184]
+   d4c10:	d2800006 	mov	x6, #0x0                   	// #0
+   d4c14:	aa0103f5 	mov	x21, x1
+   d4c18:	a90363f7 	stp	x23, x24, [sp, #48]
+   d4c1c:	2a0203f6 	mov	w22, w2
+   d4c20:	91096278 	add	x24, x19, #0x258
+   d4c24:	a9198264 	stp	x4, x0, [x19, #408]
+   d4c28:	f947be80 	ldr	x0, [x20, #3960]
+   d4c2c:	bd019660 	str	s0, [x19, #404]
+   d4c30:	a93afc7f 	stp	xzr, xzr, [x3, #-88]
+   d4c34:	b4000080 	cbz	x0, d4c44 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x7c>
+   d4c38:	aa1803e0 	mov	x0, x24
+   d4c3c:	97ff20dd 	bl	9cfb0 <pthread_mutex_lock@plt>
+   d4c40:	35003600 	cbnz	w0, d5300 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x738>
+   d4c44:	394a2277 	ldrb	w23, [x19, #648]
+   d4c48:	6d0627e8 	stp	d8, d9, [sp, #96]
+   d4c4c:	fd003bea 	str	d10, [sp, #112]
+   d4c50:	34002d57 	cbz	w23, d51f8 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x630>
+   d4c54:	f940de60 	ldr	x0, [x19, #440]
+   d4c58:	b9428e61 	ldr	w1, [x19, #652]
+   d4c5c:	b940e800 	ldr	w0, [x0, #232]
+   d4c60:	6b00003f 	cmp	w1, w0
+   d4c64:	54001d4a 	b.ge	d500c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x444>  // b.tcont
+   d4c68:	b9429261 	ldr	w1, [x19, #656]
+   d4c6c:	6b01001f 	cmp	w0, w1
+   d4c70:	54001ced 	b.le	d500c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x444>
+   d4c74:	fd41526a 	ldr	d10, [x19, #672]
+   d4c78:	fd415669 	ldr	d9, [x19, #680]
+   d4c7c:	fd415a68 	ldr	d8, [x19, #688]
+   d4c80:	f947be94 	ldr	x20, [x20, #3960]
+   d4c84:	b4000074 	cbz	x20, d4c90 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0xc8>
+   d4c88:	aa1803e0 	mov	x0, x24
+   d4c8c:	97ff2025 	bl	9cd20 <pthread_mutex_unlock@plt>
+   d4c90:	a95b8261 	ldp	x1, x0, [x19, #440]
+   d4c94:	39476021 	ldrb	w1, [x1, #472]
+   d4c98:	35002b81 	cbnz	w1, d5208 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x640>
+   d4c9c:	34002cd7 	cbz	w23, d5234 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x66c>
+   d4ca0:	aa1303e4 	mov	x4, x19
+   d4ca4:	6d0e266a 	stp	d10, d9, [x19, #224]
+   d4ca8:	b00000e1 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d4cac:	9103a263 	add	x3, x19, #0xe8
+   d4cb0:	913b6021 	add	x1, x1, #0xed8
+   d4cb4:	91038262 	add	x2, x19, #0xe0
+   d4cb8:	fc0f0c88 	str	d8, [x4, #240]!
+   d4cbc:	940021cb 	bl	dd3e8 <void DrLogger::debug<double&, double&, double&>(char const*, double&, double&, double&)>
+   d4cc0:	b941a661 	ldr	w1, [x19, #420]
+   d4cc4:	7101903f 	cmp	w1, #0x64
+   d4cc8:	540030cc 	b.gt	d52e0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x718>
+   d4ccc:	710006df 	cmp	w22, #0x1
+   d4cd0:	54002c60 	b.eq	d525c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x694>  // b.none
+   d4cd4:	52880000 	mov	w0, #0x4000                	// #16384
+   d4cd8:	910233f8 	add	x24, sp, #0x8c
+   d4cdc:	72a8c380 	movk	w0, #0x461c, lsl #16
+   d4ce0:	1e270009 	fmov	s9, w0
+   d4ce4:	b00000e0 	adrp	x0, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d4ce8:	a9046bf9 	stp	x25, x26, [sp, #64]
+   d4cec:	fd427c08 	ldr	d8, [x0, #1272]
+   d4cf0:	b940c663 	ldr	w3, [x19, #196]
+   d4cf4:	12800000 	mov	w0, #0xffffffff            	// #-1
+   d4cf8:	2913ffff 	stp	wzr, wzr, [sp, #156]
+   d4cfc:	b900a7ff 	str	wzr, [sp, #164]
+   d4d00:	7100007f 	cmp	w3, #0x0
+   d4d04:	b901a260 	str	w0, [x19, #416]
+   d4d08:	bd019669 	str	s9, [x19, #404]
+   d4d0c:	54002b0d 	b.le	d526c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x6a4>
+   d4d10:	910223f7 	add	x23, sp, #0x88
+   d4d14:	9102c3fa 	add	x26, sp, #0xb0
+   d4d18:	9102a3f9 	add	x25, sp, #0xa8
+   d4d1c:	52800016 	mov	w22, #0x0                   	// #0
+   d4d20:	52800000 	mov	w0, #0x0                   	// #0
+   d4d24:	f940de74 	ldr	x20, [x19, #440]
+   d4d28:	14000005 	b	d4d3c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x174>
+   d4d2c:	11000400 	add	w0, w0, #0x1
+   d4d30:	b900a7e0 	str	w0, [sp, #164]
+   d4d34:	6b03001f 	cmp	w0, w3
+   d4d38:	54000f0a 	b.ge	d4f18 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x350>  // b.tcont
+   d4d3c:	f9408662 	ldr	x2, [x19, #264]
+   d4d40:	93407c1c 	sxtw	x28, w0
+   d4d44:	b9417a81 	ldr	w1, [x20, #376]
+   d4d48:	b87c7842 	ldr	w2, [x2, x28, lsl #2]
+   d4d4c:	6b01005f 	cmp	w2, w1
+   d4d50:	54fffeea 	b.ge	d4d2c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x164>  // b.tcont
+   d4d54:	bd408a6a 	ldr	s10, [x19, #136]
+   d4d58:	aa1703e1 	mov	x1, x23
+   d4d5c:	fd407261 	ldr	d1, [x19, #224]
+   d4d60:	aa1803e0 	mov	x0, x24
+   d4d64:	b9409fe2 	ldr	w2, [sp, #156]
+   d4d68:	1e22c14a 	fcvt	d10, s10
+   d4d6c:	bd409660 	ldr	s0, [x19, #148]
+   d4d70:	11000442 	add	w2, w2, #0x1
+   d4d74:	b9009fe2 	str	w2, [sp, #156]
+   d4d78:	1e6a382a 	fsub	d10, d1, d10
+   d4d7c:	97ff1769 	bl	9ab20 <sincosf@plt>
+   d4d80:	bd408e60 	ldr	s0, [x19, #140]
+   d4d84:	2d510fe1 	ldp	s1, s3, [sp, #136]
+   d4d88:	1e22c004 	fcvt	d4, s0
+   d4d8c:	fd407660 	ldr	d0, [x19, #232]
+   d4d90:	f9406ea1 	ldr	x1, [x21, #216]
+   d4d94:	1e22c022 	fcvt	d2, s1
+   d4d98:	1e22c063 	fcvt	d3, s3
+   d4d9c:	1e643800 	fsub	d0, d0, d4
+   d4da0:	f94062a0 	ldr	x0, [x21, #192]
+   d4da4:	1e630801 	fmul	d1, d0, d3
+   d4da8:	1e600840 	fmul	d0, d2, d0
+   d4dac:	1f438140 	fmsub	d0, d10, d3, d0
+   d4db0:	1f420541 	fmadd	d1, d10, d2, d1
+   d4db4:	6d180261 	stp	d1, d0, [x19, #384]
+   d4db8:	fc7c7823 	ldr	d3, [x1, x28, lsl #3]
+   d4dbc:	fd40da82 	ldr	d2, [x20, #432]
+   d4dc0:	fc7c7804 	ldr	d4, [x0, x28, lsl #3]
+   d4dc4:	1f438043 	fmsub	d3, d2, d3, d0
+   d4dc8:	1f448442 	fmsub	d2, d2, d4, d1
+   d4dcc:	1e624063 	fcvt	s3, d3
+   d4dd0:	1e624042 	fcvt	s2, d2
+   d4dd4:	1e230863 	fmul	s3, s3, s3
+   d4dd8:	1f020c42 	fmadd	s2, s2, s2, s3
+   d4ddc:	1e21c04a 	fsqrt	s10, s2
+   d4de0:	1e202048 	fcmp	s2, #0.0
+   d4de4:	54002824 	b.mi	d52e8 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x720>  // b.first
+   d4de8:	bd01926a 	str	s10, [x19, #400]
+   d4dec:	97ff1aa1 	bl	9b870 <atan2@plt>
+   d4df0:	b940a7e0 	ldr	w0, [sp, #164]
+   d4df4:	f9407aa3 	ldr	x3, [x21, #240]
+   d4df8:	fd00d660 	str	d0, [x19, #424]
+   d4dfc:	f940de74 	ldr	x20, [x19, #440]
+   d4e00:	93407c01 	sxtw	x1, w0
+   d4e04:	fd412261 	ldr	d1, [x19, #576]
+   d4e08:	aa0103e2 	mov	x2, x1
+   d4e0c:	fc617862 	ldr	d2, [x3, x1, lsl #3]
+   d4e10:	fd40de83 	ldr	d3, [x20, #440]
+   d4e14:	1f428060 	fmsub	d0, d3, d2, d0
+   d4e18:	1e612010 	fcmpe	d0, d1
+   d4e1c:	fd00da60 	str	d0, [x19, #432]
+   d4e20:	540013ad 	b.le	d5094 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x4cc>
+   d4e24:	1e601002 	fmov	d2, #2.000000000000000000e+00
+   d4e28:	1f428020 	fmsub	d0, d1, d2, d0
+   d4e2c:	fd00da60 	str	d0, [x19, #432]
+   d4e30:	fd40c260 	ldr	d0, [x19, #384]
+   d4e34:	d37cec21 	lsl	x1, x1, #4
+   d4e38:	f9400ea5 	ldr	x5, [x21, #24]
+   d4e3c:	1e602018 	fcmpe	d0, #0.0
+   d4e40:	f86168a3 	ldr	x3, [x5, x1]
+   d4e44:	5400140d 	b.le	d50c4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x4fc>
+   d4e48:	f9401864 	ldr	x4, [x3, #48]
+   d4e4c:	2f00e40a 	movi	d10, #0x0
+   d4e50:	1e6e1000 	fmov	d0, #1.000000000000000000e+00
+   d4e54:	bd400081 	ldr	s1, [x4]
+   d4e58:	1e22c021 	fcvt	d1, s1
+   d4e5c:	1e682030 	fcmpe	d1, d8
+   d4e60:	1e6a9c0a 	fcsel	d10, d0, d10, ls  // ls = plast
+   d4e64:	f9401c66 	ldr	x6, [x3, #56]
+   d4e68:	eb0400df 	cmp	x6, x4
+   d4e6c:	54000da0 	b.eq	d5020 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x458>  // b.none
+   d4e70:	bd400482 	ldr	s2, [x4, #4]
+   d4e74:	1e22c040 	fcvt	d0, s2
+   d4e78:	1e60c002 	fabs	d2, d0
+   d4e7c:	fd40da61 	ldr	d1, [x19, #432]
+   d4e80:	b940a3e1 	ldr	w1, [sp, #160]
+   d4e84:	f9409263 	ldr	x3, [x19, #288]
+   d4e88:	11000421 	add	w1, w1, #0x1
+   d4e8c:	bd419263 	ldr	s3, [x19, #400]
+   d4e90:	1e60c021 	fabs	d1, d1
+   d4e94:	b900a3e1 	str	w1, [sp, #160]
+   d4e98:	6d580284 	ldp	d4, d0, [x20, #384]
+   d4e9c:	1e22c063 	fcvt	d3, s3
+   d4ea0:	b8627861 	ldr	w1, [x3, x2, lsl #2]
+   d4ea4:	f9409e63 	ldr	x3, [x19, #312]
+   d4ea8:	1e600821 	fmul	d1, d1, d0
+   d4eac:	1f430481 	fmadd	d1, d4, d3, d1
+   d4eb0:	1e620020 	scvtf	d0, w1
+   d4eb4:	f940aa61 	ldr	x1, [x19, #336]
+   d4eb8:	b8627863 	ldr	w3, [x3, x2, lsl #2]
+   d4ebc:	fd40d683 	ldr	d3, [x20, #424]
+   d4ec0:	b8627821 	ldr	w1, [x1, x2, lsl #2]
+   d4ec4:	1e620065 	scvtf	d5, w3
+   d4ec8:	fd40d290 	ldr	d16, [x20, #416]
+   d4ecc:	1f400461 	fmadd	d1, d3, d0, d1
+   d4ed0:	bd419663 	ldr	s3, [x19, #404]
+   d4ed4:	1e620024 	scvtf	d4, w1
+   d4ed8:	b940c663 	ldr	w3, [x19, #196]
+   d4edc:	6d591e86 	ldp	d6, d7, [x20, #400]
+   d4ee0:	1f450600 	fmadd	d0, d16, d5, d1
+   d4ee4:	1e22c061 	fcvt	d1, s3
+   d4ee8:	1f4400e0 	fmadd	d0, d7, d4, d0
+   d4eec:	1f4200c0 	fmadd	d0, d6, d2, d0
+   d4ef0:	1e6a2800 	fadd	d0, d0, d10
+   d4ef4:	1e602030 	fcmpe	d1, d0
+   d4ef8:	54fff1ad 	b.le	d4d2c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x164>
+   d4efc:	1e624000 	fcvt	s0, d0
+   d4f00:	b901a260 	str	w0, [x19, #416]
+   d4f04:	11000400 	add	w0, w0, #0x1
+   d4f08:	b900a7e0 	str	w0, [sp, #164]
+   d4f0c:	6b03001f 	cmp	w0, w3
+   d4f10:	bd019660 	str	s0, [x19, #404]
+   d4f14:	54fff14b 	b.lt	d4d3c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x174>  // b.tstop
+   d4f18:	b941a261 	ldr	w1, [x19, #416]
+   d4f1c:	37f81a81 	tbnz	w1, #31, d526c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x6a4>
+   d4f20:	910062a3 	add	x3, x21, #0x18
+   d4f24:	aa1503e2 	mov	x2, x21
+   d4f28:	aa1303e0 	mov	x0, x19
+   d4f2c:	97fffb7b 	bl	d3d18 <DwaPlanner::judgePath(int, std::vector<boost::shared_ptr<pcl::PointCloud<pcl::PointXYZ> >, std::allocator<boost::shared_ptr<pcl::PointCloud<pcl::PointXYZ> > > > const&, std::vector<boost::shared_ptr<pcl::PointCloud<pcl::PointXYZ> >, std::allocator<boost::shared_ptr<pcl::PointCloud<pcl::PointXYZ> > > > const&)>
+   d4f30:	b941a661 	ldr	w1, [x19, #420]
+   d4f34:	12001c03 	and	w3, w0, #0xff
+   d4f38:	35000ce1 	cbnz	w1, d50d4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x50c>
+   d4f3c:	91068274 	add	x20, x19, #0x1a0
+   d4f40:	f940e260 	ldr	x0, [x19, #448]
+   d4f44:	34001303 	cbz	w3, d51a4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x5dc>
+   d4f48:	d0000085 	adrp	x5, e6000 <_IO_stdin_used+0xb0>
+   d4f4c:	910800a5 	add	x5, x5, #0x200
+   d4f50:	aa1403e2 	mov	x2, x20
+   d4f54:	91065264 	add	x4, x19, #0x194
+   d4f58:	9102c3e3 	add	x3, sp, #0xb0
+   d4f5c:	d00000e1 	adrp	x1, f2000 <Eigen::internal::p2ul_conj_XOR_DATA+0xb00>
+   d4f60:	91068021 	add	x1, x1, #0x1a0
+   d4f64:	f9005be5 	str	x5, [sp, #176]
+   d4f68:	94002196 	bl	dd5c0 <void DrLogger::debug<int&, char const*, float&>(char const*, int&, char const*&&, float&)>
+   d4f6c:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   d4f70:	b941a262 	ldr	w2, [x19, #416]
+   d4f74:	b941a661 	ldr	w1, [x19, #420]
+   d4f78:	bd419660 	ldr	s0, [x19, #404]
+   d4f7c:	bd419a61 	ldr	s1, [x19, #408]
+   d4f80:	1e212010 	fcmpe	s0, s1
+   d4f84:	540001e5 	b.pl	d4fc0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3f8>  // b.nfrst
+   d4f88:	1e203822 	fsub	s2, s1, s0
+   d4f8c:	b200e7e0 	mov	x0, #0x3333333333333333    	// #3689348814741910323
+   d4f90:	f2e7fa60 	movk	x0, #0x3fd3, lsl #48
+   d4f94:	9e670003 	fmov	d3, x0
+   d4f98:	1e22c042 	fcvt	d2, s2
+   d4f9c:	1e632050 	fcmpe	d2, d3
+   d4fa0:	54000105 	b.pl	d4fc0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3f8>  // b.nfrst
+   d4fa4:	b9419e60 	ldr	w0, [x19, #412]
+   d4fa8:	6b00005f 	cmp	w2, w0
+   d4fac:	540000a0 	b.eq	d4fc0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3f8>  // b.none
+   d4fb0:	1e204020 	fmov	s0, s1
+   d4fb4:	2a0003e2 	mov	w2, w0
+   d4fb8:	b901a260 	str	w0, [x19, #416]
+   d4fbc:	bd019661 	str	s1, [x19, #404]
+   d4fc0:	b9019e62 	str	w2, [x19, #412]
+   d4fc4:	7101903f 	cmp	w1, #0x64
+   d4fc8:	bd019a60 	str	s0, [x19, #408]
+   d4fcc:	54000b6c 	b.gt	d5138 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x570>
+   d4fd0:	37f80c62 	tbnz	w2, #31, d515c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x594>
+   d4fd4:	f947f77b 	ldr	x27, [x27, #4072]
+   d4fd8:	f9405fe0 	ldr	x0, [sp, #184]
+   d4fdc:	f9400361 	ldr	x1, [x27]
+   d4fe0:	eb010000 	subs	x0, x0, x1
+   d4fe4:	d2800001 	mov	x1, #0x0                   	// #0
+   d4fe8:	54001881 	b.ne	d52f8 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x730>  // b.any
+   d4fec:	a94153f3 	ldp	x19, x20, [sp, #16]
+   d4ff0:	a9425bf5 	ldp	x21, x22, [sp, #32]
+   d4ff4:	a94363f7 	ldp	x23, x24, [sp, #48]
+   d4ff8:	a94573fb 	ldp	x27, x28, [sp, #80]
+   d4ffc:	6d4627e8 	ldp	d8, d9, [sp, #96]
+   d5000:	fd403bea 	ldr	d10, [sp, #112]
+   d5004:	a8cc7bfd 	ldp	x29, x30, [sp], #192
+   d5008:	d65f03c0 	ret
+   d500c:	2f00e408 	movi	d8, #0x0
+   d5010:	52800017 	mov	w23, #0x0                   	// #0
+   d5014:	1e604109 	fmov	d9, d8
+   d5018:	1e60410a 	fmov	d10, d8
+   d501c:	17ffff19 	b	d4c80 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0xb8>
+   d5020:	b941a664 	ldr	w4, [x19, #420]
+   d5024:	110006d6 	add	w22, w22, #0x1
+   d5028:	2f00e402 	movi	d2, #0x0
+   d502c:	7100009f 	cmp	w4, #0x0
+   d5030:	7a450ac0 	ccmp	w22, #0x5, #0x0, eq  // eq = none
+   d5034:	54fff24c 	b.gt	d4e7c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x2b4>
+   d5038:	f90057e3 	str	x3, [sp, #168]
+   d503c:	f940e260 	ldr	x0, [x19, #448]
+   d5040:	f86168a1 	ldr	x1, [x5, x1]
+   d5044:	b4000d41 	cbz	x1, d51ec <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x624>
+   d5048:	a9430823 	ldp	x3, x2, [x1, #48]
+   d504c:	b0000085 	adrp	x5, e6000 <_IO_stdin_used+0xb0>
+   d5050:	910840a1 	add	x1, x5, #0x210
+   d5054:	b0000085 	adrp	x5, e6000 <_IO_stdin_used+0xb0>
+   d5058:	910800a5 	add	x5, x5, #0x200
+   d505c:	eb02007f 	cmp	x3, x2
+   d5060:	9a8100a5 	csel	x5, x5, x1, eq  // eq = none
+   d5064:	910293e2 	add	x2, sp, #0xa4
+   d5068:	aa1a03e4 	mov	x4, x26
+   d506c:	aa1903e3 	mov	x3, x25
+   d5070:	900000e1 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d5074:	913ce021 	add	x1, x1, #0xf38
+   d5078:	f9005be5 	str	x5, [sp, #176]
+   d507c:	94002117 	bl	dd4d8 <void DrLogger::warn<int&, void*, char const*>(char const*, int&, void*&&, char const*&&)>
+   d5080:	b940a7e0 	ldr	w0, [sp, #164]
+   d5084:	2f00e402 	movi	d2, #0x0
+   d5088:	f940de74 	ldr	x20, [x19, #440]
+   d508c:	93407c02 	sxtw	x2, w0
+   d5090:	17ffff7b 	b	d4e7c <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x2b4>
+   d5094:	1e614022 	fneg	d2, d1
+   d5098:	1e622010 	fcmpe	d0, d2
+   d509c:	54ffeca5 	b.pl	d4e30 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x268>  // b.nfrst
+   d50a0:	1e601002 	fmov	d2, #2.000000000000000000e+00
+   d50a4:	d37cec21 	lsl	x1, x1, #4
+   d50a8:	f9400ea5 	ldr	x5, [x21, #24]
+   d50ac:	1f420020 	fmadd	d0, d1, d2, d0
+   d50b0:	f86168a3 	ldr	x3, [x5, x1]
+   d50b4:	fd00da60 	str	d0, [x19, #432]
+   d50b8:	fd40c260 	ldr	d0, [x19, #384]
+   d50bc:	1e602018 	fcmpe	d0, #0.0
+   d50c0:	54ffec4c 	b.gt	d4e48 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x280>
+   d50c4:	2f00e40a 	movi	d10, #0x0
+   d50c8:	b4fffac3 	cbz	x3, d5020 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x458>
+   d50cc:	f9401864 	ldr	x4, [x3, #48]
+   d50d0:	17ffff65 	b	d4e64 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x29c>
+   d50d4:	35001003 	cbnz	w3, d52d4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x70c>
+   d50d8:	b981a261 	ldrsw	x1, [x19, #416]
+   d50dc:	52800142 	mov	w2, #0xa                   	// #10
+   d50e0:	f9408660 	ldr	x0, [x19, #264]
+   d50e4:	b8217802 	str	w2, [x0, x1, lsl #2]
+   d50e8:	b941a661 	ldr	w1, [x19, #420]
+   d50ec:	11000421 	add	w1, w1, #0x1
+   d50f0:	b901a661 	str	w1, [x19, #420]
+   d50f4:	7101903f 	cmp	w1, #0x64
+   d50f8:	54ffdfcd 	b.le	d4cf0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x128>
+   d50fc:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   d5100:	b941a262 	ldr	w2, [x19, #416]
+   d5104:	bd419660 	ldr	s0, [x19, #404]
+   d5108:	bd419a61 	ldr	s1, [x19, #408]
+   d510c:	1e202030 	fcmpe	s1, s0
+   d5110:	5400010d 	b.le	d5130 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x568>
+   d5114:	1e203822 	fsub	s2, s1, s0
+   d5118:	b200e7e0 	mov	x0, #0x3333333333333333    	// #3689348814741910323
+   d511c:	f2e7fa60 	movk	x0, #0x3fd3, lsl #48
+   d5120:	9e670003 	fmov	d3, x0
+   d5124:	1e22c042 	fcvt	d2, s2
+   d5128:	1e632050 	fcmpe	d2, d3
+   d512c:	54fff3c4 	b.mi	d4fa4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3dc>  // b.first
+   d5130:	b9019e62 	str	w2, [x19, #412]
+   d5134:	bd019a60 	str	s0, [x19, #408]
+   d5138:	f940e260 	ldr	x0, [x19, #448]
+   d513c:	37f80b82 	tbnz	w2, #31, d52ac <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x6e4>
+   d5140:	91069262 	add	x2, x19, #0x1a4
+   d5144:	91068263 	add	x3, x19, #0x1a0
+   d5148:	b00000e1 	adrp	x1, f2000 <Eigen::internal::p2ul_conj_XOR_DATA+0xb00>
+   d514c:	9103e021 	add	x1, x1, #0xf8
+   d5150:	94002158 	bl	dd6b0 <void DrLogger::warn<int&, int&>(char const*, int&, int&)>
+   d5154:	b941a262 	ldr	w2, [x19, #416]
+   d5158:	36fff3e2 	tbz	w2, #31, d4fd4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x40c>
+   d515c:	3943f260 	ldrb	w0, [x19, #252]
+   d5160:	35000720 	cbnz	w0, d5244 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x67c>
+   d5164:	f0000274 	adrp	x20, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   d5168:	f9475a94 	ldr	x20, [x20, #3760]
+   d516c:	aa1403e0 	mov	x0, x20
+   d5170:	97ff1548 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   d5174:	b9400000 	ldr	w0, [x0]
+   d5178:	7111341f 	cmp	w0, #0x44d
+   d517c:	54fff2c0 	b.eq	d4fd4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x40c>  // b.none
+   d5180:	f940e260 	ldr	x0, [x19, #448]
+   d5184:	b00000e1 	adrp	x1, f2000 <Eigen::internal::p2ul_conj_XOR_DATA+0xb00>
+   d5188:	91056021 	add	x1, x1, #0x158
+   d518c:	97ffb731 	bl	c2e50 <void DrLogger::warn<>(char const*)>
+   d5190:	aa1403e0 	mov	x0, x20
+   d5194:	97ff153f 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   d5198:	528089a1 	mov	w1, #0x44d                 	// #1101
+   d519c:	b9000001 	str	w1, [x0]
+   d51a0:	17ffff8d 	b	d4fd4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x40c>
+   d51a4:	b0000085 	adrp	x5, e6000 <_IO_stdin_used+0xb0>
+   d51a8:	910840a5 	add	x5, x5, #0x210
+   d51ac:	91065264 	add	x4, x19, #0x194
+   d51b0:	9102c3e3 	add	x3, sp, #0xb0
+   d51b4:	aa1403e2 	mov	x2, x20
+   d51b8:	b00000e1 	adrp	x1, f2000 <Eigen::internal::p2ul_conj_XOR_DATA+0xb00>
+   d51bc:	91068021 	add	x1, x1, #0x1a0
+   d51c0:	f9005be5 	str	x5, [sp, #176]
+   d51c4:	940020ff 	bl	dd5c0 <void DrLogger::debug<int&, char const*, float&>(char const*, int&, char const*&&, float&)>
+   d51c8:	b941a660 	ldr	w0, [x19, #420]
+   d51cc:	35fff860 	cbnz	w0, d50d8 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x510>
+   d51d0:	f940e260 	ldr	x0, [x19, #448]
+   d51d4:	aa1403e3 	mov	x3, x20
+   d51d8:	aa1403e2 	mov	x2, x20
+   d51dc:	900000e1 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d51e0:	913e2021 	add	x1, x1, #0xf88
+   d51e4:	94002133 	bl	dd6b0 <void DrLogger::warn<int&, int&>(char const*, int&, int&)>
+   d51e8:	17ffffbc 	b	d50d8 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x510>
+   d51ec:	b0000085 	adrp	x5, e6000 <_IO_stdin_used+0xb0>
+   d51f0:	910840a5 	add	x5, x5, #0x210
+   d51f4:	17ffff9c 	b	d5064 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x49c>
+   d51f8:	2f00e408 	movi	d8, #0x0
+   d51fc:	1e604109 	fmov	d9, d8
+   d5200:	1e60410a 	fmov	d10, d8
+   d5204:	17fffe9f 	b	d4c80 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0xb8>
+   d5208:	3dc01e61 	ldr	q1, [x19, #112]
+   d520c:	aa1303e4 	mov	x4, x19
+   d5210:	fd404260 	ldr	d0, [x19, #128]
+   d5214:	9103a263 	add	x3, x19, #0xe8
+   d5218:	91038262 	add	x2, x19, #0xe0
+   d521c:	900000e1 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d5220:	3d803a61 	str	q1, [x19, #224]
+   d5224:	91384021 	add	x1, x1, #0xe10
+   d5228:	fc0f0c80 	str	d0, [x4, #240]!
+   d522c:	9400206f 	bl	dd3e8 <void DrLogger::debug<double&, double&, double&>(char const*, double&, double&, double&)>
+   d5230:	17fffea4 	b	d4cc0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0xf8>
+   d5234:	900000e1 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d5238:	9139c021 	add	x1, x1, #0xe70
+   d523c:	97ffb705 	bl	c2e50 <void DrLogger::warn<>(char const*)>
+   d5240:	17ffff65 	b	d4fd4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x40c>
+   d5244:	f0000260 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   d5248:	f9475800 	ldr	x0, [x0, #3760]
+   d524c:	97ff1511 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   d5250:	52807ce1 	mov	w1, #0x3e7                 	// #999
+   d5254:	b9000001 	str	w1, [x0]
+   d5258:	17ffff5f 	b	d4fd4 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x40c>
+   d525c:	12800000 	mov	w0, #0xffffffff            	// #-1
+   d5260:	2a0003e2 	mov	w2, w0
+   d5264:	b901a260 	str	w0, [x19, #416]
+   d5268:	17ffff44 	b	d4f78 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3b0>
+   d526c:	f940e260 	ldr	x0, [x19, #448]
+   d5270:	91069262 	add	x2, x19, #0x1a4
+   d5274:	910283e4 	add	x4, sp, #0xa0
+   d5278:	910273e3 	add	x3, sp, #0x9c
+   d527c:	900000e1 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   d5280:	913fe021 	add	x1, x1, #0xff8
+   d5284:	94002143 	bl	dd790 <void DrLogger::warn<int&, int&, int&>(char const*, int&, int&, int&)>
+   d5288:	f0000260 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   d528c:	f9475800 	ldr	x0, [x0, #3760]
+   d5290:	97ff1500 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   d5294:	528089a1 	mov	w1, #0x44d                 	// #1101
+   d5298:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   d529c:	b9000001 	str	w1, [x0]
+   d52a0:	b941a262 	ldr	w2, [x19, #416]
+   d52a4:	b941a661 	ldr	w1, [x19, #420]
+   d52a8:	17ffff34 	b	d4f78 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3b0>
+   d52ac:	b00000e1 	adrp	x1, f2000 <Eigen::internal::p2ul_conj_XOR_DATA+0xb00>
+   d52b0:	91026021 	add	x1, x1, #0x98
+   d52b4:	97ffb6e7 	bl	c2e50 <void DrLogger::warn<>(char const*)>
+   d52b8:	f0000260 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   d52bc:	f9475800 	ldr	x0, [x0, #3760]
+   d52c0:	97ff14f4 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   d52c4:	528089a1 	mov	w1, #0x44d                 	// #1101
+   d52c8:	b9000001 	str	w1, [x0]
+   d52cc:	b941a262 	ldr	w2, [x19, #416]
+   d52d0:	17ffff40 	b	d4fd0 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x408>
+   d52d4:	b941a262 	ldr	w2, [x19, #416]
+   d52d8:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   d52dc:	17ffff27 	b	d4f78 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x3b0>
+   d52e0:	b941a262 	ldr	w2, [x19, #416]
+   d52e4:	17ffff88 	b	d5104 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x53c>
+   d52e8:	1e204040 	fmov	s0, s2
+   d52ec:	97ff1bc1 	bl	9c1f0 <sqrtf@plt>
+   d52f0:	6d580261 	ldp	d1, d0, [x19, #384]
+   d52f4:	17fffebd 	b	d4de8 <DwaPlanner::pathScoreAndSelect(PathData*, int)+0x220>
+   d52f8:	a9046bf9 	stp	x25, x26, [sp, #64]
+   d52fc:	97ff1ff1 	bl	9d2c0 <__stack_chk_fail@plt>
+   d5300:	a9046bf9 	stp	x25, x26, [sp, #64]
+   d5304:	6d0627e8 	stp	d8, d9, [sp, #96]
+   d5308:	fd003bea 	str	d10, [sp, #112]
+   d530c:	97ff13d5 	bl	9a260 <std::__throw_system_error(int)@plt>

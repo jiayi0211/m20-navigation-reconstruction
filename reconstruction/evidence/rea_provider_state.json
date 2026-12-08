@@ -1,0 +1,163 @@
+{
+  "observed_date": "2026-12-08",
+  "server_identity": {
+    "package": {
+      "name": "rea-agents",
+      "version": "7.0.0",
+      "root_path": "/home/tian/.nvm/versions/node/v24.23.0/lib/node_modules/rea-agents",
+      "build_commit": null
+    },
+    "server": {
+      "name": "rea",
+      "version": "7.0.0",
+      "started_at": "2026-12-08T02:08:38.529Z",
+      "command_path": "/home/tian/.nvm/versions/node/v24.23.0/bin/rea"
+    },
+    "sdk": {
+      "server": "2.4.0",
+      "client_test": "2.4.0",
+      "core": "2.4.0"
+    },
+    "negotiated_protocol_version": "2025-06-18",
+    "client": {
+      "name": "codex-mcp-client",
+      "version": "0.162.0-alpha.17.2"
+    },
+    "skill": {
+      "name": "reverse-engineer-anything",
+      "expected_version": "63"
+    },
+    "catalog": {
+      "counts": {
+        "cli_commands": 217,
+        "mcp_tools": 274,
+        "mcp_prompts": 6
+      },
+      "digests": {
+        "tools_sha256": "b70ff6c041303a38633a5d6ca8d014276e52af98f08fa7b816c03a2422c74ead",
+        "prompts_sha256": "60078bd8ef8bd152b51440e7579fba2059beec18fec5148dd0ec10ef013213fe",
+        "combined_sha256": "982808a2c693f75dcd9dcad9bd78a1384c4320648272550e85226f6f6309fa75"
+      }
+    },
+    "protocol_features": {
+      "progress": true,
+      "cancellation": true,
+      "elicitation": false
+    },
+    "alignment": {
+      "state": "unknown",
+      "reasons": [],
+      "remediation": "Supply expected package, catalog, or registration identity to compare the live server."
+    }
+  },
+  "analysis_provider_candidates": [
+    {
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": null
+      },
+      "availability": {
+        "status": "unavailable",
+        "code": "not_configured",
+        "reason": "Set GHIDRA_INSTALL_DIR to an extracted Ghidra 12.x (>=12.2) release directory."
+      },
+      "target_support": {
+        "status": "unknown",
+        "code": null,
+        "reason": "No target is open."
+      },
+      "selected": false,
+      "selection_source": null,
+      "rejections": [
+        {
+          "provider_id": "ghidra",
+          "origin": "availability",
+          "code": "not_configured",
+          "reason": "Set GHIDRA_INSTALL_DIR to an extracted Ghidra 12.x (>=12.2) release directory."
+        }
+      ]
+    },
+    {
+      "provider": {
+        "id": "hopper",
+        "name": "Hopper Disassembler",
+        "version": null
+      },
+      "availability": {
+        "status": "unavailable",
+        "code": "executable_missing",
+        "reason": "Hopper launcher is missing or not executable: /opt/hopper/bin/Hopper"
+      },
+      "target_support": {
+        "status": "unknown",
+        "code": null,
+        "reason": "No target is open."
+      },
+      "selected": false,
+      "selection_source": null,
+      "rejections": [
+        {
+          "provider_id": "hopper",
+          "origin": "availability",
+          "code": "executable_missing",
+          "reason": "Hopper launcher is missing or not executable: /opt/hopper/bin/Hopper"
+        }
+      ]
+    },
+    {
+      "provider": {
+        "id": "ida",
+        "name": "IDA MCP adapter",
+        "version": "1"
+      },
+      "availability": {
+        "status": "unavailable",
+        "code": "not_configured",
+        "reason": "REA configuration is invalid: Set REA_IDA_MCP_CONFIG to an upstream IDA MCP JSON registration; see docs/providers/ida-provider.md."
+      },
+      "target_support": {
+        "status": "unknown",
+        "code": null,
+        "reason": "No target is open."
+      },
+      "selected": false,
+      "selection_source": null,
+      "rejections": [
+        {
+          "provider_id": "ida",
+          "origin": "availability",
+          "code": "not_configured",
+          "reason": "REA configuration is invalid: Set REA_IDA_MCP_CONFIG to an upstream IDA MCP JSON registration; see docs/providers/ida-provider.md."
+        }
+      ]
+    },
+    {
+      "provider": {
+        "id": "kuna",
+        "name": "Kuna",
+        "version": null
+      },
+      "availability": {
+        "status": "unavailable",
+        "code": "not_configured",
+        "reason": "REA_KUNA_COMMAND is not set."
+      },
+      "target_support": {
+        "status": "unknown",
+        "code": null,
+        "reason": "No target is open."
+      },
+      "selected": false,
+      "selection_source": null,
+      "rejections": [
+        {
+          "provider_id": "kuna",
+          "origin": "availability",
+          "code": "not_configured",
+          "reason": "REA_KUNA_COMMAND is not set."
+        }
+      ]
+    }
+  ]
+}

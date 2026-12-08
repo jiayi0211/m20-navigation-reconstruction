@@ -1,0 +1,659 @@
+
+/home/tian/桌面/M20-106_建图定位导航_20261023-155432/opt/robot/share/planner/bin/localPlanner：     文件格式 elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000e3288 <LinePlanner::executeTrackXY()>:
+   e3288:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+   e328c:	910003fd 	mov	x29, sp
+   e3290:	a90153f3 	stp	x19, x20, [sp, #16]
+   e3294:	b0000214 	adrp	x20, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3298:	aa0003f3 	mov	x19, x0
+   e329c:	f947f681 	ldr	x1, [x20, #4072]
+   e32a0:	f9400022 	ldr	x2, [x1]
+   e32a4:	f9001fe2 	str	x2, [sp, #56]
+   e32a8:	d2800002 	mov	x2, #0x0                   	// #0
+   e32ac:	f90013f5 	str	x21, [sp, #32]
+   e32b0:	91032015 	add	x21, x0, #0xc8
+   e32b4:	aa1503e0 	mov	x0, x21
+   e32b8:	97fedc32 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e32bc:	97fedc51 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e32c0:	39424261 	ldrb	w1, [x19, #144]
+   e32c4:	f900001f 	str	xzr, [x0]
+   e32c8:	35000d81 	cbnz	w1, e3478 <LinePlanner::executeTrackXY()+0x1f0>
+   e32cc:	aa1303e0 	mov	x0, x19
+   e32d0:	97fffabc 	bl	e1dc0 <LinePlanner::evaluateForwardDirectObstacle()>
+   e32d4:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e32d8:	91314021 	add	x1, x1, #0xc50
+   e32dc:	f9001be1 	str	x1, [sp, #48]
+   e32e0:	34000960 	cbz	w0, e340c <LinePlanner::executeTrackXY()+0x184>
+   e32e4:	f9404661 	ldr	x1, [x19, #136]
+   e32e8:	7100081f 	cmp	w0, #0x2
+   e32ec:	f9404e60 	ldr	x0, [x19, #152]
+   e32f0:	91088024 	add	x4, x1, #0x220
+   e32f4:	54000e00 	b.eq	e34b4 <LinePlanner::executeTrackXY()+0x22c>  // b.none
+   e32f8:	b941ea62 	ldr	w2, [x19, #488]
+   e32fc:	9107a263 	add	x3, x19, #0x1e8
+   e3300:	11000442 	add	w2, w2, #0x1
+   e3304:	b901ea62 	str	w2, [x19, #488]
+   e3308:	b9422421 	ldr	w1, [x1, #548]
+   e330c:	7100003f 	cmp	w1, #0x0
+   e3310:	1a9fc421 	csinc	w1, w1, wzr, gt
+   e3314:	6b01005f 	cmp	w2, w1
+   e3318:	54000c0a 	b.ge	e3498 <LinePlanner::executeTrackXY()+0x210>  // b.tcont
+   e331c:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3320:	9100c3e2 	add	x2, sp, #0x30
+   e3324:	912b6021 	add	x1, x1, #0xad8
+   e3328:	97ffe776 	bl	dd100 <void DrLogger::info<char const*&, int&, int const&>(char const*, char const*&, int&, int const&)>
+   e332c:	b9417a60 	ldr	w0, [x19, #376]
+   e3330:	7100001f 	cmp	w0, #0x0
+   e3334:	5400074c 	b.gt	e341c <LinePlanner::executeTrackXY()+0x194>
+   e3338:	aa1303e0 	mov	x0, x19
+   e333c:	fd0017e8 	str	d8, [sp, #40]
+   e3340:	97fff99a 	bl	e19a8 <LinePlanner::smoothLongitudinalCmdX()>
+   e3344:	1e604008 	fmov	d8, d0
+   e3348:	aa1503e0 	mov	x0, x21
+   e334c:	97fedc0d 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3350:	97fee3b0 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e3354:	aa0003e1 	mov	x1, x0
+   e3358:	aa1503e0 	mov	x0, x21
+   e335c:	fd000028 	str	d8, [x1]
+   e3360:	97fedc08 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3364:	97fee3ab 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e3368:	fd400008 	ldr	d8, [x0]
+   e336c:	f9404661 	ldr	x1, [x19, #136]
+   e3370:	39476c20 	ldrb	w0, [x1, #475]
+   e3374:	fd00c668 	str	d8, [x19, #392]
+   e3378:	fd400420 	ldr	d0, [x1, #8]
+   e337c:	34000880 	cbz	w0, e348c <LinePlanner::executeTrackXY()+0x204>
+   e3380:	1e60c102 	fabs	d2, d8
+   e3384:	1e614001 	fneg	d1, d0
+   e3388:	1e602050 	fcmpe	d2, d0
+   e338c:	1e68cc28 	fcsel	d8, d1, d8, gt
+   e3390:	aa1503e0 	mov	x0, x21
+   e3394:	97fedbfb 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3398:	97fee39e 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e339c:	aa0003e1 	mov	x1, x0
+   e33a0:	1e604100 	fmov	d0, d8
+   e33a4:	aa1303e0 	mov	x0, x19
+   e33a8:	fd000028 	str	d8, [x1]
+   e33ac:	fd00c668 	str	d8, [x19, #392]
+   e33b0:	97fffa08 	bl	e1bd0 <LinePlanner::computeTrackXYRotateYaw(double) const>
+   e33b4:	1e604008 	fmov	d8, d0
+   e33b8:	aa1503e0 	mov	x0, x21
+   e33bc:	97fede05 	bl	9abd0 <geometry_msgs::msg::Twist::angular()@plt>
+   e33c0:	97fee2c8 	bl	9bee0 <geometry_msgs::msg::Vector3::z()@plt>
+   e33c4:	aa0003e1 	mov	x1, x0
+   e33c8:	b0000200 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e33cc:	f9475800 	ldr	x0, [x0, #3760]
+   e33d0:	fd000028 	str	d8, [x1]
+   e33d4:	97fedcaf 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   e33d8:	5280fa41 	mov	w1, #0x7d2                 	// #2002
+   e33dc:	fd4017e8 	ldr	d8, [sp, #40]
+   e33e0:	b9000001 	str	w1, [x0]
+   e33e4:	f947f694 	ldr	x20, [x20, #4072]
+   e33e8:	f9401fe0 	ldr	x0, [sp, #56]
+   e33ec:	f9400281 	ldr	x1, [x20]
+   e33f0:	eb010000 	subs	x0, x0, x1
+   e33f4:	d2800001 	mov	x1, #0x0                   	// #0
+   e33f8:	540006c1 	b.ne	e34d0 <LinePlanner::executeTrackXY()+0x248>  // b.any
+   e33fc:	a94153f3 	ldp	x19, x20, [sp, #16]
+   e3400:	f94013f5 	ldr	x21, [sp, #32]
+   e3404:	a8c47bfd 	ldp	x29, x30, [sp], #64
+   e3408:	d65f03c0 	ret
+   e340c:	b9417a60 	ldr	w0, [x19, #376]
+   e3410:	b901ea7f 	str	wzr, [x19, #488]
+   e3414:	7100001f 	cmp	w0, #0x0
+   e3418:	54fff90d 	b.le	e3338 <LinePlanner::executeTrackXY()+0xb0>
+   e341c:	51000400 	sub	w0, w0, #0x1
+   e3420:	b9017a60 	str	w0, [x19, #376]
+   e3424:	aa1503e0 	mov	x0, x21
+   e3428:	97fedbd6 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e342c:	97fee379 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e3430:	aa0003e1 	mov	x1, x0
+   e3434:	aa1503e0 	mov	x0, x21
+   e3438:	f900003f 	str	xzr, [x1]
+   e343c:	97fedbd1 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3440:	97fedbf0 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e3444:	aa0003e1 	mov	x1, x0
+   e3448:	aa1503e0 	mov	x0, x21
+   e344c:	f900003f 	str	xzr, [x1]
+   e3450:	97fedde0 	bl	9abd0 <geometry_msgs::msg::Twist::angular()@plt>
+   e3454:	97fee2a3 	bl	9bee0 <geometry_msgs::msg::Vector3::z()@plt>
+   e3458:	aa0003e1 	mov	x1, x0
+   e345c:	b0000200 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3460:	f9475800 	ldr	x0, [x0, #3760]
+   e3464:	f900003f 	str	xzr, [x1]
+   e3468:	97fedc8a 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   e346c:	5280faa1 	mov	w1, #0x7d5                 	// #2005
+   e3470:	b9000001 	str	w1, [x0]
+   e3474:	17ffffdc 	b	e33e4 <LinePlanner::executeTrackXY()+0x15c>
+   e3478:	f9404e60 	ldr	x0, [x19, #152]
+   e347c:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3480:	91264021 	add	x1, x1, #0x990
+   e3484:	97ff7d4f 	bl	c29c0 <void DrLogger::info<>(char const*)>
+   e3488:	17ffffa9 	b	e332c <LinePlanner::executeTrackXY()+0xa4>
+   e348c:	1e602100 	fcmp	d8, d0
+   e3490:	1e60dd08 	fcsel	d8, d8, d0, le
+   e3494:	17ffffbf 	b	e3390 <LinePlanner::executeTrackXY()+0x108>
+   e3498:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e349c:	9100c3e2 	add	x2, sp, #0x30
+   e34a0:	912a6021 	add	x1, x1, #0xa98
+   e34a4:	97ffe717 	bl	dd100 <void DrLogger::info<char const*&, int&, int const&>(char const*, char const*&, int&, int const&)>
+   e34a8:	aa1303e0 	mov	x0, x19
+   e34ac:	97ffff07 	bl	e30c8 <LinePlanner::handleTranslateObstacleBlocked()>
+   e34b0:	17ffffcd 	b	e33e4 <LinePlanner::executeTrackXY()+0x15c>
+   e34b4:	b901ea7f 	str	wzr, [x19, #488]
+   e34b8:	aa0403e3 	mov	x3, x4
+   e34bc:	9100c3e2 	add	x2, sp, #0x30
+   e34c0:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e34c4:	9129c021 	add	x1, x1, #0xa70
+   e34c8:	97ffe6d6 	bl	dd020 <void DrLogger::info<char const*&, int const&>(char const*, char const*&, int const&)>
+   e34cc:	17fffff7 	b	e34a8 <LinePlanner::executeTrackXY()+0x220>
+   e34d0:	fd0017e8 	str	d8, [sp, #40]
+   e34d4:	97fee77b 	bl	9d2c0 <__stack_chk_fail@plt>
+
+00000000000e34d8 <LinePlanner::executeNearGoalFinetune()>:
+   e34d8:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+   e34dc:	910003fd 	mov	x29, sp
+   e34e0:	a90153f3 	stp	x19, x20, [sp, #16]
+   e34e4:	b0000214 	adrp	x20, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e34e8:	39424001 	ldrb	w1, [x0, #144]
+   e34ec:	f947f682 	ldr	x2, [x20, #4072]
+   e34f0:	aa0003f3 	mov	x19, x0
+   e34f4:	f9400043 	ldr	x3, [x2]
+   e34f8:	f9001fe3 	str	x3, [sp, #56]
+   e34fc:	d2800003 	mov	x3, #0x0                   	// #0
+   e3500:	350011e1 	cbnz	w1, e373c <LinePlanner::executeNearGoalFinetune()+0x264>
+   e3504:	97fffa2f 	bl	e1dc0 <LinePlanner::evaluateForwardDirectObstacle()>
+   e3508:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e350c:	91314021 	add	x1, x1, #0xc50
+   e3510:	f9001be1 	str	x1, [sp, #48]
+   e3514:	34000c80 	cbz	w0, e36a4 <LinePlanner::executeNearGoalFinetune()+0x1cc>
+   e3518:	f9404661 	ldr	x1, [x19, #136]
+   e351c:	7100081f 	cmp	w0, #0x2
+   e3520:	f9404e60 	ldr	x0, [x19, #152]
+   e3524:	91088024 	add	x4, x1, #0x220
+   e3528:	54001700 	b.eq	e3808 <LinePlanner::executeNearGoalFinetune()+0x330>  // b.none
+   e352c:	b941ea62 	ldr	w2, [x19, #488]
+   e3530:	9107a263 	add	x3, x19, #0x1e8
+   e3534:	11000442 	add	w2, w2, #0x1
+   e3538:	b901ea62 	str	w2, [x19, #488]
+   e353c:	b9422421 	ldr	w1, [x1, #548]
+   e3540:	7100003f 	cmp	w1, #0x0
+   e3544:	1a9fc421 	csinc	w1, w1, wzr, gt
+   e3548:	6b01005f 	cmp	w2, w1
+   e354c:	5400132a 	b.ge	e37b0 <LinePlanner::executeNearGoalFinetune()+0x2d8>  // b.tcont
+   e3550:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3554:	9100c3e2 	add	x2, sp, #0x30
+   e3558:	912b6021 	add	x1, x1, #0xad8
+   e355c:	f90013f5 	str	x21, [sp, #32]
+   e3560:	97ffe6e8 	bl	dd100 <void DrLogger::info<char const*&, int&, int const&>(char const*, char const*&, int&, int const&)>
+   e3564:	b9417a60 	ldr	w0, [x19, #376]
+   e3568:	91032275 	add	x21, x19, #0xc8
+   e356c:	7100001f 	cmp	w0, #0x0
+   e3570:	54000a6c 	b.gt	e36bc <LinePlanner::executeNearGoalFinetune()+0x1e4>
+   e3574:	6d458660 	ldp	d0, d1, [x19, #88]
+   e3578:	97fee2c2 	bl	9c080 <hypot@plt>
+   e357c:	f9404660 	ldr	x0, [x19, #136]
+   e3580:	fd405c01 	ldr	d1, [x0, #184]
+   e3584:	1e612010 	fcmpe	d0, d1
+   e3588:	54000f29 	b.ls	e376c <LinePlanner::executeNearGoalFinetune()+0x294>  // b.plast
+   e358c:	39476c01 	ldrb	w1, [x0, #475]
+   e3590:	fd402001 	ldr	d1, [x0, #64]
+   e3594:	fd402e60 	ldr	d0, [x19, #88]
+   e3598:	fd40c662 	ldr	d2, [x19, #392]
+   e359c:	fd0017e8 	str	d8, [sp, #40]
+   e35a0:	35000da1 	cbnz	w1, e3754 <LinePlanner::executeNearGoalFinetune()+0x27c>
+   e35a4:	aa1303e0 	mov	x0, x19
+   e35a8:	97fff94c 	bl	e1ad8 <LinePlanner::computeSmoothXVel(double, double, double)>
+   e35ac:	1e604008 	fmov	d8, d0
+   e35b0:	aa1503e0 	mov	x0, x21
+   e35b4:	97fedb73 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e35b8:	97fee316 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e35bc:	aa0003e1 	mov	x1, x0
+   e35c0:	aa1503e0 	mov	x0, x21
+   e35c4:	fd000028 	str	d8, [x1]
+   e35c8:	97fedb6e 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e35cc:	97fee311 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e35d0:	fd400002 	ldr	d2, [x0]
+   e35d4:	6d458660 	ldp	d0, d1, [x19, #88]
+   e35d8:	fd00c662 	str	d2, [x19, #392]
+   e35dc:	97fee2a9 	bl	9c080 <hypot@plt>
+   e35e0:	f9404660 	ldr	x0, [x19, #136]
+   e35e4:	fd405c01 	ldr	d1, [x0, #184]
+   e35e8:	1e612010 	fcmpe	d0, d1
+   e35ec:	54000fa9 	b.ls	e37e0 <LinePlanner::executeNearGoalFinetune()+0x308>  // b.plast
+   e35f0:	fd403262 	ldr	d2, [x19, #96]
+   e35f4:	1e7e1001 	fmov	d1, #-1.000000000000000000e+00
+   e35f8:	1e6e1008 	fmov	d8, #1.000000000000000000e+00
+   e35fc:	fd402c00 	ldr	d0, [x0, #88]
+   e3600:	aa1503e0 	mov	x0, x21
+   e3604:	1e602058 	fcmpe	d2, #0.0
+   e3608:	1e61ad08 	fcsel	d8, d8, d1, ge  // ge = tcont
+   e360c:	1e600908 	fmul	d8, d8, d0
+   e3610:	97fedb5c 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3614:	97fedb7b 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e3618:	39424261 	ldrb	w1, [x19, #144]
+   e361c:	fd000008 	str	d8, [x0]
+   e3620:	35000d61 	cbnz	w1, e37cc <LinePlanner::executeNearGoalFinetune()+0x2f4>
+   e3624:	aa1303e0 	mov	x0, x19
+   e3628:	97fffaf4 	bl	e21f8 <LinePlanner::evaluateLateralObstacle()>
+   e362c:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3630:	91310021 	add	x1, x1, #0xc40
+   e3634:	f9001be1 	str	x1, [sp, #48]
+   e3638:	34000e40 	cbz	w0, e3800 <LinePlanner::executeNearGoalFinetune()+0x328>
+   e363c:	f9404661 	ldr	x1, [x19, #136]
+   e3640:	7100081f 	cmp	w0, #0x2
+   e3644:	f9404e60 	ldr	x0, [x19, #152]
+   e3648:	91088024 	add	x4, x1, #0x220
+   e364c:	54000fe0 	b.eq	e3848 <LinePlanner::executeNearGoalFinetune()+0x370>  // b.none
+   e3650:	b941f262 	ldr	w2, [x19, #496]
+   e3654:	9107c263 	add	x3, x19, #0x1f0
+   e3658:	11000442 	add	w2, w2, #0x1
+   e365c:	b901f262 	str	w2, [x19, #496]
+   e3660:	b9422421 	ldr	w1, [x1, #548]
+   e3664:	7100003f 	cmp	w1, #0x0
+   e3668:	1a9fc421 	csinc	w1, w1, wzr, gt
+   e366c:	6b01005f 	cmp	w2, w1
+   e3670:	54000daa 	b.ge	e3824 <LinePlanner::executeNearGoalFinetune()+0x34c>  // b.tcont
+   e3674:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3678:	9100c3e2 	add	x2, sp, #0x30
+   e367c:	912b6021 	add	x1, x1, #0xad8
+   e3680:	97ffe6a0 	bl	dd100 <void DrLogger::info<char const*&, int&, int const&>(char const*, char const*&, int&, int const&)>
+   e3684:	b0000200 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3688:	f9475800 	ldr	x0, [x0, #3760]
+   e368c:	97fedc01 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   e3690:	5280fa61 	mov	w1, #0x7d3                 	// #2003
+   e3694:	fd4017e8 	ldr	d8, [sp, #40]
+   e3698:	f94013f5 	ldr	x21, [sp, #32]
+   e369c:	b9000001 	str	w1, [x0]
+   e36a0:	1400001e 	b	e3718 <LinePlanner::executeNearGoalFinetune()+0x240>
+   e36a4:	f90013f5 	str	x21, [sp, #32]
+   e36a8:	91032275 	add	x21, x19, #0xc8
+   e36ac:	b9417a60 	ldr	w0, [x19, #376]
+   e36b0:	b901ea7f 	str	wzr, [x19, #488]
+   e36b4:	7100001f 	cmp	w0, #0x0
+   e36b8:	54fff5ed 	b.le	e3574 <LinePlanner::executeNearGoalFinetune()+0x9c>
+   e36bc:	51000400 	sub	w0, w0, #0x1
+   e36c0:	b9017a60 	str	w0, [x19, #376]
+   e36c4:	aa1503e0 	mov	x0, x21
+   e36c8:	97fedb2e 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e36cc:	97fee2d1 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e36d0:	aa0003e1 	mov	x1, x0
+   e36d4:	aa1503e0 	mov	x0, x21
+   e36d8:	f900003f 	str	xzr, [x1]
+   e36dc:	97fedb29 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e36e0:	97fedb48 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e36e4:	aa0003e1 	mov	x1, x0
+   e36e8:	aa1503e0 	mov	x0, x21
+   e36ec:	f900003f 	str	xzr, [x1]
+   e36f0:	97fedd38 	bl	9abd0 <geometry_msgs::msg::Twist::angular()@plt>
+   e36f4:	97fee1fb 	bl	9bee0 <geometry_msgs::msg::Vector3::z()@plt>
+   e36f8:	aa0003e1 	mov	x1, x0
+   e36fc:	b0000200 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3700:	f9475800 	ldr	x0, [x0, #3760]
+   e3704:	f900003f 	str	xzr, [x1]
+   e3708:	97fedbe2 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   e370c:	5280faa1 	mov	w1, #0x7d5                 	// #2005
+   e3710:	f94013f5 	ldr	x21, [sp, #32]
+   e3714:	b9000001 	str	w1, [x0]
+   e3718:	f947f694 	ldr	x20, [x20, #4072]
+   e371c:	f9401fe0 	ldr	x0, [sp, #56]
+   e3720:	f9400281 	ldr	x1, [x20]
+   e3724:	eb010000 	subs	x0, x0, x1
+   e3728:	d2800001 	mov	x1, #0x0                   	// #0
+   e372c:	540009c1 	b.ne	e3864 <LinePlanner::executeNearGoalFinetune()+0x38c>  // b.any
+   e3730:	a94153f3 	ldp	x19, x20, [sp, #16]
+   e3734:	a8c47bfd 	ldp	x29, x30, [sp], #64
+   e3738:	d65f03c0 	ret
+   e373c:	f9404c00 	ldr	x0, [x0, #152]
+   e3740:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3744:	91264021 	add	x1, x1, #0x990
+   e3748:	f90013f5 	str	x21, [sp, #32]
+   e374c:	97ff7c9d 	bl	c29c0 <void DrLogger::info<>(char const*)>
+   e3750:	17ffff85 	b	e3564 <LinePlanner::executeNearGoalFinetune()+0x8c>
+   e3754:	1e614042 	fneg	d2, d2
+   e3758:	1e614000 	fneg	d0, d0
+   e375c:	aa1303e0 	mov	x0, x19
+   e3760:	97fff8de 	bl	e1ad8 <LinePlanner::computeSmoothXVel(double, double, double)>
+   e3764:	1e614008 	fneg	d8, d0
+   e3768:	17ffff92 	b	e35b0 <LinePlanner::executeNearGoalFinetune()+0xd8>
+   e376c:	aa1503e0 	mov	x0, x21
+   e3770:	97fedb04 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3774:	97fee2a7 	bl	9c210 <geometry_msgs::msg::Vector3::x()@plt>
+   e3778:	aa0003e1 	mov	x1, x0
+   e377c:	aa1503e0 	mov	x0, x21
+   e3780:	f900003f 	str	xzr, [x1]
+   e3784:	97fedaff 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e3788:	97fedb1e 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e378c:	aa0003e1 	mov	x1, x0
+   e3790:	b0000200 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3794:	f9475800 	ldr	x0, [x0, #3760]
+   e3798:	f900003f 	str	xzr, [x1]
+   e379c:	97fedbbd 	bl	9a690 <drdds::msg::StdMsgInt32::value()@plt>
+   e37a0:	5280fa61 	mov	w1, #0x7d3                 	// #2003
+   e37a4:	f94013f5 	ldr	x21, [sp, #32]
+   e37a8:	b9000001 	str	w1, [x0]
+   e37ac:	17ffffdb 	b	e3718 <LinePlanner::executeNearGoalFinetune()+0x240>
+   e37b0:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e37b4:	9100c3e2 	add	x2, sp, #0x30
+   e37b8:	912a6021 	add	x1, x1, #0xa98
+   e37bc:	97ffe651 	bl	dd100 <void DrLogger::info<char const*&, int&, int const&>(char const*, char const*&, int&, int const&)>
+   e37c0:	aa1303e0 	mov	x0, x19
+   e37c4:	97fffe41 	bl	e30c8 <LinePlanner::handleTranslateObstacleBlocked()>
+   e37c8:	17ffffd4 	b	e3718 <LinePlanner::executeNearGoalFinetune()+0x240>
+   e37cc:	f9404e60 	ldr	x0, [x19, #152]
+   e37d0:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e37d4:	912bc021 	add	x1, x1, #0xaf0
+   e37d8:	97ff7c7a 	bl	c29c0 <void DrLogger::info<>(char const*)>
+   e37dc:	17ffffaa 	b	e3684 <LinePlanner::executeNearGoalFinetune()+0x1ac>
+   e37e0:	aa1503e0 	mov	x0, x21
+   e37e4:	97fedae7 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e37e8:	97fedb06 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e37ec:	aa0003e1 	mov	x1, x0
+   e37f0:	b0000200 	adrp	x0, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e37f4:	f9475800 	ldr	x0, [x0, #3760]
+   e37f8:	f900003f 	str	xzr, [x1]
+   e37fc:	17ffffa4 	b	e368c <LinePlanner::executeNearGoalFinetune()+0x1b4>
+   e3800:	b901f27f 	str	wzr, [x19, #496]
+   e3804:	17ffffa0 	b	e3684 <LinePlanner::executeNearGoalFinetune()+0x1ac>
+   e3808:	b901ea7f 	str	wzr, [x19, #488]
+   e380c:	aa0403e3 	mov	x3, x4
+   e3810:	9100c3e2 	add	x2, sp, #0x30
+   e3814:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3818:	9129c021 	add	x1, x1, #0xa70
+   e381c:	97ffe601 	bl	dd020 <void DrLogger::info<char const*&, int const&>(char const*, char const*&, int const&)>
+   e3820:	17ffffe8 	b	e37c0 <LinePlanner::executeNearGoalFinetune()+0x2e8>
+   e3824:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3828:	9100c3e2 	add	x2, sp, #0x30
+   e382c:	912a6021 	add	x1, x1, #0xa98
+   e3830:	97ffe634 	bl	dd100 <void DrLogger::info<char const*&, int&, int const&>(char const*, char const*&, int&, int const&)>
+   e3834:	aa1303e0 	mov	x0, x19
+   e3838:	97fffe24 	bl	e30c8 <LinePlanner::handleTranslateObstacleBlocked()>
+   e383c:	f94013f5 	ldr	x21, [sp, #32]
+   e3840:	fd4017e8 	ldr	d8, [sp, #40]
+   e3844:	17ffffb5 	b	e3718 <LinePlanner::executeNearGoalFinetune()+0x240>
+   e3848:	b901f27f 	str	wzr, [x19, #496]
+   e384c:	aa0403e3 	mov	x3, x4
+   e3850:	9100c3e2 	add	x2, sp, #0x30
+   e3854:	d0000061 	adrp	x1, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3858:	9129c021 	add	x1, x1, #0xa70
+   e385c:	97ffe5f1 	bl	dd020 <void DrLogger::info<char const*&, int const&>(char const*, char const*&, int const&)>
+   e3860:	17fffff5 	b	e3834 <LinePlanner::executeNearGoalFinetune()+0x35c>
+   e3864:	f90013f5 	str	x21, [sp, #32]
+   e3868:	fd0017e8 	str	d8, [sp, #40]
+   e386c:	97fee695 	bl	9d2c0 <__stack_chk_fail@plt>
+
+00000000000e3870 <LinePlanner::handleLineNavigation()>:
+   e3870:	a9bb7bfd 	stp	x29, x30, [sp, #-80]!
+   e3874:	52800022 	mov	w2, #0x1                   	// #1
+   e3878:	910003fd 	mov	x29, sp
+   e387c:	a90153f3 	stp	x19, x20, [sp, #16]
+   e3880:	b0000214 	adrp	x20, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3884:	aa0003f3 	mov	x19, x0
+   e3888:	f947f681 	ldr	x1, [x20, #4072]
+   e388c:	f90013f5 	str	x21, [sp, #32]
+   e3890:	3905c262 	strb	w2, [x19, #368]
+   e3894:	91032000 	add	x0, x0, #0xc8
+   e3898:	f9400022 	ldr	x2, [x1]
+   e389c:	f90027e2 	str	x2, [sp, #72]
+   e38a0:	d2800002 	mov	x2, #0x0                   	// #0
+   e38a4:	97fedab7 	bl	9a380 <geometry_msgs::msg::Twist::linear()@plt>
+   e38a8:	97fedad6 	bl	9a400 <geometry_msgs::msg::Vector3::y()@plt>
+   e38ac:	f9404661 	ldr	x1, [x19, #136]
+   e38b0:	f900001f 	str	xzr, [x0]
+   e38b4:	6d458660 	ldp	d0, d1, [x19, #88]
+   e38b8:	fd410822 	ldr	d2, [x1, #528]
+   e38bc:	fd001fe2 	str	d2, [sp, #56]
+   e38c0:	97fee1f0 	bl	9c080 <hypot@plt>
+   e38c4:	f9404660 	ldr	x0, [x19, #136]
+   e38c8:	fd405c01 	ldr	d1, [x0, #184]
+   e38cc:	1e612010 	fcmpe	d0, d1
+   e38d0:	540004c9 	b.ls	e3968 <LinePlanner::handleLineNavigation()+0xf8>  // b.plast
+   e38d4:	fd401e61 	ldr	d1, [x19, #56]
+   e38d8:	fd401fe0 	ldr	d0, [sp, #56]
+   e38dc:	b9419661 	ldr	w1, [x19, #404]
+   e38e0:	1e602030 	fcmpe	d1, d0
+   e38e4:	54000349 	b.ls	e394c <LinePlanner::handleLineNavigation()+0xdc>  // b.plast
+   e38e8:	39466262 	ldrb	w2, [x19, #408]
+   e38ec:	350000c2 	cbnz	w2, e3904 <LinePlanner::handleLineNavigation()+0x94>
+   e38f0:	fd402660 	ldr	d0, [x19, #72]
+   e38f4:	fd406001 	ldr	d1, [x0, #192]
+   e38f8:	1e60c002 	fabs	d2, d0
+   e38fc:	1e612050 	fcmpe	d2, d1
+   e3900:	5400094a 	b.ge	e3a28 <LinePlanner::handleLineNavigation()+0x1b8>  // b.tcont
+   e3904:	52800055 	mov	w21, #0x2                   	// #2
+   e3908:	52800020 	mov	w0, #0x1                   	// #1
+   e390c:	b9019275 	str	w21, [x19, #400]
+   e3910:	6b15003f 	cmp	w1, w21
+   e3914:	39066260 	strb	w0, [x19, #408]
+   e3918:	54000381 	b.ne	e3988 <LinePlanner::handleLineNavigation()+0x118>  // b.any
+   e391c:	aa1303e0 	mov	x0, x19
+   e3920:	97fffe5a 	bl	e3288 <LinePlanner::executeTrackXY()>
+   e3924:	f947f694 	ldr	x20, [x20, #4072]
+   e3928:	f94027e0 	ldr	x0, [sp, #72]
+   e392c:	f9400281 	ldr	x1, [x20]
+   e3930:	eb010000 	subs	x0, x0, x1
+   e3934:	d2800001 	mov	x1, #0x0                   	// #0
+   e3938:	54000a61 	b.ne	e3a84 <LinePlanner::handleLineNavigation()+0x214>  // b.any
+   e393c:	a94153f3 	ldp	x19, x20, [sp, #16]
+   e3940:	f94013f5 	ldr	x21, [sp, #32]
+   e3944:	a8c57bfd 	ldp	x29, x30, [sp], #80
+   e3948:	d65f03c0 	ret
+   e394c:	52800075 	mov	w21, #0x3                   	// #3
+   e3950:	b9019275 	str	w21, [x19, #400]
+   e3954:	6b15003f 	cmp	w1, w21
+   e3958:	54000501 	b.ne	e39f8 <LinePlanner::handleLineNavigation()+0x188>  // b.any
+   e395c:	aa1303e0 	mov	x0, x19
+   e3960:	97fffede 	bl	e34d8 <LinePlanner::executeNearGoalFinetune()>
+   e3964:	17fffff0 	b	e3924 <LinePlanner::handleLineNavigation()+0xb4>
+   e3968:	52800095 	mov	w21, #0x4                   	// #4
+   e396c:	b9419660 	ldr	w0, [x19, #404]
+   e3970:	b9019275 	str	w21, [x19, #400]
+   e3974:	6b15001f 	cmp	w0, w21
+   e3978:	54000161 	b.ne	e39a4 <LinePlanner::handleLineNavigation()+0x134>  // b.any
+   e397c:	aa1303e0 	mov	x0, x19
+   e3980:	97fffca8 	bl	e2c20 <LinePlanner::executeFinalYaw()>
+   e3984:	17ffffe8 	b	e3924 <LinePlanner::handleLineNavigation()+0xb4>
+   e3988:	f9404e60 	ldr	x0, [x19, #152]
+   e398c:	9100e262 	add	x2, x19, #0x38
+   e3990:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3994:	91396021 	add	x1, x1, #0xe58
+   e3998:	97ffe7b8 	bl	dd878 <void DrLogger::info<double&>(char const*, double&)>
+   e399c:	b9019675 	str	w21, [x19, #404]
+   e39a0:	17ffffdf 	b	e391c <LinePlanner::handleLineNavigation()+0xac>
+   e39a4:	d2d00000 	mov	x0, #0x800000000000        	// #140737488355328
+   e39a8:	fd402a60 	ldr	d0, [x19, #80]
+   e39ac:	f2e80cc0 	movk	x0, #0x4066, lsl #48
+   e39b0:	9e670001 	fmov	d1, x0
+   e39b4:	d0000060 	adrp	x0, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e39b8:	910103e5 	add	x5, sp, #0x40
+   e39bc:	1e610800 	fmul	d0, d0, d1
+   e39c0:	91018264 	add	x4, x19, #0x60
+   e39c4:	fd425402 	ldr	d2, [x0, #1192]
+   e39c8:	91016263 	add	x3, x19, #0x58
+   e39cc:	f9404e60 	ldr	x0, [x19, #152]
+   e39d0:	9100e262 	add	x2, x19, #0x38
+   e39d4:	1e621800 	fdiv	d0, d0, d2
+   e39d8:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e39dc:	9135a021 	add	x1, x1, #0xd68
+   e39e0:	fd0023e0 	str	d0, [sp, #64]
+   e39e4:	940006d3 	bl	e5530 <void DrLogger::info<double&, double&, double&, double>(char const*, double&, double&, double&, double&&)>
+   e39e8:	b9019675 	str	w21, [x19, #404]
+   e39ec:	aa1303e0 	mov	x0, x19
+   e39f0:	97fffc8c 	bl	e2c20 <LinePlanner::executeFinalYaw()>
+   e39f4:	17ffffcc 	b	e3924 <LinePlanner::handleLineNavigation()+0xb4>
+   e39f8:	f9404e60 	ldr	x0, [x19, #152]
+   e39fc:	91018265 	add	x5, x19, #0x60
+   e3a00:	91016264 	add	x4, x19, #0x58
+   e3a04:	9100e3e3 	add	x3, sp, #0x38
+   e3a08:	9100e262 	add	x2, x19, #0x38
+   e3a0c:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3a10:	91370021 	add	x1, x1, #0xdc0
+   e3a14:	94000705 	bl	e5628 <void DrLogger::info<double&, double const&, double&, double&>(char const*, double&, double const&, double&, double&)>
+   e3a18:	b9019675 	str	w21, [x19, #404]
+   e3a1c:	aa1303e0 	mov	x0, x19
+   e3a20:	97fffeae 	bl	e34d8 <LinePlanner::executeNearGoalFinetune()>
+   e3a24:	17ffffc0 	b	e3924 <LinePlanner::handleLineNavigation()+0xb4>
+   e3a28:	52800035 	mov	w21, #0x1                   	// #1
+   e3a2c:	b9019275 	str	w21, [x19, #400]
+   e3a30:	6b15003f 	cmp	w1, w21
+   e3a34:	54000081 	b.ne	e3a44 <LinePlanner::handleLineNavigation()+0x1d4>  // b.any
+   e3a38:	aa1303e0 	mov	x0, x19
+   e3a3c:	97fffd1d 	bl	e2eb0 <LinePlanner::executeAlignLine()>
+   e3a40:	17ffffb9 	b	e3924 <LinePlanner::handleLineNavigation()+0xb4>
+   e3a44:	d2d00000 	mov	x0, #0x800000000000        	// #140737488355328
+   e3a48:	910103e3 	add	x3, sp, #0x40
+   e3a4c:	f2e80cc0 	movk	x0, #0x4066, lsl #48
+   e3a50:	9e670001 	fmov	d1, x0
+   e3a54:	d0000060 	adrp	x0, f1000 <typeinfo name for std::_Bind<void (LocalPlannerNode::*(LocalPlannerNode*, std::_Placeholder<1>))(geometry_msgs::msg::PoseStamped const*)>+0x60>
+   e3a58:	9100e262 	add	x2, x19, #0x38
+   e3a5c:	1e610800 	fmul	d0, d0, d1
+   e3a60:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3a64:	fd425402 	ldr	d2, [x0, #1192]
+   e3a68:	91386021 	add	x1, x1, #0xe18
+   e3a6c:	f9404e60 	ldr	x0, [x19, #152]
+   e3a70:	1e621800 	fdiv	d0, d0, d2
+   e3a74:	fd0023e0 	str	d0, [sp, #64]
+   e3a78:	9400072a 	bl	e5720 <void DrLogger::info<double&, double>(char const*, double&, double&&)>
+   e3a7c:	b9019675 	str	w21, [x19, #404]
+   e3a80:	17ffffee 	b	e3a38 <LinePlanner::handleLineNavigation()+0x1c8>
+   e3a84:	97fee60f 	bl	9d2c0 <__stack_chk_fail@plt>
+
+00000000000e3a88 <LinePlanner::getGridMapParams() const>:
+   e3a88:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+   e3a8c:	910003fd 	mov	x29, sp
+   e3a90:	a9025bf5 	stp	x21, x22, [sp, #32]
+   e3a94:	b0000215 	adrp	x21, 124000 <DrDDSClientChannel<fibocom_msgs::srv::FiboSaveSpiritConfig_RequestPubSubType, fibocom_msgs::srv::FiboSaveSpiritConfig_ResponsePubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   e3a98:	a90153f3 	stp	x19, x20, [sp, #16]
+   e3a9c:	aa0003f3 	mov	x19, x0
+   e3aa0:	aa0803f4 	mov	x20, x8
+   e3aa4:	f947bea0 	ldr	x0, [x21, #3960]
+   e3aa8:	a90363f7 	stp	x23, x24, [sp, #48]
+   e3aac:	9106e277 	add	x23, x19, #0x1b8
+   e3ab0:	a9046bf9 	stp	x25, x26, [sp, #64]
+   e3ab4:	f9002bfb 	str	x27, [sp, #80]
+   e3ab8:	b4000080 	cbz	x0, e3ac8 <LinePlanner::getGridMapParams() const+0x40>
+   e3abc:	aa1703e0 	mov	x0, x23
+   e3ac0:	97fee53c 	bl	9cfb0 <pthread_mutex_lock@plt>
+   e3ac4:	35000d60 	cbnz	w0, e3c70 <LinePlanner::getGridMapParams() const+0x1e8>
+   e3ac8:	a9415a64 	ldp	x4, x22, [x19, #16]
+   e3acc:	3900029f 	strb	wzr, [x20]
+   e3ad0:	b4000116 	cbz	x22, e3af0 <LinePlanner::getGridMapParams() const+0x68>
+   e3ad4:	f947bea0 	ldr	x0, [x21, #3960]
+   e3ad8:	b4000660 	cbz	x0, e3ba4 <LinePlanner::getGridMapParams() const+0x11c>
+   e3adc:	910022c0 	add	x0, x22, #0x8
+   e3ae0:	885ffc01 	ldaxr	w1, [x0]
+   e3ae4:	11000421 	add	w1, w1, #0x1
+   e3ae8:	8802fc01 	stlxr	w2, w1, [x0]
+   e3aec:	35ffffa2 	cbnz	w2, e3ae0 <LinePlanner::getGridMapParams() const+0x58>
+   e3af0:	b4000624 	cbz	x4, e3bb4 <LinePlanner::getGridMapParams() const+0x12c>
+   e3af4:	b9401c80 	ldr	w0, [x4, #28]
+   e3af8:	34000060 	cbz	w0, e3b04 <LinePlanner::getGridMapParams() const+0x7c>
+   e3afc:	b9402081 	ldr	w1, [x4, #32]
+   e3b00:	35000641 	cbnz	w1, e3bc8 <LinePlanner::getGridMapParams() const+0x140>
+   e3b04:	9102609a 	add	x26, x4, #0x98
+   e3b08:	91007098 	add	x24, x4, #0x1c
+   e3b0c:	aa1a03e0 	mov	x0, x26
+   e3b10:	91008099 	add	x25, x4, #0x20
+   e3b14:	91009094 	add	x20, x4, #0x24
+   e3b18:	f9404e7b 	ldr	x27, [x19, #152]
+   e3b1c:	97fedba1 	bl	9a9a0 <builtin_interfaces::msg::Time::sec()@plt>
+   e3b20:	aa0003f3 	mov	x19, x0
+   e3b24:	aa1a03e0 	mov	x0, x26
+   e3b28:	97fee33e 	bl	9c820 <builtin_interfaces::msg::Time::nanosec()@plt>
+   e3b2c:	aa0003e6 	mov	x6, x0
+   e3b30:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3b34:	aa1303e5 	mov	x5, x19
+   e3b38:	aa1403e4 	mov	x4, x20
+   e3b3c:	aa1903e3 	mov	x3, x25
+   e3b40:	aa1803e2 	mov	x2, x24
+   e3b44:	aa1b03e0 	mov	x0, x27
+   e3b48:	913ae021 	add	x1, x1, #0xeb8
+   e3b4c:	9400051f 	bl	e4fc8 <void DrLogger::info<unsigned int&, unsigned int&, unsigned int&, int&, unsigned int&>(char const*, unsigned int&, unsigned int&, unsigned int&, int&, unsigned int&)>
+   e3b50:	b4000156 	cbz	x22, e3b78 <LinePlanner::getGridMapParams() const+0xf0>
+   e3b54:	f947bea0 	ldr	x0, [x21, #3960]
+   e3b58:	b4000560 	cbz	x0, e3c04 <LinePlanner::getGridMapParams() const+0x17c>
+   e3b5c:	910022c1 	add	x1, x22, #0x8
+   e3b60:	885ffc20 	ldaxr	w0, [x1]
+   e3b64:	51000402 	sub	w2, w0, #0x1
+   e3b68:	8803fc22 	stlxr	w3, w2, [x1]
+   e3b6c:	35ffffa3 	cbnz	w3, e3b60 <LinePlanner::getGridMapParams() const+0xd8>
+   e3b70:	7100041f 	cmp	w0, #0x1
+   e3b74:	54000520 	b.eq	e3c18 <LinePlanner::getGridMapParams() const+0x190>  // b.none
+   e3b78:	f947beb5 	ldr	x21, [x21, #3960]
+   e3b7c:	b4000075 	cbz	x21, e3b88 <LinePlanner::getGridMapParams() const+0x100>
+   e3b80:	aa1703e0 	mov	x0, x23
+   e3b84:	97fee467 	bl	9cd20 <pthread_mutex_unlock@plt>
+   e3b88:	a94153f3 	ldp	x19, x20, [sp, #16]
+   e3b8c:	a9425bf5 	ldp	x21, x22, [sp, #32]
+   e3b90:	a94363f7 	ldp	x23, x24, [sp, #48]
+   e3b94:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   e3b98:	f9402bfb 	ldr	x27, [sp, #80]
+   e3b9c:	a8c67bfd 	ldp	x29, x30, [sp], #96
+   e3ba0:	d65f03c0 	ret
+   e3ba4:	b9400ac0 	ldr	w0, [x22, #8]
+   e3ba8:	11000400 	add	w0, w0, #0x1
+   e3bac:	b9000ac0 	str	w0, [x22, #8]
+   e3bb0:	b5fffa24 	cbnz	x4, e3af4 <LinePlanner::getGridMapParams() const+0x6c>
+   e3bb4:	f9404e60 	ldr	x0, [x19, #152]
+   e3bb8:	90000081 	adrp	x1, f3000 <Eigen::internal::p2ul_conj_XOR_DATA+0x1b00>
+   e3bbc:	913a0021 	add	x1, x1, #0xe80
+   e3bc0:	97ff7ca4 	bl	c2e50 <void DrLogger::warn<>(char const*)>
+   e3bc4:	17ffffe3 	b	e3b50 <LinePlanner::getGridMapParams() const+0xc8>
+   e3bc8:	b9402482 	ldr	w2, [x4, #36]
+   e3bcc:	34fff9c2 	cbz	w2, e3b04 <LinePlanner::getGridMapParams() const+0x7c>
+   e3bd0:	9e670000 	fmov	d0, x0
+   e3bd4:	bd400083 	ldr	s3, [x4]
+   e3bd8:	fd401482 	ldr	d2, [x4, #40]
+   e3bdc:	52800020 	mov	w0, #0x1                   	// #1
+   e3be0:	4e0c1c20 	mov	v0.s[1], w1
+   e3be4:	bd403081 	ldr	s1, [x4, #48]
+   e3be8:	39000280 	strb	w0, [x20]
+   e3bec:	bd000683 	str	s3, [x20, #4]
+   e3bf0:	b9001282 	str	w2, [x20, #16]
+   e3bf4:	fd000680 	str	d0, [x20, #8]
+   e3bf8:	fc014282 	stur	d2, [x20, #20]
+   e3bfc:	bd001e81 	str	s1, [x20, #28]
+   e3c00:	17ffffd4 	b	e3b50 <LinePlanner::getGridMapParams() const+0xc8>
+   e3c04:	b9400ac0 	ldr	w0, [x22, #8]
+   e3c08:	51000401 	sub	w1, w0, #0x1
+   e3c0c:	b9000ac1 	str	w1, [x22, #8]
+   e3c10:	7100041f 	cmp	w0, #0x1
+   e3c14:	54fffb21 	b.ne	e3b78 <LinePlanner::getGridMapParams() const+0xf0>  // b.any
+   e3c18:	f94002c1 	ldr	x1, [x22]
+   e3c1c:	aa1603e0 	mov	x0, x22
+   e3c20:	f9400821 	ldr	x1, [x1, #16]
+   e3c24:	d63f0020 	blr	x1
+   e3c28:	f947bea0 	ldr	x0, [x21, #3960]
+   e3c2c:	b40001a0 	cbz	x0, e3c60 <LinePlanner::getGridMapParams() const+0x1d8>
+   e3c30:	910032c1 	add	x1, x22, #0xc
+   e3c34:	885ffc20 	ldaxr	w0, [x1]
+   e3c38:	51000402 	sub	w2, w0, #0x1
+   e3c3c:	8803fc22 	stlxr	w3, w2, [x1]
+   e3c40:	35ffffa3 	cbnz	w3, e3c34 <LinePlanner::getGridMapParams() const+0x1ac>
+   e3c44:	7100041f 	cmp	w0, #0x1
+   e3c48:	54fff981 	b.ne	e3b78 <LinePlanner::getGridMapParams() const+0xf0>  // b.any
+   e3c4c:	f94002c1 	ldr	x1, [x22]
+   e3c50:	aa1603e0 	mov	x0, x22
+   e3c54:	f9400c21 	ldr	x1, [x1, #24]
+   e3c58:	d63f0020 	blr	x1
+   e3c5c:	17ffffc7 	b	e3b78 <LinePlanner::getGridMapParams() const+0xf0>
+   e3c60:	b9400ec0 	ldr	w0, [x22, #12]
+   e3c64:	51000401 	sub	w1, w0, #0x1
+   e3c68:	b9000ec1 	str	w1, [x22, #12]
+   e3c6c:	17fffff6 	b	e3c44 <LinePlanner::getGridMapParams() const+0x1bc>
+   e3c70:	97fed97c 	bl	9a260 <std::__throw_system_error(int)@plt>
+   e3c74:	aa0003f3 	mov	x19, x0
+   e3c78:	b4000076 	cbz	x22, e3c84 <LinePlanner::getGridMapParams() const+0x1fc>
+   e3c7c:	aa1603e0 	mov	x0, x22
+   e3c80:	97ff7d76 	bl	c3258 <std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()>
+   e3c84:	f947beb5 	ldr	x21, [x21, #3960]
+   e3c88:	b4000075 	cbz	x21, e3c94 <LinePlanner::getGridMapParams() const+0x20c>
+   e3c8c:	aa1703e0 	mov	x0, x23
+   e3c90:	97fee424 	bl	9cd20 <pthread_mutex_unlock@plt>
+   e3c94:	aa1303e0 	mov	x0, x19
+   e3c98:	97fee0c2 	bl	9bfa0 <_Unwind_Resume@plt>
+   e3c9c:	d503201f 	nop

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-08",
+  "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "numpy": "1.21.5",
+  "scipy": "1.8.0",
+  "PyYAML": "5.4.1",
+  "matplotlib": "3.5.1",
+  "files": {
+    "reconstruction/m20_navsim/registration3d.py": "570bfe561cbacd396b1f4a9795b3ae38bb593d50626b35b1f1fab340e0434165",
+    "reconstruction/m20_navsim/maps.py": "78f60f020bd12dbd718dba38c109efb2d98e7aef4976aa9483788b90807c4582",
+    "reconstruction/m20_navsim/simulation.py": "62f6b043026d532e02d05adcbf619390565cb2209b65f2f1fb97aadd550892f4",
+    "reconstruction/m20_navsim/terrain.py": "44bbb86aac4c97faf6d8e0fb6a875d2cf6f5add93c1528910d0932a53f494209",
+    "reconstruction/m20_navsim/localization.py": "25d2e19789acd18b79de8000a5608a579fca96edcd47ea73ec3730a4a7868a0a",
+    "reconstruction/m20_navsim/planning.py": "19c35d369fd6558df5368bf4d5753baa16073a51a8d0f976efcde0ba89897047",
+    "reconstruction/m20_navsim/geometry.py": "777ccd83b88a6f1c2886eb50e70fb97a9c99369b2b906a9e05b20223218609b9",
+    "reconstruction/m20_navsim/__main__.py": "a1f905f4ae792f1279112c67860709f6964d176aaf509bed2c4a9f000ca6b480",
+    "reconstruction/m20_navsim/mapping.py": "1ba2c69bb132f5668a329289a9b289cd164405021d8d3beaca69506fd4559130",
+    "reconstruction/m20_navsim/__init__.py": "a49c0d655f73f2900ac3f1e49a524d98996919ab6438f809de083e197cb359f5",
+    "reconstruction/m20_navsim/demos.py": "a9761bec40b4f2101a0d91b98282a60a1290799f7ab1b4905b633e095fe0875b",
+    "reconstruction/tests/test_algorithms.py": "8c65a6092bd04c540e39f6ebdf9a5ac3164049ed6c789983909b30eec32c3448",
+    "opt/robot/share/localization/conf/params.yaml": "9670cdf414a03c45c9d3ee088c60cc1832db0cbb1c6adcabc93bafc91b3c90b4",
+    "opt/robot/share/planner/config/localplanner.yaml": "fb58dc9f1f96fded22502542ab46f40bc9e63934c85969a638aa588f7d108c96",
+    "opt/robot/share/global_planner/config/config_astar.yaml": "f37ae219729331dccb03df858af9d7d98b6b86e8c2a0fb3a8e3ff77ddce8f195",
+    "opt/robot/share/traversability_estimation/config_simu/traversability_estimation_params_m20_simu.yaml": "aeb1153200cbd6720478a9a5938bb7c379d3a8a8cdc6db890107e8ce6e44a318",
+    "opt/robot/share/planner/paths/first/pathList.ply": "edc70b7ce6c4efe26b6f9e4be94ea642f5fce82c6521ca9d00fc927af7ac2e3f",
+    "opt/robot/share/planner/paths/first/path_end.ply": "f5a4033fb6f9cbc8f06578d0964f5085352ca2d01d6bd2bc822a43aa469fc98a",
+    "var/opt/robot/data/maps/map-20261020-104032/occ_grid.pgm": "e8134fe59e9499ce0b5538412dac6a5231b3e5bb67a874c8e2b82f090ff11b1c",
+    "var/opt/robot/data/maps/map-20261020-104032/full_cloud.pcd": "da3dfe5a2431d532ac367607d90f3c86e3cede388ec609e4db06f370bd0f6458"
+  },
+  "checks": {
+    "unittest_passed": 9,
+    "navigation_passed": 4,
+    "replay_difference": 0.0
+  }
+}

@@ -1,0 +1,268 @@
+                 U acos@GLIBC_2.17
+000000000002b598 B __bss_end__
+000000000002b598 B _bss_end__
+000000000002b4e0 B __bss_start
+000000000002b4e0 B __bss_start__
+                 U cos@GLIBC_2.17
+                 U __cxa_atexit@GLIBC_2.17
+                 U __cxa_begin_catch@CXXABI_1.3
+                 U __cxa_end_catch@CXXABI_1.3
+                 w __cxa_finalize@GLIBC_2.17
+                 U __cxa_guard_acquire@CXXABI_1.3
+                 U __cxa_guard_release@CXXABI_1.3
+                 U __cxa_pure_virtual@CXXABI_1.3
+                 U __cxa_rethrow@CXXABI_1.3
+                 U __dynamic_cast@CXXABI_1.3
+000000000002b4e0 D _edata
+000000000002b598 B __end__
+000000000002b598 B _end
+                 U __errno_location@GLIBC_2.17
+                 w __gmon_start__
+                 U GOMP_parallel@GOMP_4.0
+                 U __gxx_personality_v0@CXXABI_1.3
+                 w _ITM_deregisterTMCloneTable
+                 w _ITM_registerTMCloneTable
+                 U memcpy@GLIBC_2.17
+                 U memmove@GLIBC_2.17
+                 U memset@GLIBC_2.17
+                 U nanosleep@GLIBC_2.17
+                 U omp_get_num_threads@OMP_1.0
+                 U omp_get_thread_num@OMP_1.0
+                 U pow@GLIBC_2.29
+                 w __pthread_key_create@GLIBC_2.17
+                 w pthread_mutex_lock@GLIBC_2.17
+                 w pthread_mutex_unlock@GLIBC_2.17
+                 U sin@GLIBC_2.17
+                 U __snprintf_chk@GLIBC_2.17
+                 U sqrt@GLIBC_2.17
+                 U __stack_chk_fail@GLIBC_2.17
+                 U __stack_chk_guard@GLIBC_2.17
+                 U strcmp@GLIBC_2.17
+                 U strerror_r@GLIBC_2.17
+                 U strlen@GLIBC_2.17
+                 U strncpy@GLIBC_2.17
+                 U strtod@GLIBC_2.17
+                 U strtol@GLIBC_2.17
+                 U _Unwind_Resume@GCC_3.0
+                 U vsnprintf@GLIBC_2.17
+                 U __vsnprintf_chk@GLIBC_2.17
+                 U operator delete(void*)@GLIBCXX_3.4
+                 U operator delete(void*, unsigned long)@CXXABI_1.3.9
+000000000002b580 u guard variable for boost::system::detail::to_std_category(boost::system::error_category const&)::system_instance
+000000000002b568 u guard variable for boost::system::detail::to_std_category(boost::system::error_category const&)::generic_instance
+000000000002b530 u guard variable for boost::system::detail::to_std_category(boost::system::error_category const&)::map_
+000000000000b828 W DiscreteTransformation<double>::create_matrix(double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&)
+0000000000008f40 T cpu::BBS3D::calc_score(DiscreteTransformation<double>&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > > const&, int, std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&)
+0000000000008b58 T cpu::BBS3D::set_src_points(std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&)
+0000000000008800 T cpu::BBS3D::set_tar_points(std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&, double, int)
+00000000000084c0 T cpu::BBS3D::calc_angular_info(std::vector<cpu::AngularInfo, std::allocator<cpu::AngularInfo> >&)
+000000000000e9c8 T cpu::BBS3D::load_voxel_params(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+000000000000d720 T cpu::BBS3D::save_voxel_params(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0000000000011b90 T cpu::BBS3D::set_multi_buckets(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+000000000000e000 T cpu::BBS3D::save_voxelmaps_pcd(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0000000000008d18 T cpu::BBS3D::create_init_transset(cpu::AngularInfo const&)
+0000000000011fd8 T cpu::BBS3D::set_voxelmaps_coords(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+00000000000088e8 T cpu::BBS3D::set_trans_search_range(Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&)
+0000000000008a58 T cpu::BBS3D::set_trans_search_range(std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&)
+00000000000084b0 T cpu::BBS3D::set_timeout_duration_in_msec(int)
+0000000000009390 T cpu::BBS3D::localize()
+000000000000a5b0 T cpu::BBS3D::BBS3D()
+000000000000a5b0 T cpu::BBS3D::BBS3D()
+0000000000008398 T cpu::BBS3D::~BBS3D()
+0000000000008398 T cpu::BBS3D::~BBS3D()
+000000000000c598 T cpu::VoxelMaps::create_voxelmaps(std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&, int)
+000000000000c378 T cpu::VoxelMaps::create_hash_buckets(std::unordered_map<Eigen::Matrix<int, 3, 1, 0, 3, 1>, int, cpu::VoxelMaps::VectorHash, cpu::VoxelMaps::VctorEqual, std::allocator<std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int> > > const&)
+000000000000bcb8 T cpu::VoxelMaps::create_neighbor_coords(Eigen::Matrix<int, 3, 1, 0, 3, 1> const&)
+000000000000bc08 T cpu::VoxelMaps::VoxelMaps()
+000000000000bc08 T cpu::VoxelMaps::VoxelMaps()
+000000000000bc30 T cpu::VoxelMaps::~VoxelMaps()
+000000000000bc30 T cpu::VoxelMaps::~VoxelMaps()
+                 U boost::filesystem::detail::dir_itr_close(void*&, void*&)
+                 U boost::filesystem::detail::create_directory(boost::filesystem::path const&, boost::system::error_code*)
+                 U boost::filesystem::detail::directory_iterator_construct(boost::filesystem::directory_iterator&, boost::filesystem::path const&, boost::system::error_code*)
+                 U boost::filesystem::detail::directory_iterator_increment(boost::filesystem::directory_iterator&, boost::system::error_code*)
+                 U boost::filesystem::detail::status(boost::filesystem::path const&, boost::system::error_code*)
+0000000000012ae0 W void boost::sp_adl_block::intrusive_ptr_release<boost::filesystem::detail::dir_itr_imp, boost::sp_adl_block::thread_safe_counter>(boost::sp_adl_block::intrusive_ref_counter<boost::filesystem::detail::dir_itr_imp, boost::sp_adl_block::thread_safe_counter> const*)
+0000000000012648 W boost::system::system_error::~system_error()
+00000000000124d0 W boost::system::system_error::~system_error()
+00000000000124d0 W boost::system::system_error::~system_error()
+000000000002aa78 u boost::system::detail::cat_holder<void>::system_category_instance
+000000000002aa68 u boost::system::detail::cat_holder<void>::generic_category_instance
+0000000000012530 W boost::system::detail::std_category::~std_category()
+0000000000012518 W boost::system::detail::std_category::~std_category()
+0000000000012518 W boost::system::detail::std_category::~std_category()
+000000000000d5d0 T pciof::can_convert_to_int(std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > > const&)
+0000000000011460 T pciof::load_pcd_file_paths(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+00000000000146d0 W std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0000000000012b50 W bool pciof::save_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > const&)
+000000000000ab60 W void DrLogger::info<double const&, double const&, double const&, double const&, double const&, double const&, double const&, int&, int&, int const&, int&, int&, int const&, int&, int&, int const&>(char const*, double const&, double const&, double const&, double const&, double const&, double const&, double const&, int&, int&, int const&, int&, int&, int const&, int&, int&, int const&)
+000000000000a990 W void DrLogger::info<unsigned long&, double&, int&, double&>(char const*, unsigned long&, double&, int&, double&)
+000000000000aa88 W void DrLogger::debug<unsigned long>(char const*, unsigned long&&)
+                 U log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)
+                 U log4cplus::detail::get_macro_body_snprintf_buf()
+                 U log4cplus::Logger::getRoot()
+                 U log4cplus::Logger::~Logger()
+                 U log4cplus::helpers::snprintf_buf::print(char const*, ...)
+                 U boost::filesystem::path::stem() const
+                 U boost::filesystem::path::extension() const
+0000000000016550 W boost::system::system_error::what() const
+0000000000012310 W boost::system::error_category::equivalent(int, boost::system::error_condition const&) const
+0000000000012380 W boost::system::error_category::equivalent(boost::system::error_code const&, int) const
+0000000000012698 W boost::system::error_category::default_error_condition(int) const
+00000000000123b8 W boost::system::error_category::failed(int) const
+0000000000012568 W boost::system::error_category::message(int, char*, unsigned long) const
+0000000000013998 W boost::system::detail::std_category::equivalent(int, std::error_condition const&) const
+0000000000013610 W boost::system::detail::std_category::equivalent(std::error_code const&, int) const
+0000000000013320 W boost::system::detail::std_category::default_error_condition(int) const
+0000000000012438 W boost::system::detail::std_category::name() const
+0000000000012450 W boost::system::detail::std_category::message[abi:cxx11](int) const
+00000000000123c8 W boost::system::detail::system_error_category::default_error_condition(int) const
+0000000000012300 W boost::system::detail::system_error_category::name() const
+0000000000012830 W boost::system::detail::system_error_category::message[abi:cxx11](int) const
+00000000000124b0 W boost::system::detail::system_error_category::message(int, char*, unsigned long) const
+00000000000122f0 W boost::system::detail::generic_error_category::name() const
+0000000000012730 W boost::system::detail::generic_error_category::message[abi:cxx11](int) const
+00000000000124c0 W boost::system::detail::generic_error_category::message(int, char*, unsigned long) const
+000000000000b710 W Eigen::AngleAxis<double>::toRotationMatrix() const
+                 U log4cplus::Logger::isEnabledFor(int) const
+000000000000cf78 W std::_Hashtable<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int>, std::allocator<std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int> >, std::__detail::_Select1st, cpu::VoxelMaps::VctorEqual, cpu::VoxelMaps::VectorHash, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::count(Eigen::Matrix<int, 3, 1, 0, 3, 1> const&) const
+                 U std::__basic_file<char>::is_open() const@GLIBCXX_3.4
+                 U std::runtime_error::what() const@GLIBCXX_3.4
+                 U std::_V2::error_category::_M_message[abi:cxx11](int) const@GLIBCXX_3.4.21
+                 U std::ctype<char>::_M_widen_init() const@GLIBCXX_3.4.11
+00000000000122e8 W std::ctype<char>::do_widen(char) const
+                 U std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::find(char const*, unsigned long, unsigned long) const@GLIBCXX_3.4.21
+                 U std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::compare(char const*) const@GLIBCXX_3.4.21
+                 U std::__detail::_Prime_rehash_policy::_M_need_rehash(unsigned long, unsigned long, unsigned long) const@GLIBCXX_3.4.18
+                 U std::istream::read(char*, long)@GLIBCXX_3.4
+                 U std::istream::ignore(long)@GLIBCXX_3.4.5
+                 U std::ostream::put(char)@GLIBCXX_3.4
+                 U std::ostream::flush()@GLIBCXX_3.4
+                 U std::ostream::write(char const*, long)@GLIBCXX_3.4
+                 U std::ostream& std::ostream::_M_insert<double>(double)@GLIBCXX_3.4.9
+                 U std::ostream& std::ostream::_M_insert<unsigned long>(unsigned long)@GLIBCXX_3.4.9
+                 U std::ostream::operator<<(int)@GLIBCXX_3.4
+000000000000d158 W std::_Hashtable<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int>, std::allocator<std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int> >, std::__detail::_Select1st, cpu::VoxelMaps::VctorEqual, cpu::VoxelMaps::VectorHash, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_rehash(unsigned long, unsigned long const&)
+                 U std::__basic_file<char>::~__basic_file()@GLIBCXX_3.4
+                 U std::basic_filebuf<char, std::char_traits<char> >::open(char const*, std::_Ios_Openmode)@GLIBCXX_3.4
+                 U std::basic_filebuf<char, std::char_traits<char> >::close()@GLIBCXX_3.4
+                 U std::basic_filebuf<char, std::char_traits<char> >::basic_filebuf()@GLIBCXX_3.4
+                 U std::basic_filebuf<char, std::char_traits<char> >::~basic_filebuf()@GLIBCXX_3.4
+                 U std::runtime_error::~runtime_error()@GLIBCXX_3.4
+                 U std::basic_ifstream<char, std::char_traits<char> >::~basic_ifstream()@GLIBCXX_3.4
+                 U std::basic_ofstream<char, std::char_traits<char> >::~basic_ofstream()@GLIBCXX_3.4
+000000000000add0 W std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()
+000000000000a920 W std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>::_M_destroy()
+000000000000bbd0 W std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>::_M_dispose()
+000000000000a928 W std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>::_M_get_deleter(std::type_info const&)
+000000000000a988 W std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()
+000000000000a918 W std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()
+000000000000a918 W std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()
+0000000000012a50 W std::map<boost::system::error_category const*, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> >, boost::system::detail::cat_ptr_less, std::allocator<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > > >::~map()
+0000000000012a50 W std::map<boost::system::error_category const*, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> >, boost::system::detail::cat_ptr_less, std::allocator<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > > >::~map()
+                 U std::_V2::error_category::~error_category()@GLIBCXX_3.4.21
+                 U std::_V2::generic_category()@GLIBCXX_3.4.21
+00000000000160f0 W std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~pair()
+00000000000160f0 W std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~pair()
+                 U std::chrono::_V2::steady_clock::now()@GLIBCXX_3.4.19
+                 U std::locale::locale()@GLIBCXX_3.4
+                 U std::locale::~locale()@GLIBCXX_3.4
+000000000000b270 W void std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::_M_range_insert<__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > > >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, __gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, __gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, std::forward_iterator_tag)
+000000000000b110 W void std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::_M_realloc_insert<DiscreteTransformation<double> const&>(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, DiscreteTransformation<double> const&)
+000000000000afb0 W void std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::_M_realloc_insert<DiscreteTransformation<double> >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, DiscreteTransformation<double>&&)
+000000000000acf8 W std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::reserve(unsigned long)
+000000000000ce60 W std::vector<double, std::allocator<double> >::_M_default_append(unsigned long)
+00000000000143e8 W void std::vector<unsigned long, std::allocator<unsigned long> >::_M_realloc_insert<int>(__gnu_cxx::__normal_iterator<unsigned long*, std::vector<unsigned long, std::allocator<unsigned long> > >, int&&)
+000000000000ae88 W std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > >::_M_default_append(unsigned long)
+0000000000014510 W void std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > >::_M_realloc_insert<Eigen::Matrix<int, 3, 1, 0, 3, 1>&>(__gnu_cxx::__normal_iterator<Eigen::Matrix<int, 3, 1, 0, 3, 1>*, std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > >, Eigen::Matrix<int, 3, 1, 0, 3, 1>&)
+000000000000d068 W std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > >::_M_default_append(unsigned long)
+000000000000ca28 W std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > >::operator=(std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > > const&)
+00000000000142d8 W void std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::emplace_back<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)
+0000000000014000 W void std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::_M_realloc_insert<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&>(__gnu_cxx::__normal_iterator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >*, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)
+0000000000013008 W std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::~vector()
+0000000000013008 W std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::~vector()
+000000000000cb78 W std::vector<std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > >, std::allocator<std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > > > >::_M_default_append(unsigned long)
+0000000000016138 W void std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::_M_realloc_insert<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&>(__gnu_cxx::__normal_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >*, std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > > >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+0000000000012930 W std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::~vector()
+0000000000012930 W std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::~vector()
+                 U std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_replace(unsigned long, unsigned long, char const*, unsigned long)@GLIBCXX_3.4.21
+                 U std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::swap(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)@GLIBCXX_3.4.21
+                 U std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_append(char const*, unsigned long)@GLIBCXX_3.4.21
+                 U std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long&, unsigned long)@GLIBCXX_3.4.21
+                 U std::__cxx11::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >::_M_sync(char*, unsigned long, unsigned long)@GLIBCXX_3.4.21
+00000000000130e0 W std::__cxx11::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >::~basic_stringbuf()
+0000000000013088 W std::__cxx11::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >::~basic_stringbuf()
+0000000000013088 W std::__cxx11::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >::~basic_stringbuf()
+                 U std::__cxx11::basic_istringstream<char, std::char_traits<char>, std::allocator<char> >::~basic_istringstream()@GLIBCXX_3.4.21
+000000000000d280 W std::__detail::_Map_base<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int>, std::allocator<std::pair<Eigen::Matrix<int, 3, 1, 0, 3, 1> const, int> >, std::__detail::_Select1st, cpu::VoxelMaps::VctorEqual, cpu::VoxelMaps::VectorHash, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true>, true>::operator[](Eigen::Matrix<int, 3, 1, 0, 3, 1> const&)
+                 U std::ios_base::Init::Init()@GLIBCXX_3.4
+                 U std::ios_base::Init::~Init()@GLIBCXX_3.4
+                 U std::ios_base::ios_base()@GLIBCXX_3.4
+                 U std::ios_base::~ios_base()@GLIBCXX_3.4
+0000000000013240 W std::pair<std::_Rb_tree_iterator<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > >, bool> std::_Rb_tree<boost::system::error_category const*, std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > >, std::_Select1st<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > >, boost::system::detail::cat_ptr_less, std::allocator<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > > >::_M_insert_unique<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > >(std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > >&&)
+0000000000013140 W std::_Rb_tree<boost::system::error_category const*, std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > >, std::_Select1st<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > >, boost::system::detail::cat_ptr_less, std::allocator<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > > >::_M_get_insert_unique_pos(boost::system::error_category const* const&)
+00000000000129c0 W std::_Rb_tree<boost::system::error_category const*, std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > >, std::_Select1st<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > >, boost::system::detail::cat_ptr_less, std::allocator<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > > >::_M_erase(std::_Rb_tree_node<std::pair<boost::system::error_category const* const, std::unique_ptr<boost::system::detail::std_category, std::default_delete<boost::system::detail::std_category> > > >*)
+                 U std::basic_ios<char, std::char_traits<char> >::init(std::basic_streambuf<char, std::char_traits<char> >*)@GLIBCXX_3.4
+                 U std::basic_ios<char, std::char_traits<char> >::clear(std::_Ios_Iostate)@GLIBCXX_3.4
+                 U operator new(unsigned long)@GLIBCXX_3.4
+000000000000b568 W void std::__adjust_heap<__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, long, DiscreteTransformation<double>, __gnu_cxx::__ops::_Iter_comp_iter<std::less<DiscreteTransformation<double> > > >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, long, long, DiscreteTransformation<double>, __gnu_cxx::__ops::_Iter_comp_iter<std::less<DiscreteTransformation<double> > >)
+                 U std::basic_ostream<char, std::char_traits<char> >& std::__ostream_insert<char, std::char_traits<char> >(std::basic_ostream<char, std::char_traits<char> >&, char const*, long)@GLIBCXX_3.4.9
+                 U std::__throw_bad_cast()@GLIBCXX_3.4
+                 U std::__throw_bad_alloc()@GLIBCXX_3.4
+                 U std::_Rb_tree_decrement(std::_Rb_tree_node_base*)@GLIBCXX_3.4
+                 U std::__throw_logic_error(char const*)@GLIBCXX_3.4
+                 U std::__throw_length_error(char const*)@GLIBCXX_3.4
+                 U std::__throw_out_of_range(char const*)@GLIBCXX_3.4
+                 U std::__throw_system_error(int)@GLIBCXX_3.4.11
+                 U std::__throw_invalid_argument(char const*)@GLIBCXX_3.4
+                 U std::__throw_out_of_range_fmt(char const*, ...)@GLIBCXX_3.4.20
+                 U std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)@GLIBCXX_3.4
+                 U std::cout@GLIBCXX_3.4
+                 U std::basic_istream<char, std::char_traits<char> >& std::getline<char, std::char_traits<char>, std::allocator<char> >(std::basic_istream<char, std::char_traits<char> >&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, char)@GLIBCXX_3.4.21
+                 U std::terminate()@GLIBCXX_3.4
+                 U std::basic_istream<char, std::char_traits<char> >& std::operator>><char, std::char_traits<char>, std::allocator<char> >(std::basic_istream<char, std::char_traits<char> >&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)@GLIBCXX_3.4.21
+000000000002aae0 V typeinfo for boost::system::system_error
+000000000002aa88 V typeinfo for boost::system::error_category
+000000000002aac8 V typeinfo for boost::system::detail::std_category
+000000000002aab0 V typeinfo for boost::system::detail::system_error_category
+000000000002aa98 V typeinfo for boost::system::detail::generic_error_category
+                 U typeinfo for std::_V2::error_category@GLIBCXX_3.4.21
+000000000002a9f0 V typeinfo for std::_Mutex_base<(__gnu_cxx::_Lock_policy)2>
+                 U typeinfo for std::out_of_range@GLIBCXX_3.4
+                 U typeinfo for std::runtime_error@GLIBCXX_3.4
+                 U typeinfo for std::invalid_argument@GLIBCXX_3.4
+000000000002aa00 V typeinfo for std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>
+000000000002aa18 V typeinfo for std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>
+0000000000017ac0 V typeinfo name for boost::system::system_error
+0000000000017a18 V typeinfo name for boost::system::error_category
+0000000000017a98 V typeinfo name for boost::system::detail::std_category
+0000000000017a68 V typeinfo name for boost::system::detail::system_error_category
+0000000000017a38 V typeinfo name for boost::system::detail::generic_error_category
+00000000000175a8 V typeinfo name for std::_Mutex_base<(__gnu_cxx::_Lock_policy)2>
+00000000000175f0 V typeinfo name for std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>
+00000000000175d8 V typeinfo name for std::_Sp_make_shared_tag
+0000000000017628 V typeinfo name for std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>
+                 U VTT for std::__cxx11::basic_istringstream<char, std::char_traits<char>, std::allocator<char> >@GLIBCXX_3.4.21
+                 U VTT for std::basic_ifstream<char, std::char_traits<char> >@GLIBCXX_3.4
+                 U VTT for std::basic_ofstream<char, std::char_traits<char> >@GLIBCXX_3.4
+                 U vtable for __cxxabiv1::__class_type_info@CXXABI_1.3
+                 U vtable for __cxxabiv1::__si_class_type_info@CXXABI_1.3
+000000000002ac20 V vtable for boost::system::system_error
+000000000002aaf8 V vtable for boost::system::error_category
+000000000002abd0 V vtable for boost::system::detail::std_category
+000000000002ab88 V vtable for boost::system::detail::system_error_category
+000000000002ab40 V vtable for boost::system::detail::generic_error_category
+                 U vtable for std::__cxx11::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >@GLIBCXX_3.4.21
+                 U vtable for std::__cxx11::basic_istringstream<char, std::char_traits<char>, std::allocator<char> >@GLIBCXX_3.4.21
+                 U vtable for std::basic_filebuf<char, std::char_traits<char> >@GLIBCXX_3.4
+                 U vtable for std::basic_ifstream<char, std::char_traits<char> >@GLIBCXX_3.4
+                 U vtable for std::basic_ofstream<char, std::char_traits<char> >@GLIBCXX_3.4
+                 U vtable for std::basic_streambuf<char, std::char_traits<char> >@GLIBCXX_3.4
+000000000002aa30 V vtable for std::_Sp_counted_ptr_inplace<DrLogger, std::allocator<DrLogger>, (__gnu_cxx::_Lock_policy)2>
+                 U vtable for std::basic_ios<char, std::char_traits<char> >@GLIBCXX_3.4
+000000000002b588 u boost::system::detail::to_std_category(boost::system::error_category const&)::system_instance
+000000000002b570 u boost::system::detail::to_std_category(boost::system::error_category const&)::generic_instance
+000000000002b538 u boost::system::detail::to_std_category(boost::system::error_category const&)::map_
+000000000002b500 u boost::system::detail::to_std_category(boost::system::error_category const&)::map_mx_
+0000000000017ae0 u boost::system::detail::is_generic_value(int)::gen
+0000000000017678 u std::_Sp_make_shared_tag::_S_ti()::__tag

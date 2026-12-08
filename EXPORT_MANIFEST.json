@@ -1,0 +1,644 @@
+{
+  "repository": "m20-navigation-reconstruction",
+  "recommended_visibility": "private",
+  "exclusions": [
+    "home/user device/camera scripts",
+    "credentials",
+    "original ELF/shared libraries",
+    "large correspondences tables"
+  ],
+  "files": {
+    ".gitattributes": {
+      "bytes": 166,
+      "sha256": "dec972891a1b26358a20a99528aa4f1a05f8184ec614c8b23d2431d42608b8e8"
+    },
+    ".github/workflows/tests.yml": {
+      "bytes": 794,
+      "sha256": "326a118cde836bcc53c00d130252d7ccbe1e334d5e90193870608a220d2dc95d"
+    },
+    ".gitignore": {
+      "bytes": 126,
+      "sha256": "1708965b45265199bc8d7b4e216c320cb961e91f2531d971954622f9edff07aa"
+    },
+    "GEMINI.md": {
+      "bytes": 4565,
+      "sha256": "4252fa78c4c6f7a28b6929e7fb2cb47212f8ebfa7441272605e6961965bee5e8"
+    },
+    "GEMINI_CONTEXT.txt": {
+      "bytes": 99577,
+      "sha256": "9827932ff21a1e4836aa75696cc032091f7e6f8303a561530a1e2d0c19235e6e"
+    },
+    "README.md": {
+      "bytes": 3026,
+      "sha256": "9ec2188b598a6addeb8eccc46fc4d2b48a9cbc3e0787ac9d03774ceee4bceb00"
+    },
+    "opt/robot/share/global_planner/change_log.md": {
+      "bytes": 1258,
+      "sha256": "9052d71201265a1f1401d78a55bc631caad46c3cdfa42102407e9434f4a48b00"
+    },
+    "opt/robot/share/global_planner/config/config_astar.yaml": {
+      "bytes": 2045,
+      "sha256": "f37ae219729331dccb03df858af9d7d98b6b86e8c2a0fb3a8e3ff77ddce8f195"
+    },
+    "opt/robot/share/global_planner/config/config_topic.yaml": {
+      "bytes": 1311,
+      "sha256": "afb4df6f4bdc1a551ceb2f617815e542df0e58eb7977841be8024c67eb529932"
+    },
+    "opt/robot/share/localization/change_log.md": {
+      "bytes": 31810,
+      "sha256": "e3be734313d915f6742d75f5c861017f1d9bd3e220250c6e1f7653bd2c0e9807"
+    },
+    "opt/robot/share/localization/conf/bbs_reloc_params.yaml": {
+      "bytes": 1001,
+      "sha256": "aa25baeb99b3f96a9cd6540bd7bc213d510f83542fabe17bf7a186c94dd0e3cd"
+    },
+    "opt/robot/share/localization/conf/params.yaml": {
+      "bytes": 8681,
+      "sha256": "9670cdf414a03c45c9d3ee088c60cc1832db0cbb1c6adcabc93bafc91b3c90b4"
+    },
+    "opt/robot/share/localization/include/Localization/common.h": {
+      "bytes": 1011,
+      "sha256": "6e990e87a18f6f9764929e214d1b965f4068ae4a06852d9ce08b105d37fca144"
+    },
+    "opt/robot/share/localization/include/Localization/localization.h": {
+      "bytes": 4587,
+      "sha256": "5c16e8ee34f175289acaa3049fa95a20f62d46d96d4335c242a53ae3b6abeb6d"
+    },
+    "opt/robot/share/localization/include/Localization/monitor.h": {
+      "bytes": 10624,
+      "sha256": "327ea38639fbc43080e382801491a1f6f06c1e14b45006115e005cdaffe0ae31"
+    },
+    "opt/robot/share/localization/include/Localization/reloc_manager.h": {
+      "bytes": 1102,
+      "sha256": "a3ee79817815d2823988e04cae5f773a5d7c8aa2ace1371389f9f7b488c4e035"
+    },
+    "opt/robot/share/localization/include/cpu_bbs3d/bbs3d.hpp": {
+      "bytes": 4295,
+      "sha256": "a9b93ab3bb0398c43d35fde95902a9abcf05555bf47a11b1ee508ebae7dd1227"
+    },
+    "opt/robot/share/localization/include/cpu_bbs3d/bbs3d_log.hpp": {
+      "bytes": 752,
+      "sha256": "18cdbefc93009f3ae4bf2b2ccd589db9056039d7b60dde0780a08f541697530f"
+    },
+    "opt/robot/share/localization/include/cpu_bbs3d/voxelmaps.hpp": {
+      "bytes": 1604,
+      "sha256": "707a16b94644e967da92579f43ce3e9ed6ed3f6afda8f2f524e9366da2441f3e"
+    },
+    "opt/robot/share/localization/include/discrete_transformation/discrete_transformation.hpp": {
+      "bytes": 3296,
+      "sha256": "4b80b0afb4b457759f299c9b22627c3307cdc2ed37a75b441a8ad601f64b3b4f"
+    },
+    "opt/robot/share/localization/include/gpu_bbs3d/bbs3d.cuh": {
+      "bytes": 3644,
+      "sha256": "32e745abd6a2082e0fbc1713dfa67e7c8a3e3e58f2b3c9afa30bd5ebd60e7fc6"
+    },
+    "opt/robot/share/localization/include/gpu_bbs3d/stream_manager/check_error.cuh": {
+      "bytes": 231,
+      "sha256": "19aac72e68cea90340381b20089f25abd6c10446c1d1f692dacdd83940cc8bfa"
+    },
+    "opt/robot/share/localization/include/gpu_bbs3d/voxelmaps.cuh": {
+      "bytes": 2107,
+      "sha256": "0d62836c87843788a85f679fe9cd119956acb70c55cc5e657978b3b05c0cd5d2"
+    },
+    "opt/robot/share/localization/include/image_loader.h": {
+      "bytes": 3588,
+      "sha256": "eaeca830f2157ba38e19d9acce8214da03576715074ec2d9ecea7c467765cb38"
+    },
+    "opt/robot/share/localization/include/pointcloud_iof/filter.hpp": {
+      "bytes": 2577,
+      "sha256": "4ae38ae23f39e62e94f53ff136fed74b54b6fd610411ca4d7771b9792d033e59"
+    },
+    "opt/robot/share/localization/include/pointcloud_iof/gravity_alignment.hpp": {
+      "bytes": 617,
+      "sha256": "ca67c3a8d0f19b1ffedcb0329d19d9c5cda31c086f9dea6b973a237c81cb8d25"
+    },
+    "opt/robot/share/localization/include/pointcloud_iof/pcd_io.hpp": {
+      "bytes": 4689,
+      "sha256": "93a9b478c7344dd5e86f994f7fc22dc260e275d6909954c67b1c45a48d65118f"
+    },
+    "opt/robot/share/localization/include/pointcloud_iof/pcd_loader.hpp": {
+      "bytes": 4543,
+      "sha256": "a58e2f209eb750f1c7316b7a0aad799b18fc31516885fa60c1ae226180adc0fe"
+    },
+    "opt/robot/share/localization/include/pointcloud_iof/pcd_loader_without_pcl.hpp": {
+      "bytes": 4664,
+      "sha256": "0279f9f00b1090d6921bb67c3622f647d658d3293e9ace759a93721270720f5b"
+    },
+    "opt/robot/share/localization/include/pointcloud_iof/pcl_eigen_converter.hpp": {
+      "bytes": 1474,
+      "sha256": "dad050198c366d658f1e60c62f1f6985f8fa7407d375caff2a476e49ed026cc0"
+    },
+    "opt/robot/share/planner/change_log.md": {
+      "bytes": 4312,
+      "sha256": "dd830691ec587b1a83c6b634e3ab6ac6b9c634b6038481f6c0dfdca1f2eddf3e"
+    },
+    "opt/robot/share/planner/config/localplanner.yaml": {
+      "bytes": 4429,
+      "sha256": "fb58dc9f1f96fded22502542ab46f40bc9e63934c85969a638aa588f7d108c96"
+    },
+    "opt/robot/share/planner/config/robot_profiles.yaml": {
+      "bytes": 1203,
+      "sha256": "adf399c900712b1661794113e45035c7d016ae24c4d4ed7c9a2b50c8cb76814f"
+    },
+    "opt/robot/share/planner/config/robot_type.yaml": {
+      "bytes": 79,
+      "sha256": "cd9edd0e369e745a190c049c4c6b4af36a196e27624f91b7b404afeae05bc1cc"
+    },
+    "opt/robot/share/planner/paths/first/pathList.ply": {
+      "bytes": 1131953,
+      "sha256": "edc70b7ce6c4efe26b6f9e4be94ea642f5fce82c6521ca9d00fc927af7ac2e3f"
+    },
+    "opt/robot/share/planner/paths/first/path_end.ply": {
+      "bytes": 193691,
+      "sha256": "f5a4033fb6f9cbc8f06578d0964f5085352ca2d01d6bd2bc822a43aa469fc98a"
+    },
+    "opt/robot/share/planner/paths/first/readme.md": {
+      "bytes": 8958,
+      "sha256": "89ad02d4e0a26c225236debac8dbdef328572b72cb3bf86b9f902b9c78cc46a5"
+    },
+    "opt/robot/share/slam/change_log.md": {
+      "bytes": 1138,
+      "sha256": "e14fb903356b75c858febfba7dc2eefa4a05a10eb8aa1e62db72db8d52152570"
+    },
+    "opt/robot/share/slam/conf/params.yaml": {
+      "bytes": 4525,
+      "sha256": "b6393ffe6db007a35d64df151a5ebb41e43f5177fc2d9e5540ab71656ae504c7"
+    },
+    "opt/robot/share/slam/include/dr_lio/common_lib.h": {
+      "bytes": 947,
+      "sha256": "4ec11d44efaae7f0c3dc6d8172f275abf210f377c5ce61b969ce9886f0f43d97"
+    },
+    "opt/robot/share/slam/include/dr_lio/imu_processing.h": {
+      "bytes": 2534,
+      "sha256": "e9bbf663511249b37cebc50b0e51efb0eccd1bbaa72d59c51da399c5c011c66b"
+    },
+    "opt/robot/share/slam/include/dr_lio/lio.h": {
+      "bytes": 10805,
+      "sha256": "17ef018bed6b81c52cbb6e971f628b8733757dbe18754847d6482eaece78862c"
+    },
+    "opt/robot/share/slam/include/dr_lio/so3_math.h": {
+      "bytes": 2866,
+      "sha256": "0860cc7a00acf02b7f33d858a6016affe7fe13d89b0adfa0e76be415c543871c"
+    },
+    "opt/robot/share/slam/include/dr_lio/use-ikfom.h": {
+      "bytes": 1923,
+      "sha256": "74120adea144609b38dd70edb648274315193ca692c0f54d369f0961be18e253"
+    },
+    "opt/robot/share/traversability_estimation/change_log.md": {
+      "bytes": 2272,
+      "sha256": "2d491f60c2b265139556370c5ad6b3be7b6737a5c92db8310aaf55c9cb3baa63"
+    },
+    "opt/robot/share/traversability_estimation/config_simu/traversability_estimation_params_m20_simu.yaml": {
+      "bytes": 4110,
+      "sha256": "aeb1153200cbd6720478a9a5938bb7c379d3a8a8cdc6db890107e8ce6e44a318"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/core/accumulate_core.hpp": {
+      "bytes": 4068,
+      "sha256": "bdac11b8da327d3e172b4a528e2de3930d9f9649c5af02b4f96aa8e927740e30"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/core/config.hpp": {
+      "bytes": 2211,
+      "sha256": "2e50f6472c83a84ad50075fb210cb04a91b5baf038cec77dd581cde001a43614"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/core/imu/gravity_transformer.hpp": {
+      "bytes": 772,
+      "sha256": "98b4d17105c5a935fa70697abd6b2304d666b9c8e8d0143b938771d42dee6930"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/core/visibility/obstacle_visibility_mask.hpp": {
+      "bytes": 2657,
+      "sha256": "eddc808fca808ebef846c34fea83b66e5aea30c920b0c0556709a15022d2d13b"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/core/voxel_map.hpp": {
+      "bytes": 4114,
+      "sha256": "a50365e0cdb1c7721eafd2674f09116133a01b52d3008aabc050a0eea8ac6edc"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/types/point_types.hpp": {
+      "bytes": 349,
+      "sha256": "3fc5e6eab3d9066cbc4bf7f2c7b5ff335a9353f861a685d48b6768d1cdd3e467"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/accumulate_cloud/types/voxel_types.hpp": {
+      "bytes": 1035,
+      "sha256": "f1f2d970ced88f75a1d57cbb0ebfc02b76ad01c690cc47a1235d4901bddcbe87"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/robot_profile_loader.hpp": {
+      "bytes": 2335,
+      "sha256": "246acb48058039d2af055266c01013c4bc3abcdb68c7498040ff84798bd71548"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/color.hpp": {
+      "bytes": 3322,
+      "sha256": "789fa80188ec4c263d6deefe9f652318f0b427ff2346d71145c73c263e6159ae"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/combinator.hpp": {
+      "bytes": 7661,
+      "sha256": "fb7517798d90d1a6541eedc4fe38f75674013f1a10f41cf55b89634dff4d727b"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/comments.hpp": {
+      "bytes": 22292,
+      "sha256": "de9c72ebb403b7a8e67ac46abb57cabb60d1c36d68fe6a8532f94e4afda77b87"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/datetime.hpp": {
+      "bytes": 21773,
+      "sha256": "840870484436c7bb929e03a44321fe89f0fdbc6575a0c4ce6bb4f42eb2378db3"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/exception.hpp": {
+      "bytes": 2151,
+      "sha256": "4944829c54e2ebc154bf873bc58c9f2500868035a309bb45b814c6323b6052f0"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/from.hpp": {
+      "bytes": 355,
+      "sha256": "a7f54a4e2fff4113d96a6339883d744df5a0fa6d160c76a04ffd41e480d2b958"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/get.hpp": {
+      "bytes": 45182,
+      "sha256": "c91f341b7b5eb41d573ea1aff0a069a8cd9f43d3018418be1d8cdf18f293c757"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/into.hpp": {
+      "bytes": 371,
+      "sha256": "1a48551b4945395b1cf43a6593f7ddbf6b5624dd8831bf29b472e0a67869c33a"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/lexer.hpp": {
+      "bytes": 13037,
+      "sha256": "52b75ab4c61b6aa323c13253dd103619e8c366ecb6f6c58064bfe64d178475a4"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/literal.hpp": {
+      "bytes": 4229,
+      "sha256": "ed9edca945eeb868172c78e7c6ad62a0dfc4afa736ac28c42595ea2482435687"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/macros.hpp": {
+      "bytes": 10456,
+      "sha256": "b9bf5c3bc5f43e36f0d94309c8d5fb6381c27ea885c79626a2a272275516b7b5"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/parser.hpp": {
+      "bytes": 99661,
+      "sha256": "a0b28b66d692aed9ce60edcc479c854e71605adc0cacc1e77b5648656cff8f54"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/region.hpp": {
+      "bytes": 15060,
+      "sha256": "5a74de4ca2e5d2e4c6d1095fc89017270764443e43af9a950f10db1a8c05aba1"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/result.hpp": {
+      "bytes": 20589,
+      "sha256": "0ec47fcd19c8bc788adc467c8021c966d980dd3bfcbba464da1e483994ec5202"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/serializer.hpp": {
+      "bytes": 30672,
+      "sha256": "773167c52e181960242f8e36b425cc5d087b7850cdca0e9f97842310de348b75"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/source_location.hpp": {
+      "bytes": 7937,
+      "sha256": "3918da71d5c640d7d638b899f0ef47f604af08fe046460b14b2545aececb692f"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/storage.hpp": {
+      "bytes": 1307,
+      "sha256": "8812784da5f2a133a852c9db267ee6e82d92fc1ca630280efaa72dcfbfc3c61d"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/string.hpp": {
+      "bytes": 8227,
+      "sha256": "91a176964b7cfd33e9e0bc2ee4ea752aad69cd87b76e04330dbf4adc3422b0f8"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/traits.hpp": {
+      "bytes": 11474,
+      "sha256": "55d8a5aff0bb26dd3d0d722a106b07c12e3efe8274e919b86b772e7ec8809892"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/types.hpp": {
+      "bytes": 7800,
+      "sha256": "abdc1170231b972810025792312bc7991a3244f958fe5b079c5559c56c03d7aa"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/utility.hpp": {
+      "bytes": 3827,
+      "sha256": "3846b45aeced53471f0fd72fb26e0da8302688ba86926bcff2421cb3c14fe202"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/value.hpp": {
+      "bytes": 77329,
+      "sha256": "a89d9279f5b6bf8ae9082ef3aa67fc347bd9d8946fd71f5e439f8ec5950b7433"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml/version.hpp": {
+      "bytes": 1642,
+      "sha256": "2ae299d23278f18301f9e2831c26f85a98f78cfcc04ca5391fc832195f712861"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/toml.hpp": {
+      "bytes": 1463,
+      "sha256": "67c93e44ba314ccd797e3bb2aeaaefa2794cf0e4e9df6796927e192b16e826bf"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/ElevationMap.hpp": {
+      "bytes": 2219,
+      "sha256": "f1ec9f620730a3cd33e88d96f22fd9db7b7415bab4336ad2685b9ed928a001b3"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/ElevationMapProcessor.hpp": {
+      "bytes": 4530,
+      "sha256": "2fa1cb37eb945e7bafff198bcf074ebbeceaa371c3e44e1cf3666dd6ec045f38"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/ElevationMappingRos.hpp": {
+      "bytes": 7625,
+      "sha256": "5ac8410e2dca3dfd781f6f675dcf926d4926640c01c7609de57d85c5a315760f"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/ObstacleAccumulationAdapter.hpp": {
+      "bytes": 2754,
+      "sha256": "b80780a0fd81ab49d8b7272bf1040aab165e9147ba53be58fd9d4c5cdfeebdc2"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/TraversabilityEstimator.hpp": {
+      "bytes": 1410,
+      "sha256": "265008366e40e8a168416941fbdc54fbf61ada635ba9268b380242ea9eeb396f"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/accumulation_profiles.hpp": {
+      "bytes": 681,
+      "sha256": "55f84c9a0421b861d7dada823120234bda56cf9dced1e50ac22509b5c17b6ca7"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/config.hpp": {
+      "bytes": 3010,
+      "sha256": "3dd5feff824fee09489e3a32a59f1bb763f29b6bd1dcf4bb0719554ae183176f"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/status_code.hpp": {
+      "bytes": 1773,
+      "sha256": "b95122ef0452f4b30325645ef9d8afa037c910e97d154f2728f2e06259d55305"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/telemetry_collector.hpp": {
+      "bytes": 1091,
+      "sha256": "b4fced0337d110c89ea74e7bb310d3448c42cdbdde0681ead9f5cbaeeca79930"
+    },
+    "opt/robot/share/traversability_estimation/include/traversability_estimation/traversability_estimation/types.hpp": {
+      "bytes": 2278,
+      "sha256": "1877713bd77ae46ee90a8f60f6401645fba1ac3dee6cdc2bff048ffc5f03a997"
+    },
+    "reconstruction/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "reconstruction/README.md": {
+      "bytes": 4624,
+      "sha256": "6db76671a93468c6183e77375c5b5f86289cbc73547164f44d47cf153984b28c"
+    },
+    "reconstruction/evidence/artifact_manifest.json": {
+      "bytes": 1094,
+      "sha256": "ecd641821e135d4624e55a64618323f95a819ee578b4b4db532cb98c31c6e6e4"
+    },
+    "reconstruction/evidence/bbs_search.asm.txt": {
+      "bytes": 67391,
+      "sha256": "a47e700f30059ff9e247b96001856595154f483977f5e3cbdaf9edfec31dc73f"
+    },
+    "reconstruction/evidence/global_planner_bin_astar_node.dynamic.txt": {
+      "bytes": 2353,
+      "sha256": "a06cd80a648bbcc0242f1bf8e16d440d8f338209f919fa0d10711cea8a7fa4c4"
+    },
+    "reconstruction/evidence/global_planner_bin_astar_node.file.txt": {
+      "bytes": 325,
+      "sha256": "ee85b3d0fe6e735ecdef6e038879b359580d632e200a98240da93579dbf6d8f5"
+    },
+    "reconstruction/evidence/global_planner_bin_astar_node.symbols.txt": {
+      "bytes": 464793,
+      "sha256": "0ebf6704b63e0c9adca2f93508fc9a347ef57eb928ba8062844f36cd5144fe94"
+    },
+    "reconstruction/evidence/hybrid_cost.asm.txt": {
+      "bytes": 6144,
+      "sha256": "1de40aed9955a5e6fa05f607a62af4918a89d75f1b8c4daad3da31c403da1c2d"
+    },
+    "reconstruction/evidence/hybrid_expand.asm.txt": {
+      "bytes": 48577,
+      "sha256": "e9f9e645889673a885eddefc4856cd20b9b6cb994fd9416094385c567a3400ab"
+    },
+    "reconstruction/evidence/line_states.asm.txt": {
+      "bytes": 36381,
+      "sha256": "8dd7253bb4793cde06d53795cf3046a5f8750f6fce7e62a5bf686aa2788d1b1d"
+    },
+    "reconstruction/evidence/localization_lib_libLocalization.so.dynamic.txt": {
+      "bytes": 2417,
+      "sha256": "2cf0764f50a2e8a4753b2345ec611177577072d7ba5dd53d23a5c4a973ce483b"
+    },
+    "reconstruction/evidence/localization_lib_libLocalization.so.file.txt": {
+      "bytes": 260,
+      "sha256": "3833845b9966f04ca2c4e1553223cbfaafa9491ae819a2bd2808bb9c8f562ed4"
+    },
+    "reconstruction/evidence/localization_lib_libLocalization.so.symbols.txt": {
+      "bytes": 527988,
+      "sha256": "8008f6718ff04a16e703a719bde498ea5ba2747077aa8eaf6dc878db2a63636f"
+    },
+    "reconstruction/evidence/localization_lib_libcpu_bbs3d.so.dynamic.txt": {
+      "bytes": 1872,
+      "sha256": "1417fa05176eaf73fc41c197e03b6bd467ee35769ea162b9ba46f4856da52206"
+    },
+    "reconstruction/evidence/localization_lib_libcpu_bbs3d.so.file.txt": {
+      "bytes": 266,
+      "sha256": "bda8eb76df6842c20387849bcd394846b05d4995c80a4b1f0868d5cd77d95595"
+    },
+    "reconstruction/evidence/localization_lib_libcpu_bbs3d.so.symbols.txt": {
+      "bytes": 34701,
+      "sha256": "e39885a18aed8db4b4dad50bbbd74acc05a3e30a30abc613ad0a02a12b7f37ac"
+    },
+    "reconstruction/evidence/planner_bin_localPlanner.dynamic.txt": {
+      "bytes": 2273,
+      "sha256": "1324121e83099197d8dd1d70a569b97a19e1d0c1b36f6bf83a121323e1d323a5"
+    },
+    "reconstruction/evidence/planner_bin_localPlanner.file.txt": {
+      "bytes": 320,
+      "sha256": "3ffa4bddc1d300f4b216881315064e50304ae22f46572b08a49c34d2cae22820"
+    },
+    "reconstruction/evidence/planner_bin_localPlanner.symbols.txt": {
+      "bytes": 510259,
+      "sha256": "b1fef817ae7c2f4a480f64b12fae2669f7823bf0b1695896abe03689773990ea"
+    },
+    "reconstruction/evidence/rea_bundle.json": {
+      "bytes": 314309,
+      "sha256": "aaad9589355ebe7728df8d3b031aab23b1cd1206dc358a021bf8fe0f436de222"
+    },
+    "reconstruction/evidence/rea_provider_state.json": {
+      "bytes": 4578,
+      "sha256": "aaff0a95ca4987b89453ebba53e28ca431ba072d9bc6304ff4e35b38a0225025"
+    },
+    "reconstruction/evidence/slam_bin_slam_ddsnode.dynamic.txt": {
+      "bytes": 2622,
+      "sha256": "a2de3e2d8cc69722bcce58cff43e848a131892e76da8f2df31f571f465891803"
+    },
+    "reconstruction/evidence/slam_bin_slam_ddsnode.file.txt": {
+      "bytes": 308,
+      "sha256": "fd6741fa1c3ce82ee82ef43899cc675354d7f17e729980cc3ea338db545b122d"
+    },
+    "reconstruction/evidence/slam_bin_slam_ddsnode.symbols.txt": {
+      "bytes": 951360,
+      "sha256": "1e11323d33ef4eb1a896a82441f8d1203c5463e790d2406723f69af4e93aedad"
+    },
+    "reconstruction/evidence/template_score.asm.txt": {
+      "bytes": 25657,
+      "sha256": "07efd81c2ff8c9ef91e5979f736a2c2a5cc696b9715853df5fb181b8a788fed0"
+    },
+    "reconstruction/evidence/traversability_estimation_lib_traversability_estimation_libtraversability_estimator.so.dynamic.txt": {
+      "bytes": 1973,
+      "sha256": "9278fe54d2c26d1784fa081bde5edba1a296c79c8c32ee8bb7ae9b54c513f7e1"
+    },
+    "reconstruction/evidence/traversability_estimation_lib_traversability_estimation_libtraversability_estimator.so.file.txt": {
+      "bytes": 337,
+      "sha256": "3dcfc2fbf3fd3c9f3652c9c369ab7c460a21493418569f669cf96c5cf3cdbfdb"
+    },
+    "reconstruction/evidence/traversability_estimation_lib_traversability_estimation_libtraversability_estimator.so.symbols.txt": {
+      "bytes": 212666,
+      "sha256": "fea1dbde9365201eace380497e5faa5912f6d677120ca8c43298088b1501010f"
+    },
+    "reconstruction/m20_navsim/__init__.py": {
+      "bytes": 97,
+      "sha256": "a49c0d655f73f2900ac3f1e49a524d98996919ab6438f809de083e197cb359f5"
+    },
+    "reconstruction/m20_navsim/__main__.py": {
+      "bytes": 1188,
+      "sha256": "a1f905f4ae792f1279112c67860709f6964d176aaf509bed2c4a9f000ca6b480"
+    },
+    "reconstruction/m20_navsim/demos.py": {
+      "bytes": 6718,
+      "sha256": "a9761bec40b4f2101a0d91b98282a60a1290799f7ab1b4905b633e095fe0875b"
+    },
+    "reconstruction/m20_navsim/geometry.py": {
+      "bytes": 993,
+      "sha256": "777ccd83b88a6f1c2886eb50e70fb97a9c99369b2b906a9e05b20223218609b9"
+    },
+    "reconstruction/m20_navsim/localization.py": {
+      "bytes": 14812,
+      "sha256": "25d2e19789acd18b79de8000a5608a579fca96edcd47ea73ec3730a4a7868a0a"
+    },
+    "reconstruction/m20_navsim/mapping.py": {
+      "bytes": 2525,
+      "sha256": "1ba2c69bb132f5668a329289a9b289cd164405021d8d3beaca69506fd4559130"
+    },
+    "reconstruction/m20_navsim/maps.py": {
+      "bytes": 5682,
+      "sha256": "78f60f020bd12dbd718dba38c109efb2d98e7aef4976aa9483788b90807c4582"
+    },
+    "reconstruction/m20_navsim/planning.py": {
+      "bytes": 13183,
+      "sha256": "19c35d369fd6558df5368bf4d5753baa16073a51a8d0f976efcde0ba89897047"
+    },
+    "reconstruction/m20_navsim/registration3d.py": {
+      "bytes": 9425,
+      "sha256": "570bfe561cbacd396b1f4a9795b3ae38bb593d50626b35b1f1fab340e0434165"
+    },
+    "reconstruction/m20_navsim/simulation.py": {
+      "bytes": 12938,
+      "sha256": "62f6b043026d532e02d05adcbf619390565cb2209b65f2f1fb97aadd550892f4"
+    },
+    "reconstruction/m20_navsim/terrain.py": {
+      "bytes": 3620,
+      "sha256": "44bbb86aac4c97faf6d8e0fb6a875d2cf6f5add93c1528910d0932a53f494209"
+    },
+    "reconstruction/requirements.txt": {
+      "bytes": 51,
+      "sha256": "eca6dc91cc5b36ad90b372949ac7ebca06ebd533b3274265ded4c33010778a70"
+    },
+    "reconstruction/results/baseline/metrics.json": {
+      "bytes": 957,
+      "sha256": "e326d729ca2a710538b32670adae1b7bb888b1a4fed246c2170b6a92506ccd7a"
+    },
+    "reconstruction/results/baseline/sensors.npz": {
+      "bytes": 1535317,
+      "sha256": "cce7fd004ee0847927753e2a8cc4ba4b3a2ac09a4b16cde1b421ba7ddcb3f7bf"
+    },
+    "reconstruction/results/baseline/trajectory.npz": {
+      "bytes": 20576,
+      "sha256": "3fc9a7ee89353344057ccb7df06dfa4d5bcd2ce54fa5ce68a4a8ba850c6f366a"
+    },
+    "reconstruction/results/baseline/trajectory.png": {
+      "bytes": 109892,
+      "sha256": "5bf8938e931839caab2d58ca5a3e63d611772ff94a6aef407d6423c25e6a3819"
+    },
+    "reconstruction/results/dynamic/metrics.json": {
+      "bytes": 954,
+      "sha256": "0614268b852ce30c430f11337f78a0fe9b318091814a0174b2d8751aa8ca0a0e"
+    },
+    "reconstruction/results/dynamic/replay.gif": {
+      "bytes": 1251422,
+      "sha256": "cf5d904cb0d1c8cae1caa8cc9e9d87ccb51b8b829d18abdc77624dea3f3360fa"
+    },
+    "reconstruction/results/dynamic/sensors.npz": {
+      "bytes": 2255964,
+      "sha256": "87bd48ab4973e460244bf4d5e7411d558f0c8fe06ce6143175c004780e97a2bc"
+    },
+    "reconstruction/results/dynamic/trajectory.npz": {
+      "bytes": 26164,
+      "sha256": "052a8f906df8d18f50e260cbf827248d43de8ce8712653ea829fd1f17df7ced8"
+    },
+    "reconstruction/results/dynamic/trajectory.png": {
+      "bytes": 115381,
+      "sha256": "fe41032ccdbbb5cc533d702e86455976b51a44adee0d3229a00658af9f0a714f"
+    },
+    "reconstruction/results/kernels/mapping.png": {
+      "bytes": 47018,
+      "sha256": "00d7b5a1e3636611572d6d716fce91c1a8ab9c3d027014992aa7fea30536ec6f"
+    },
+    "reconstruction/results/kernels/metrics.json": {
+      "bytes": 1335,
+      "sha256": "db690e550be039c2c966ac504ad7d4fde59c10529a8c88bd9cae05a1d46fb61d"
+    },
+    "reconstruction/results/kernels/rebuilt_map.npz": {
+      "bytes": 19338,
+      "sha256": "b7d664600ddf08c408c2934b9fc0f396fbfaeb29e66c7ea8bdb50fd87b3b9154"
+    },
+    "reconstruction/results/kernels/registration3d.png": {
+      "bytes": 460756,
+      "sha256": "033ff8a917b30036bb0e3500f2c7fcec7e7de6b2322bb91943bd210797070aa4"
+    },
+    "reconstruction/results/kernels/terrain.png": {
+      "bytes": 38776,
+      "sha256": "8186bfbd3d394fa309086ee9cf9b8b25930002934488d95591be11381ee81590"
+    },
+    "reconstruction/results/loss/metrics.json": {
+      "bytes": 982,
+      "sha256": "a14e3edab82a747a9df1e793d9c267d52f15c370aeef3e054cf97cfdf6b9771f"
+    },
+    "reconstruction/results/loss/sensors.npz": {
+      "bytes": 1844822,
+      "sha256": "744ad425da874532f2d358d3299aedbd2ac7852f0c267b6dc6ae9393b24ee3ea"
+    },
+    "reconstruction/results/loss/trajectory.npz": {
+      "bytes": 23805,
+      "sha256": "1c90a9042aff9b79a0087fcc8567c3c4fabb8f80083622a661bfc295b01a3412"
+    },
+    "reconstruction/results/loss/trajectory.png": {
+      "bytes": 111691,
+      "sha256": "ed58b9d837dbfdef13a1228099f60f4b383e898fc4072916e364f3f95dc08370"
+    },
+    "reconstruction/results/realmap/metrics.json": {
+      "bytes": 1042,
+      "sha256": "8b91f6f58867696bc4481d5634f20ab759198a366409e80d81bb9ae5d7657e71"
+    },
+    "reconstruction/results/realmap/sensors.npz": {
+      "bytes": 863571,
+      "sha256": "fa0dca601c5e1129ea63dfcf90f100477e46d05fd4d773b4c516bd67205bc1be"
+    },
+    "reconstruction/results/realmap/trajectory.npz": {
+      "bytes": 31640,
+      "sha256": "def289fe6bc13c697b6eed57af5e6d20771f7287ed4d8c3d59d79aae93dde34a"
+    },
+    "reconstruction/results/realmap/trajectory.png": {
+      "bytes": 270063,
+      "sha256": "453bf691e528d6b4e6b7943484f9a7042cd0b765b596299c90a45e2a16b9c596"
+    },
+    "reconstruction/results/run_metadata.json": {
+      "bytes": 2789,
+      "sha256": "0466e518bfe7fdb35650ea097258c2390ff6a5184bc0312e22f3c101b8dd24bd"
+    },
+    "reconstruction/results/验证结果.md": {
+      "bytes": 2798,
+      "sha256": "e56c2960cacad3b046c00ac43105740330e31fd1c8844eda8d151ffbc6f22769"
+    },
+    "reconstruction/run_sim.sh": {
+      "bytes": 249,
+      "sha256": "122565b17fde31097d8b4e75adf73ca1edb7fd8d7141495d0be365c4162ce17a"
+    },
+    "reconstruction/tests/test_algorithms.py": {
+      "bytes": 6298,
+      "sha256": "8c65a6092bd04c540e39f6ebdf9a5ac3164049ed6c789983909b30eec32c3448"
+    },
+    "reconstruction/逆向报告.md": {
+      "bytes": 11303,
+      "sha256": "7b57ff962748ab8d49787774fc14b708cdb8cbe3ad616b7b963f5679e6214af2"
+    },
+    "var/opt/robot/data/maps/map-20261020-104032/full_cloud.pcd": {
+      "bytes": 20300256,
+      "sha256": "da3dfe5a2431d532ac367607d90f3c86e3cede388ec609e4db06f370bd0f6458"
+    },
+    "var/opt/robot/data/maps/map-20261020-104032/occ_grid.pgm": {
+      "bytes": 486256,
+      "sha256": "e8134fe59e9499ce0b5538412dac6a5231b3e5bb67a874c8e2b82f090ff11b1c"
+    },
+    "var/opt/robot/data/maps/map-20261020-104032/occ_grid.yaml": {
+      "bytes": 161,
+      "sha256": "1bead6d0e4ccb547a7e8b3265d7adfb5d2e7da39aa2ad30da747f69c302ee168"
+    }
+  }
+}

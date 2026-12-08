@@ -1,0 +1,32 @@
+[
+  {
+    "path": "opt/robot/share/localization/lib/libLocalization.so",
+    "sha256": "09b9c39d1e3e2e4e660c824fda0f7e368f42e1ee42a44b38cfc0bf4a71d59726",
+    "bytes": 1723696
+  },
+  {
+    "path": "opt/robot/share/localization/lib/libcpu_bbs3d.so",
+    "sha256": "e23094ae027cbec234586638b9d82e5c89fcc198b5274516cd299d153bee8907",
+    "bytes": 143920
+  },
+  {
+    "path": "opt/robot/share/global_planner/bin/astar_node",
+    "sha256": "7a3ae0764b6c723dd11e9515fb6f58910ad1afcefaa3ddff6343e8ad07d53b03",
+    "bytes": 1506008
+  },
+  {
+    "path": "opt/robot/share/planner/bin/localPlanner",
+    "sha256": "60985f3c7ccc2053cae5b4cfd12a2faf3b127d61f40d8adac20b39af3f744be4",
+    "bytes": 1689416
+  },
+  {
+    "path": "opt/robot/share/slam/bin/slam_ddsnode",
+    "sha256": "1b94abf5533c9098630055ec511682fba670f43776ca41aa0b58f5ae97e286cd",
+    "bytes": 2369776
+  },
+  {
+    "path": "opt/robot/share/traversability_estimation/lib/traversability_estimation/libtraversability_estimator.so",
+    "sha256": "1400dbffde4701c39b8e1442745955b5691e6263a53aa7e334ee95a98ba9142c",
+    "bytes": 35089008
+  }
+]

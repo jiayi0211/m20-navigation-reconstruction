@@ -1,0 +1,1167 @@
+
+/home/tian/桌面/M20-106_建图定位导航_20261023-155432/opt/robot/share/localization/lib/libcpu_bbs3d.so：     文件格式 elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000009390 <cpu::BBS3D::localize()>:
+    9390:	d11bc3ff 	sub	sp, sp, #0x6f0
+    9394:	a9027bfd 	stp	x29, x30, [sp, #32]
+    9398:	910083fd 	add	x29, sp, #0x20
+    939c:	a90353f3 	stp	x19, x20, [sp, #48]
+    93a0:	aa0003f3 	mov	x19, x0
+    93a4:	b0000100 	adrp	x0, 2a000 <__FRAME_END__+0x1076c>
+    93a8:	a9045bf5 	stp	x21, x22, [sp, #64]
+    93ac:	f9476800 	ldr	x0, [x0, #3792]
+    93b0:	f9400001 	ldr	x1, [x0]
+    93b4:	f90377e1 	str	x1, [sp, #1768]
+    93b8:	d2800001 	mov	x1, #0x0                   	// #0
+    93bc:	97fffab1 	bl	7e80 <std::chrono::_V2::steady_clock::now()@plt>
+    93c0:	7901027f 	strh	wzr, [x19, #128]
+    93c4:	a94b5261 	ldp	x1, x20, [x19, #176]
+    93c8:	39020a7f 	strb	wzr, [x19, #130]
+    93cc:	f90073e0 	str	x0, [sp, #224]
+    93d0:	f9409276 	ldr	x22, [x19, #288]
+    93d4:	eb01029f 	cmp	x20, x1
+    93d8:	54007e20 	b.eq	a39c <cpu::BBS3D::localize()+0x100c>  // b.none
+    93dc:	a90563f7 	stp	x23, x24, [sp, #80]
+    93e0:	f9406667 	ldr	x7, [x19, #200]
+    93e4:	f940d678 	ldr	x24, [x19, #424]
+    93e8:	f9400b05 	ldr	x5, [x24, #16]
+    93ec:	b4008167 	cbz	x7, a418 <cpu::BBS3D::localize()+0x1088>
+    93f0:	39446260 	ldrb	w0, [x19, #280]
+    93f4:	9e6202c3 	scvtf	d3, x22
+    93f8:	6d0827e8 	stp	d8, d9, [sp, #128]
+    93fc:	cb010294 	sub	x20, x20, x1
+    9400:	7100001f 	cmp	w0, #0x0
+    9404:	d2e80b20 	mov	x0, #0x4059000000000000    	// #4636737291354636288
+    9408:	9e670008 	fmov	d8, x0
+    940c:	d2c80000 	mov	x0, #0x400000000000        	// #70368744177664
+    9410:	9343fe94 	asr	x20, x20, #3
+    9414:	f2e811e0 	movk	x0, #0x408f, lsl #48
+    9418:	9e670002 	fmov	d2, x0
+    941c:	b201f3e1 	mov	x1, #0xaaaaaaaaaaaaaaaa    	// #-6148914691236517206
+    9420:	fd408a60 	ldr	d0, [x19, #272]
+    9424:	1e621869 	fdiv	d9, d3, d2
+    9428:	f2955561 	movk	x1, #0xaaab
+    942c:	a9066bf9 	stp	x25, x26, [sp, #96]
+    9430:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9434:	9b017e94 	mul	x20, x20, x1
+    9438:	a90773fb 	stp	x27, x28, [sp, #112]
+    943c:	1e680808 	fmul	d8, d0, d8
+    9440:	911b0004 	add	x4, x0, #0x6c0
+    9444:	9e630281 	ucvtf	d1, x20
+    9448:	fd004bea 	str	d10, [sp, #144]
+    944c:	fd4018ea 	ldr	d10, [x7, #48]
+    9450:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9454:	b9010a7f 	str	wzr, [x19, #264]
+    9458:	912520c6 	add	x6, x6, #0x948
+    945c:	d2808003 	mov	x3, #0x400                 	// #1024
+    9460:	52800022 	mov	w2, #0x1                   	// #1
+    9464:	1e600821 	fmul	d1, d1, d0
+    9468:	910ba3fc 	add	x28, sp, #0x2e8
+    946c:	294720f7 	ldp	w23, w8, [x7, #56]
+    9470:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9474:	b0000075 	adrp	x21, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9478:	91218000 	add	x0, x0, #0x860
+    947c:	1e700039 	fcvtms	w25, d1
+    9480:	912162b5 	add	x21, x21, #0x858
+    9484:	9a8012b5 	csel	x21, x21, x0, ne  // ne = any
+    9488:	aa0303e1 	mov	x1, x3
+    948c:	aa1c03e0 	mov	x0, x28
+    9490:	b9016fe8 	str	w8, [sp, #364]
+    9494:	b901efff 	str	wzr, [sp, #492]
+    9498:	a91f7fff 	stp	xzr, xzr, [sp, #496]
+    949c:	b900d7f9 	str	w25, [sp, #212]
+    94a0:	b901ebf9 	str	w25, [sp, #488]
+    94a4:	f90103ff 	str	xzr, [sp, #512]
+    94a8:	97fff9a2 	bl	7b30 <__snprintf_chk@plt>
+    94ac:	aa1803e0 	mov	x0, x24
+    94b0:	5289c401 	mov	w1, #0x4e20                	// #20000
+    94b4:	97fffb37 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    94b8:	72001c1f 	tst	w0, #0xff
+    94bc:	540002c0 	b.eq	9514 <cpu::BBS3D::localize()+0x184>  // b.none
+    94c0:	97fff9fc 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    94c4:	1e604122 	fmov	d2, d9
+    94c8:	b9410265 	ldr	w5, [x19, #256]
+    94cc:	1e604100 	fmov	d0, d8
+    94d0:	b9410667 	ldr	w7, [x19, #260]
+    94d4:	aa1503e6 	mov	x6, x21
+    94d8:	f940d263 	ldr	x3, [x19, #416]
+    94dc:	aa1403e2 	mov	x2, x20
+    94e0:	fd407a61 	ldr	d1, [x19, #240]
+    94e4:	2a1903e4 	mov	w4, w25
+    94e8:	aa1c03e1 	mov	x1, x28
+    94ec:	97fffa51 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    94f0:	aa0003e2 	mov	x2, x0
+    94f4:	b0000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    94f8:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    94fc:	aa1803e0 	mov	x0, x24
+    9500:	912760a5 	add	x5, x5, #0x9d8
+    9504:	911ce063 	add	x3, x3, #0x738
+    9508:	52801144 	mov	w4, #0x8a                  	// #138
+    950c:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9510:	97fffa30 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    9514:	f940d674 	ldr	x20, [x19, #424]
+    9518:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    951c:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9520:	911b0004 	add	x4, x0, #0x6c0
+    9524:	912a00c6 	add	x6, x6, #0xa80
+    9528:	d2808003 	mov	x3, #0x400                 	// #1024
+    952c:	f9400a85 	ldr	x5, [x20, #16]
+    9530:	52800022 	mov	w2, #0x1                   	// #1
+    9534:	aa0303e1 	mov	x1, x3
+    9538:	aa1c03e0 	mov	x0, x28
+    953c:	97fff97d 	bl	7b30 <__snprintf_chk@plt>
+    9540:	aa1403e0 	mov	x0, x20
+    9544:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9548:	97fffb12 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    954c:	72001c1f 	tst	w0, #0xff
+    9550:	54000260 	b.eq	959c <cpu::BBS3D::localize()+0x20c>  // b.none
+    9554:	97fff9d7 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    9558:	1e604146 	fmov	d6, d10
+    955c:	b9416fe3 	ldr	w3, [sp, #364]
+    9560:	2a1703e2 	mov	w2, w23
+    9564:	6d558660 	ldp	d0, d1, [x19, #344]
+    9568:	aa1c03e1 	mov	x1, x28
+    956c:	6d568e62 	ldp	d2, d3, [x19, #360]
+    9570:	6d579664 	ldp	d4, d5, [x19, #376]
+    9574:	97fffa2f 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    9578:	aa0003e2 	mov	x2, x0
+    957c:	b0000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9580:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9584:	aa1403e0 	mov	x0, x20
+    9588:	912be0a5 	add	x5, x5, #0xaf8
+    958c:	911ce063 	add	x3, x3, #0x738
+    9590:	52801144 	mov	w4, #0x8a                  	// #138
+    9594:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9598:	97fffa0e 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    959c:	110006e0 	add	w0, w23, #0x1
+    95a0:	92ffc001 	mov	x1, #0x1ffffffffffffff     	// #144115188075855871
+    95a4:	eb20c03f 	cmp	x1, w0, sxtw
+    95a8:	93407c00 	sxtw	x0, w0
+    95ac:	54007bc3 	b.cc	a524 <cpu::BBS3D::localize()+0x1194>  // b.lo, b.ul, b.last
+    95b0:	a9177fff 	stp	xzr, xzr, [sp, #368]
+    95b4:	d37ae414 	lsl	x20, x0, #6
+    95b8:	d2800002 	mov	x2, #0x0                   	// #0
+    95bc:	f900c3ff 	str	xzr, [sp, #384]
+    95c0:	b40000c0 	cbz	x0, 95d8 <cpu::BBS3D::localize()+0x248>
+    95c4:	aa1403e0 	mov	x0, x20
+    95c8:	97fff9a6 	bl	7c60 <operator new(unsigned long)@plt>
+    95cc:	8b140002 	add	x2, x0, x20
+    95d0:	f900bbe0 	str	x0, [sp, #368]
+    95d4:	f900c3e2 	str	x2, [sp, #384]
+    95d8:	9105c3e1 	add	x1, sp, #0x170
+    95dc:	aa1303e0 	mov	x0, x19
+    95e0:	f900bfe2 	str	x2, [sp, #376]
+    95e4:	97fffa23 	bl	7e70 <cpu::BBS3D::calc_angular_info(std::vector<cpu::AngularInfo, std::allocator<cpu::AngularInfo> >&)@plt>
+    95e8:	f940d678 	ldr	x24, [x19, #424]
+    95ec:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    95f0:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    95f4:	911b0004 	add	x4, x0, #0x6c0
+    95f8:	912f40c6 	add	x6, x6, #0xbd0
+    95fc:	d2808003 	mov	x3, #0x400                 	// #1024
+    9600:	f9400b05 	ldr	x5, [x24, #16]
+    9604:	52800022 	mov	w2, #0x1                   	// #1
+    9608:	f940bbf9 	ldr	x25, [sp, #368]
+    960c:	aa0303e1 	mov	x1, x3
+    9610:	d1010294 	sub	x20, x20, #0x40
+    9614:	aa1c03e0 	mov	x0, x28
+    9618:	97fff946 	bl	7b30 <__snprintf_chk@plt>
+    961c:	8b140335 	add	x21, x25, x20
+    9620:	aa1803e0 	mov	x0, x24
+    9624:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9628:	97fffada 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    962c:	72001c1f 	tst	w0, #0xff
+    9630:	54000220 	b.eq	9674 <cpu::BBS3D::localize()+0x2e4>  // b.none
+    9634:	97fff99f 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    9638:	b8746b22 	ldr	w2, [x25, x20]
+    963c:	aa1c03e1 	mov	x1, x28
+    9640:	294092a3 	ldp	w3, w4, [x21, #4]
+    9644:	6d4106a0 	ldp	d0, d1, [x21, #16]
+    9648:	fd4012a2 	ldr	d2, [x21, #32]
+    964c:	97fff9f9 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    9650:	aa0003e2 	mov	x2, x0
+    9654:	b0000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9658:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    965c:	aa1803e0 	mov	x0, x24
+    9660:	913060a5 	add	x5, x5, #0xc18
+    9664:	911ce063 	add	x3, x3, #0x738
+    9668:	52801144 	mov	w4, #0x8a                  	// #138
+    966c:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9670:	97fff9d8 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    9674:	f940bbe1 	ldr	x1, [sp, #368]
+    9678:	9106a3f8 	add	x24, sp, #0x1a8
+    967c:	aa1803e8 	mov	x8, x24
+    9680:	aa1303e0 	mov	x0, x19
+    9684:	8b140021 	add	x1, x1, x20
+    9688:	97fff9c2 	bl	7d90 <cpu::BBS3D::create_init_transset(cpu::AngularInfo const&)@plt>
+    968c:	a95a83e1 	ldp	x1, x0, [sp, #424]
+    9690:	b0000062 	adrp	x2, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9694:	f940d675 	ldr	x21, [x19, #424]
+    9698:	911b0044 	add	x4, x2, #0x6c0
+    969c:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    96a0:	9132a0c6 	add	x6, x6, #0xca8
+    96a4:	d2808003 	mov	x3, #0x400                 	// #1024
+    96a8:	52800022 	mov	w2, #0x1                   	// #1
+    96ac:	f9400aa5 	ldr	x5, [x21, #16]
+    96b0:	cb010000 	sub	x0, x0, x1
+    96b4:	aa0303e1 	mov	x1, x3
+    96b8:	9345fc00 	asr	x0, x0, #5
+    96bc:	aa0003f9 	mov	x25, x0
+    96c0:	aa1c03e0 	mov	x0, x28
+    96c4:	f90087f9 	str	x25, [sp, #264]
+    96c8:	97fff91a 	bl	7b30 <__snprintf_chk@plt>
+    96cc:	aa1503e0 	mov	x0, x21
+    96d0:	5289c401 	mov	w1, #0x4e20                	// #20000
+    96d4:	97fffaaf 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    96d8:	72001c1f 	tst	w0, #0xff
+    96dc:	540001c0 	b.eq	9714 <cpu::BBS3D::localize()+0x384>  // b.none
+    96e0:	97fff974 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    96e4:	aa1903e2 	mov	x2, x25
+    96e8:	aa1c03e1 	mov	x1, x28
+    96ec:	97fff9d1 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    96f0:	aa0003e2 	mov	x2, x0
+    96f4:	b0000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    96f8:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    96fc:	aa1503e0 	mov	x0, x21
+    9700:	913320a5 	add	x5, x5, #0xcc8
+    9704:	911ce063 	add	x3, x3, #0x738
+    9708:	52801144 	mov	w4, #0x8a                  	// #138
+    970c:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9710:	97fff9b0 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    9714:	f9406661 	ldr	x1, [x19, #200]
+    9718:	52800319 	mov	w25, #0x18                  	// #24
+    971c:	f940bbe0 	ldr	x0, [sp, #368]
+    9720:	9105b3fa 	add	x26, sp, #0x16c
+    9724:	f9400022 	ldr	x2, [x1]
+    9728:	8b140014 	add	x20, x0, x20
+    972c:	f9400c20 	ldr	x0, [x1, #24]
+    9730:	f90097fa 	str	x26, [sp, #296]
+    9734:	9b390af9 	smaddl	x25, w23, w25, x2
+    9738:	9108a3f5 	add	x21, sp, #0x228
+    973c:	fc77d808 	ldr	d8, [x0, w23, sxtw #3]
+    9740:	97fff9d0 	bl	7e80 <std::chrono::_V2::steady_clock::now()@plt>
+    9744:	aa0003f7 	mov	x23, x0
+    9748:	b9410262 	ldr	w2, [x19, #256]
+    974c:	91004284 	add	x4, x20, #0x10
+    9750:	9108a3e9 	add	x9, sp, #0x228
+    9754:	9100a294 	add	x20, x20, #0x28
+    9758:	aa1503e1 	mov	x1, x21
+    975c:	90000000 	adrp	x0, 9000 <cpu::BBS3D::calc_score(DiscreteTransformation<double>&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > > const&, int, std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&)+0xc0>
+    9760:	52800003 	mov	w3, #0x0                   	// #0
+    9764:	910aa000 	add	x0, x0, #0x2a8
+    9768:	a9006933 	stp	x19, x26, [x9]
+    976c:	a9016538 	stp	x24, x25, [x9, #16]
+    9770:	fd0127e8 	str	d8, [sp, #584]
+    9774:	f9012be4 	str	x4, [sp, #592]
+    9778:	f9012ff4 	str	x20, [sp, #600]
+    977c:	97fff9f5 	bl	7f50 <GOMP_parallel@plt>
+    9780:	f9405260 	ldr	x0, [x19, #160]
+    9784:	b40008a0 	cbz	x0, 9898 <cpu::BBS3D::localize()+0x508>
+    9788:	f9405661 	ldr	x1, [x19, #168]
+    978c:	91024260 	add	x0, x19, #0x90
+    9790:	d63f0020 	blr	x1
+    9794:	72001c1f 	tst	w0, #0xff
+    9798:	54000800 	b.eq	9898 <cpu::BBS3D::localize()+0x508>  // b.none
+    979c:	52800020 	mov	w0, #0x1                   	// #1
+    97a0:	39020a60 	strb	w0, [x19, #130]
+    97a4:	97fff9b7 	bl	7e80 <std::chrono::_V2::steady_clock::now()@plt>
+    97a8:	f94073e1 	ldr	x1, [sp, #224]
+    97ac:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    97b0:	f940d674 	ldr	x20, [x19, #424]
+    97b4:	cb010000 	sub	x0, x0, x1
+    97b8:	d2d9aca1 	mov	x1, #0xcd6500000000        	// #225833675390976
+    97bc:	913480c6 	add	x6, x6, #0xd20
+    97c0:	9e620000 	scvtf	d0, x0
+    97c4:	f2e839a1 	movk	x1, #0x41cd, lsl #48
+    97c8:	9e670021 	fmov	d1, x1
+    97cc:	b0000061 	adrp	x1, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    97d0:	f9400a85 	ldr	x5, [x20, #16]
+    97d4:	911b0024 	add	x4, x1, #0x6c0
+    97d8:	1e611800 	fdiv	d0, d0, d1
+    97dc:	d2808003 	mov	x3, #0x400                 	// #1024
+    97e0:	52800022 	mov	w2, #0x1                   	// #1
+    97e4:	aa0303e1 	mov	x1, x3
+    97e8:	aa1c03e0 	mov	x0, x28
+    97ec:	fd004660 	str	d0, [x19, #136]
+    97f0:	97fff8d0 	bl	7b30 <__snprintf_chk@plt>
+    97f4:	aa1403e0 	mov	x0, x20
+    97f8:	5289c401 	mov	w1, #0x4e20                	// #20000
+    97fc:	97fffa65 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    9800:	72001c1f 	tst	w0, #0xff
+    9804:	540001c0 	b.eq	983c <cpu::BBS3D::localize()+0x4ac>  // b.none
+    9808:	97fff92a 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    980c:	fd404660 	ldr	d0, [x19, #136]
+    9810:	aa1c03e1 	mov	x1, x28
+    9814:	97fff987 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    9818:	aa0003e2 	mov	x2, x0
+    981c:	b0000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9820:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9824:	aa1403e0 	mov	x0, x20
+    9828:	913580a5 	add	x5, x5, #0xd60
+    982c:	911ce063 	add	x3, x3, #0x738
+    9830:	52801144 	mov	w4, #0x8a                  	// #138
+    9834:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9838:	97fff966 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    983c:	f940d7e0 	ldr	x0, [sp, #424]
+    9840:	b4000040 	cbz	x0, 9848 <cpu::BBS3D::localize()+0x4b8>
+    9844:	97fff8ff 	bl	7c40 <operator delete(void*)@plt>
+    9848:	f940bbe0 	ldr	x0, [sp, #368]
+    984c:	b4000040 	cbz	x0, 9854 <cpu::BBS3D::localize()+0x4c4>
+    9850:	97fff8fc 	bl	7c40 <operator delete(void*)@plt>
+    9854:	a94563f7 	ldp	x23, x24, [sp, #80]
+    9858:	a9466bf9 	ldp	x25, x26, [sp, #96]
+    985c:	a94773fb 	ldp	x27, x28, [sp, #112]
+    9860:	6d4827e8 	ldp	d8, d9, [sp, #128]
+    9864:	fd404bea 	ldr	d10, [sp, #144]
+    9868:	b0000100 	adrp	x0, 2a000 <__FRAME_END__+0x1076c>
+    986c:	f9476800 	ldr	x0, [x0, #3792]
+    9870:	f94377e1 	ldr	x1, [sp, #1768]
+    9874:	f9400002 	ldr	x2, [x0]
+    9878:	eb020021 	subs	x1, x1, x2
+    987c:	d2800002 	mov	x2, #0x0                   	// #0
+    9880:	54006461 	b.ne	a50c <cpu::BBS3D::localize()+0x117c>  // b.any
+    9884:	a9427bfd 	ldp	x29, x30, [sp, #32]
+    9888:	a94353f3 	ldp	x19, x20, [sp, #48]
+    988c:	a9445bf5 	ldp	x21, x22, [sp, #64]
+    9890:	911bc3ff 	add	sp, sp, #0x6f0
+    9894:	d65f03c0 	ret
+    9898:	97fff97a 	bl	7e80 <std::chrono::_V2::steady_clock::now()@plt>
+    989c:	cb170017 	sub	x23, x0, x23
+    98a0:	a95a8be1 	ldp	x1, x2, [sp, #424]
+    98a4:	9e6202e0 	scvtf	d0, x23
+    98a8:	d2d9aca0 	mov	x0, #0xcd6500000000        	// #225833675390976
+    98ac:	5280001b 	mov	w27, #0x0                   	// #0
+    98b0:	f2e839a0 	movk	x0, #0x41cd, lsl #48
+    98b4:	9e670008 	fmov	d8, x0
+    98b8:	52800014 	mov	w20, #0x0                   	// #0
+    98bc:	1e681808 	fdiv	d8, d0, d8
+    98c0:	eb01005f 	cmp	x2, x1
+    98c4:	54000140 	b.eq	98ec <cpu::BBS3D::localize()+0x55c>  // b.none
+    98c8:	b940d7e3 	ldr	w3, [sp, #212]
+    98cc:	d503201f 	nop
+    98d0:	b8420420 	ldr	w0, [x1], #32
+    98d4:	6b00037f 	cmp	w27, w0
+    98d8:	1a80a37b 	csel	w27, w27, w0, ge  // ge = tcont
+    98dc:	6b00007f 	cmp	w3, w0
+    98e0:	1a94a694 	cinc	w20, w20, lt  // lt = tstop
+    98e4:	eb01005f 	cmp	x2, x1
+    98e8:	54ffff41 	b.ne	98d0 <cpu::BBS3D::localize()+0x540>  // b.any
+    98ec:	f940d677 	ldr	x23, [x19, #424]
+    98f0:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    98f4:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    98f8:	911b0004 	add	x4, x0, #0x6c0
+    98fc:	9136a0c6 	add	x6, x6, #0xda8
+    9900:	d2808003 	mov	x3, #0x400                 	// #1024
+    9904:	f9400ae5 	ldr	x5, [x23, #16]
+    9908:	52800022 	mov	w2, #0x1                   	// #1
+    990c:	aa0303e1 	mov	x1, x3
+    9910:	aa1c03e0 	mov	x0, x28
+    9914:	97fff887 	bl	7b30 <__snprintf_chk@plt>
+    9918:	aa1703e0 	mov	x0, x23
+    991c:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9920:	97fffa1c 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    9924:	72001c1f 	tst	w0, #0xff
+    9928:	54000220 	b.eq	996c <cpu::BBS3D::localize()+0x5dc>  // b.none
+    992c:	97fff8e1 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    9930:	1e604100 	fmov	d0, d8
+    9934:	2a1403e3 	mov	w3, w20
+    9938:	f94087e4 	ldr	x4, [sp, #264]
+    993c:	2a1b03e2 	mov	w2, w27
+    9940:	aa1c03e1 	mov	x1, x28
+    9944:	97fff93b 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    9948:	aa0003e2 	mov	x2, x0
+    994c:	b0000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9950:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9954:	aa1703e0 	mov	x0, x23
+    9958:	913800a5 	add	x5, x5, #0xe00
+    995c:	911ce063 	add	x3, x3, #0x738
+    9960:	52801144 	mov	w4, #0x8a                  	// #138
+    9964:	5289c401 	mov	w1, #0x4e20                	// #20000
+    9968:	97fff91a 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    996c:	a95a8fe2 	ldp	x2, x3, [sp, #424]
+    9970:	910703e0 	add	x0, sp, #0x1c0
+    9974:	52800004 	mov	w4, #0x0                   	// #0
+    9978:	d2800001 	mov	x1, #0x0                   	// #0
+    997c:	f900a3e0 	str	x0, [sp, #320]
+    9980:	a91c7fff 	stp	xzr, xzr, [sp, #448]
+    9984:	f900ebff 	str	xzr, [sp, #464]
+    9988:	97fff7f2 	bl	7950 <void std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::_M_range_insert<__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > > >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, __gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, __gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, std::forward_iterator_tag)@plt>
+    998c:	a95c03f7 	ldp	x23, x0, [sp, #448]
+    9990:	cb170019 	sub	x25, x0, x23
+    9994:	f100833f 	cmp	x25, #0x20
+    9998:	9345ff39 	asr	x25, x25, #5
+    999c:	5400162c 	b.gt	9c60 <cpu::BBS3D::localize()+0x8d0>
+    99a0:	f90093f9 	str	x25, [sp, #288]
+    99a4:	eb0002ff 	cmp	x23, x0
+    99a8:	54005a40 	b.eq	a4f0 <cpu::BBS3D::localize()+0x1160>  // b.none
+    99ac:	90000001 	adrp	x1, 9000 <cpu::BBS3D::calc_score(DiscreteTransformation<double>&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, std::vector<Eigen::Matrix<int, 4, 1, 0, 4, 1>, std::allocator<Eigen::Matrix<int, 4, 1, 0, 4, 1> > > const&, int, std::vector<Eigen::Matrix<double, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > const&)+0xc0>
+    99b0:	91072021 	add	x1, x1, #0x1c8
+    99b4:	f9009fe1 	str	x1, [sp, #312]
+    99b8:	d2884800 	mov	x0, #0x4240                	// #16960
+    99bc:	f94073e1 	ldr	x1, [sp, #224]
+    99c0:	f2a001e0 	movk	x0, #0xf, lsl #16
+    99c4:	f9006fff 	str	xzr, [sp, #216]
+    99c8:	a90f7fff 	stp	xzr, xzr, [sp, #240]
+    99cc:	9b0006c0 	madd	x0, x22, x0, x1
+    99d0:	f9009be0 	str	x0, [sp, #304]
+    99d4:	b940d7e0 	ldr	w0, [sp, #212]
+    99d8:	b900d3e0 	str	w0, [sp, #208]
+    99dc:	910643e0 	add	x0, sp, #0x190
+    99e0:	f90057e0 	str	x0, [sp, #168]
+    99e4:	f90083ff 	str	xzr, [sp, #256]
+    99e8:	a9117fff 	stp	xzr, xzr, [sp, #272]
+    99ec:	f9405260 	ldr	x0, [x19, #160]
+    99f0:	b4000b20 	cbz	x0, 9b54 <cpu::BBS3D::localize()+0x7c4>
+    99f4:	f9405661 	ldr	x1, [x19, #168]
+    99f8:	91024260 	add	x0, x19, #0x90
+    99fc:	d63f0020 	blr	x1
+    9a00:	72001c1f 	tst	w0, #0xff
+    9a04:	54000a80 	b.eq	9b54 <cpu::BBS3D::localize()+0x7c4>  // b.none
+    9a08:	52800020 	mov	w0, #0x1                   	// #1
+    9a0c:	39020a60 	strb	w0, [x19, #130]
+    9a10:	97fff91c 	bl	7e80 <std::chrono::_V2::steady_clock::now()@plt>
+    9a14:	f94073e1 	ldr	x1, [sp, #224]
+    9a18:	2f00e408 	movi	d8, #0x0
+    9a1c:	cb010000 	sub	x0, x0, x1
+    9a20:	d2d9aca1 	mov	x1, #0xcd6500000000        	// #225833675390976
+    9a24:	f2e839a1 	movk	x1, #0x41cd, lsl #48
+    9a28:	9e670021 	fmov	d1, x1
+    9a2c:	9e620000 	scvtf	d0, x0
+    9a30:	a94b0261 	ldp	x1, x0, [x19, #176]
+    9a34:	1e611800 	fdiv	d0, d0, d1
+    9a38:	eb00003f 	cmp	x1, x0
+    9a3c:	fd004660 	str	d0, [x19, #136]
+    9a40:	540001a0 	b.eq	9a74 <cpu::BBS3D::localize()+0x6e4>  // b.none
+    9a44:	cb010000 	sub	x0, x0, x1
+    9a48:	b940d3e1 	ldr	w1, [sp, #208]
+    9a4c:	b201f3e2 	mov	x2, #0xaaaaaaaaaaaaaaaa    	// #-6148914691236517206
+    9a50:	9343fc00 	asr	x0, x0, #3
+    9a54:	f2955562 	movk	x2, #0xaaab
+    9a58:	1e620028 	scvtf	d8, w1
+    9a5c:	d2e80b21 	mov	x1, #0x4059000000000000    	// #4636737291354636288
+    9a60:	9e670020 	fmov	d0, x1
+    9a64:	9b027c00 	mul	x0, x0, x2
+    9a68:	1e600908 	fmul	d8, d8, d0
+    9a6c:	9e630000 	ucvtf	d0, x0
+    9a70:	1e601908 	fdiv	d8, d8, d0
+    9a74:	39420a60 	ldrb	w0, [x19, #130]
+    9a78:	350045a0 	cbnz	w0, a32c <cpu::BBS3D::localize()+0xf9c>
+    9a7c:	295a03e1 	ldp	w1, w0, [sp, #208]
+    9a80:	6b01001f 	cmp	w0, w1
+    9a84:	39420260 	ldrb	w0, [x19, #128]
+    9a88:	54004320 	b.eq	a2ec <cpu::BBS3D::localize()+0xf5c>  // b.none
+    9a8c:	34002c00 	cbz	w0, a00c <cpu::BBS3D::localize()+0xc7c>
+    9a90:	b0000074 	adrp	x20, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9a94:	9121a294 	add	x20, x20, #0x868
+    9a98:	3902067f 	strb	wzr, [x19, #129]
+    9a9c:	f940d675 	ldr	x21, [x19, #424]
+    9aa0:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9aa4:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9aa8:	911b0004 	add	x4, x0, #0x6c0
+    9aac:	913f00c6 	add	x6, x6, #0xfc0
+    9ab0:	d2808003 	mov	x3, #0x400                 	// #1024
+    9ab4:	f9400aa5 	ldr	x5, [x21, #16]
+    9ab8:	52800022 	mov	w2, #0x1                   	// #1
+    9abc:	aa0303e1 	mov	x1, x3
+    9ac0:	aa1c03e0 	mov	x0, x28
+    9ac4:	97fff81b 	bl	7b30 <__snprintf_chk@plt>
+    9ac8:	aa1503e0 	mov	x0, x21
+    9acc:	528ea601 	mov	w1, #0x7530                	// #30000
+    9ad0:	97fff9b0 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    9ad4:	72001c1f 	tst	w0, #0xff
+    9ad8:	54000360 	b.eq	9b44 <cpu::BBS3D::localize()+0x7b4>  // b.none
+    9adc:	97fff875 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    9ae0:	a95107e7 	ldp	x7, x1, [sp, #272]
+    9ae4:	1e604100 	fmov	d0, d8
+    9ae8:	fd404661 	ldr	d1, [x19, #136]
+    9aec:	aa1403e2 	mov	x2, x20
+    9af0:	f90003e1 	str	x1, [sp]
+    9af4:	f9407fe1 	ldr	x1, [sp, #248]
+    9af8:	f90007e1 	str	x1, [sp, #8]
+    9afc:	295a13e3 	ldp	w3, w4, [sp, #208]
+    9b00:	f9406fe5 	ldr	x5, [sp, #216]
+    9b04:	f9407be1 	ldr	x1, [sp, #240]
+    9b08:	f9000be1 	str	x1, [sp, #16]
+    9b0c:	f94083e6 	ldr	x6, [sp, #256]
+    9b10:	f94093e1 	ldr	x1, [sp, #288]
+    9b14:	f9000fe1 	str	x1, [sp, #24]
+    9b18:	aa1c03e1 	mov	x1, x28
+    9b1c:	97fff8c5 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    9b20:	aa0003e2 	mov	x2, x0
+    9b24:	d0000065 	adrp	x5, 17000 <_fini+0x95c>
+    9b28:	b0000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9b2c:	aa1503e0 	mov	x0, x21
+    9b30:	910240a5 	add	x5, x5, #0x90
+    9b34:	911ce063 	add	x3, x3, #0x738
+    9b38:	528015a4 	mov	w4, #0xad                  	// #173
+    9b3c:	528ea601 	mov	w1, #0x7530                	// #30000
+    9b40:	97fff8a4 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    9b44:	f940e3e0 	ldr	x0, [sp, #448]
+    9b48:	b4ffe7a0 	cbz	x0, 983c <cpu::BBS3D::localize()+0x4ac>
+    9b4c:	97fff83d 	bl	7c40 <operator delete(void*)@plt>
+    9b50:	17ffff3b 	b	983c <cpu::BBS3D::localize()+0x4ac>
+    9b54:	39446260 	ldrb	w0, [x19, #280]
+    9b58:	340000a0 	cbz	w0, 9b6c <cpu::BBS3D::localize()+0x7dc>
+    9b5c:	97fff8c9 	bl	7e80 <std::chrono::_V2::steady_clock::now()@plt>
+    9b60:	f9409be1 	ldr	x1, [sp, #304]
+    9b64:	eb00003f 	cmp	x1, x0
+    9b68:	5400494b 	b.lt	a490 <cpu::BBS3D::localize()+0x1100>  // b.tstop
+    9b6c:	a95c07e0 	ldp	x0, x1, [sp, #448]
+    9b70:	cb000023 	sub	x3, x1, x0
+    9b74:	b9401019 	ldr	w25, [x0, #16]
+    9b78:	f100807f 	cmp	x3, #0x20
+    9b7c:	d1008022 	sub	x2, x1, #0x20
+    9b80:	29416803 	ldp	w3, w26, [x0, #8]
+    9b84:	b900b3e3 	str	w3, [sp, #176]
+    9b88:	b9401403 	ldr	w3, [x0, #20]
+    9b8c:	b900b7e3 	str	w3, [sp, #180]
+    9b90:	b9401803 	ldr	w3, [x0, #24]
+    9b94:	b900bfe3 	str	w3, [sp, #188]
+    9b98:	b9401c03 	ldr	w3, [x0, #28]
+    9b9c:	b900bbe3 	str	w3, [sp, #184]
+    9ba0:	29405016 	ldp	w22, w20, [x0]
+    9ba4:	540009ac 	b.gt	9cd8 <cpu::BBS3D::localize()+0x948>
+    9ba8:	f9406fe0 	ldr	x0, [sp, #216]
+    9bac:	f900e7e2 	str	x2, [sp, #456]
+    9bb0:	91000400 	add	x0, x0, #0x1
+    9bb4:	f9006fe0 	str	x0, [sp, #216]
+    9bb8:	b9410660 	ldr	w0, [x19, #260]
+    9bbc:	7100001f 	cmp	w0, #0x0
+    9bc0:	54000c0c 	b.gt	9d40 <cpu::BBS3D::localize()+0x9b0>
+    9bc4:	b940d3e0 	ldr	w0, [sp, #208]
+    9bc8:	6b0002df 	cmp	w22, w0
+    9bcc:	540007ab 	b.lt	9cc0 <cpu::BBS3D::localize()+0x930>  // b.tstop
+    9bd0:	35000ef4 	cbnz	w20, 9dac <cpu::BBS3D::localize()+0xa1c>
+    9bd4:	b0000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9bd8:	911b0004 	add	x4, x0, #0x6c0
+    9bdc:	f940d674 	ldr	x20, [x19, #424]
+    9be0:	9107c3e8 	add	x8, sp, #0x1f0
+    9be4:	f9408be0 	ldr	x0, [sp, #272]
+    9be8:	b0000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    9bec:	b940bbe7 	ldr	w7, [sp, #184]
+    9bf0:	9139e0c6 	add	x6, x6, #0xe78
+    9bf4:	91000400 	add	x0, x0, #0x1
+    9bf8:	f9008be0 	str	x0, [sp, #272]
+    9bfc:	f9400a85 	ldr	x5, [x20, #16]
+    9c00:	293f7d16 	stp	w22, wzr, [x8, #-8]
+    9c04:	b940b3e0 	ldr	w0, [sp, #176]
+    9c08:	d2808003 	mov	x3, #0x400                 	// #1024
+    9c0c:	2900e51a 	stp	w26, w25, [x8, #4]
+    9c10:	52800022 	mov	w2, #0x1                   	// #1
+    9c14:	b901f3e0 	str	w0, [sp, #496]
+    9c18:	aa0303e1 	mov	x1, x3
+    9c1c:	b940b7e0 	ldr	w0, [sp, #180]
+    9c20:	b901ffe0 	str	w0, [sp, #508]
+    9c24:	b940bfe0 	ldr	w0, [sp, #188]
+    9c28:	b90203e0 	str	w0, [sp, #512]
+    9c2c:	aa1c03e0 	mov	x0, x28
+    9c30:	b90207e7 	str	w7, [sp, #516]
+    9c34:	97fff7bf 	bl	7b30 <__snprintf_chk@plt>
+    9c38:	aa1403e0 	mov	x0, x20
+    9c3c:	5284e201 	mov	w1, #0x2710                	// #10000
+    9c40:	97fff954 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    9c44:	72001c1f 	tst	w0, #0xff
+    9c48:	54004301 	b.ne	a4a8 <cpu::BBS3D::localize()+0x1118>  // b.any
+    9c4c:	a95c27e0 	ldp	x0, x9, [sp, #448]
+    9c50:	b900d3f6 	str	w22, [sp, #208]
+    9c54:	eb09001f 	cmp	x0, x9
+    9c58:	54ffeca1 	b.ne	99ec <cpu::BBS3D::localize()+0x65c>  // b.any
+    9c5c:	17ffff6d 	b	9a10 <cpu::BBS3D::localize()+0x680>
+    9c60:	d1000b34 	sub	x20, x25, #0x2
+    9c64:	910823f8 	add	x24, sp, #0x208
+    9c68:	8b54fe94 	add	x20, x20, x20, lsr #63
+    9c6c:	9341fe94 	asr	x20, x20, #1
+    9c70:	14000002 	b	9c78 <cpu::BBS3D::localize()+0x8e8>
+    9c74:	d1000694 	sub	x20, x20, #0x1
+    9c78:	8b1416e5 	add	x5, x23, x20, lsl #5
+    9c7c:	aa1503e3 	mov	x3, x21
+    9c80:	aa1903e2 	mov	x2, x25
+    9c84:	aa1403e1 	mov	x1, x20
+    9c88:	aa1703e0 	mov	x0, x23
+    9c8c:	52800004 	mov	w4, #0x0                   	// #0
+    9c90:	a94024a8 	ldp	x8, x9, [x5]
+    9c94:	a9002708 	stp	x8, x9, [x24]
+    9c98:	a9411ca6 	ldp	x6, x7, [x5, #16]
+    9c9c:	a90026a8 	stp	x8, x9, [x21]
+    9ca0:	a9011f06 	stp	x6, x7, [x24, #16]
+    9ca4:	a9011ea6 	stp	x6, x7, [x21, #16]
+    9ca8:	97fff7ca 	bl	7bd0 <void std::__adjust_heap<__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, long, DiscreteTransformation<double>, __gnu_cxx::__ops::_Iter_comp_iter<std::less<DiscreteTransformation<double> > > >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, long, long, DiscreteTransformation<double>, __gnu_cxx::__ops::_Iter_comp_iter<std::less<DiscreteTransformation<double> > >)@plt>
+    9cac:	b5fffe54 	cbnz	x20, 9c74 <cpu::BBS3D::localize()+0x8e4>
+    9cb0:	a95c03f7 	ldp	x23, x0, [sp, #448]
+    9cb4:	cb170019 	sub	x25, x0, x23
+    9cb8:	9345ff39 	asr	x25, x25, #5
+    9cbc:	17ffff39 	b	99a0 <cpu::BBS3D::localize()+0x610>
+    9cc0:	f94083e0 	ldr	x0, [sp, #256]
+    9cc4:	f940e7e9 	ldr	x9, [sp, #456]
+    9cc8:	91000400 	add	x0, x0, #0x1
+    9ccc:	f90083e0 	str	x0, [sp, #256]
+    9cd0:	f940e3e0 	ldr	x0, [sp, #448]
+    9cd4:	17ffffe0 	b	9c54 <cpu::BBS3D::localize()+0x8c4>
+    9cd8:	a9401404 	ldp	x4, x5, [x0]
+    9cdc:	cb000042 	sub	x2, x2, x0
+    9ce0:	a97e2428 	ldp	x8, x9, [x1, #-32]
+    9ce4:	a93e1424 	stp	x4, x5, [x1, #-32]
+    9ce8:	9345fc42 	asr	x2, x2, #5
+    9cec:	a97f1c26 	ldp	x6, x7, [x1, #-16]
+    9cf0:	aa1503e3 	mov	x3, x21
+    9cf4:	a9411404 	ldp	x4, x5, [x0, #16]
+    9cf8:	a93f1424 	stp	x4, x5, [x1, #-16]
+    9cfc:	d2800001 	mov	x1, #0x0                   	// #0
+    9d00:	910b03e5 	add	x5, sp, #0x2c0
+    9d04:	a90026a8 	stp	x8, x9, [x21]
+    9d08:	52800004 	mov	w4, #0x0                   	// #0
+    9d0c:	a9011ea6 	stp	x6, x7, [x21, #16]
+    9d10:	a934a4a8 	stp	x8, x9, [x5, #-184]
+    9d14:	a9359ca6 	stp	x6, x7, [x5, #-168]
+    9d18:	97fff7ae 	bl	7bd0 <void std::__adjust_heap<__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, long, DiscreteTransformation<double>, __gnu_cxx::__ops::_Iter_comp_iter<std::less<DiscreteTransformation<double> > > >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, long, long, DiscreteTransformation<double>, __gnu_cxx::__ops::_Iter_comp_iter<std::less<DiscreteTransformation<double> > >)@plt>
+    9d1c:	f9406fe0 	ldr	x0, [sp, #216]
+    9d20:	f940e7e2 	ldr	x2, [sp, #456]
+    9d24:	91000400 	add	x0, x0, #0x1
+    9d28:	f9006fe0 	str	x0, [sp, #216]
+    9d2c:	d1008042 	sub	x2, x2, #0x20
+    9d30:	b9410660 	ldr	w0, [x19, #260]
+    9d34:	f900e7e2 	str	x2, [sp, #456]
+    9d38:	7100001f 	cmp	w0, #0x0
+    9d3c:	54fff44d 	b.le	9bc4 <cpu::BBS3D::localize()+0x834>
+    9d40:	d2869b61 	mov	x1, #0x34db                	// #13531
+    9d44:	93407c00 	sxtw	x0, w0
+    9d48:	f2baf6c1 	movk	x1, #0xd7b6, lsl #16
+    9d4c:	d2884802 	mov	x2, #0x4240                	// #16960
+    9d50:	f2dbd041 	movk	x1, #0xde82, lsl #32
+    9d54:	f2a001e2 	movk	x2, #0xf, lsl #16
+    9d58:	f2e86361 	movk	x1, #0x431b, lsl #48
+    9d5c:	9bc17c01 	umulh	x1, x0, x1
+    9d60:	d352fc21 	lsr	x1, x1, #18
+    9d64:	f90117e1 	str	x1, [sp, #552]
+    9d68:	9b028020 	msub	x0, x1, x2, x0
+    9d6c:	d37be801 	lsl	x1, x0, #5
+    9d70:	cb000021 	sub	x1, x1, x0
+    9d74:	8b010800 	add	x0, x0, x1, lsl #2
+    9d78:	d37df000 	lsl	x0, x0, #3
+    9d7c:	f9011be0 	str	x0, [sp, #560]
+    9d80:	14000005 	b	9d94 <cpu::BBS3D::localize()+0xa04>
+    9d84:	97fff827 	bl	7e20 <__errno_location@plt>
+    9d88:	b9400000 	ldr	w0, [x0]
+    9d8c:	7100101f 	cmp	w0, #0x4
+    9d90:	54fff1a1 	b.ne	9bc4 <cpu::BBS3D::localize()+0x834>  // b.any
+    9d94:	aa1503e1 	mov	x1, x21
+    9d98:	aa1503e0 	mov	x0, x21
+    9d9c:	97fff795 	bl	7bf0 <nanosleep@plt>
+    9da0:	3100041f 	cmn	w0, #0x1
+    9da4:	54ffff00 	b.eq	9d84 <cpu::BBS3D::localize()+0x9f4>  // b.none
+    9da8:	17ffff87 	b	9bc4 <cpu::BBS3D::localize()+0x834>
+    9dac:	fd407a60 	ldr	d0, [x19, #240]
+    9db0:	51000680 	sub	w0, w20, #0x1
+    9db4:	f940bbf7 	ldr	x23, [sp, #368]
+    9db8:	937a7c18 	sbfiz	x24, x0, #6, #32
+    9dbc:	1e780016 	fcvtzs	w22, d0
+    9dc0:	b900c3e0 	str	w0, [sp, #192]
+    9dc4:	8b1802f4 	add	x20, x23, x24
+    9dc8:	93407c00 	sxtw	x0, w0
+    9dcc:	91004281 	add	x1, x20, #0x10
+    9dd0:	9100a285 	add	x5, x20, #0x28
+    9dd4:	a91497e1 	stp	x1, x5, [sp, #328]
+    9dd8:	b8786ae4 	ldr	w4, [x23, x24]
+    9ddc:	1b167ec1 	mul	w1, w22, w22
+    9de0:	f900afe0 	str	x0, [sp, #344]
+    9de4:	29408a83 	ldp	w3, w2, [x20, #4]
+    9de8:	a9197fff 	stp	xzr, xzr, [sp, #400]
+    9dec:	1b167c21 	mul	w1, w1, w22
+    9df0:	f900d3ff 	str	xzr, [sp, #416]
+    9df4:	f94057e0 	ldr	x0, [sp, #168]
+    9df8:	1b047c21 	mul	w1, w1, w4
+    9dfc:	1b037c21 	mul	w1, w1, w3
+    9e00:	1b027c21 	mul	w1, w1, w2
+    9e04:	93407c21 	sxtw	x1, w1
+    9e08:	97fff6ca 	bl	7930 <std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::reserve(unsigned long)@plt>
+    9e0c:	710002df 	cmp	w22, #0x0
+    9e10:	54000b4d 	b.le	9f78 <cpu::BBS3D::localize()+0xbe8>
+    9e14:	b940b3e0 	ldr	w0, [sp, #176]
+    9e18:	1b167f42 	mul	w2, w26, w22
+    9e1c:	1b167f23 	mul	w3, w25, w22
+    9e20:	b8786ae1 	ldr	w1, [x23, x24]
+    9e24:	b900c7e3 	str	w3, [sp, #196]
+    9e28:	b900ebe2 	str	w2, [sp, #232]
+    9e2c:	1b167c00 	mul	w0, w0, w22
+    9e30:	b900b3e0 	str	w0, [sp, #176]
+    9e34:	0b160000 	add	w0, w0, w22
+    9e38:	b900efe0 	str	w0, [sp, #236]
+    9e3c:	0b160040 	add	w0, w2, w22
+    9e40:	b900cbe0 	str	w0, [sp, #200]
+    9e44:	0b0302c0 	add	w0, w22, w3
+    9e48:	b900cfe0 	str	w0, [sp, #204]
+    9e4c:	d503201f 	nop
+    9e50:	b940ebfa 	ldr	w26, [sp, #232]
+    9e54:	d503201f 	nop
+    9e58:	b940c7f6 	ldr	w22, [sp, #196]
+    9e5c:	d503201f 	nop
+    9e60:	7100003f 	cmp	w1, #0x0
+    9e64:	540006ed 	b.le	9f40 <cpu::BBS3D::localize()+0xbb0>
+    9e68:	b9400680 	ldr	w0, [x20, #4]
+    9e6c:	52800017 	mov	w23, #0x0                   	// #0
+    9e70:	7100001f 	cmp	w0, #0x0
+    9e74:	5400060d 	b.le	9f34 <cpu::BBS3D::localize()+0xba4>
+    9e78:	b9400a83 	ldr	w3, [x20, #8]
+    9e7c:	52800018 	mov	w24, #0x0                   	// #0
+    9e80:	7100007f 	cmp	w3, #0x0
+    9e84:	5400052d 	b.le	9f28 <cpu::BBS3D::localize()+0xb98>
+    9e88:	52800019 	mov	w25, #0x0                   	// #0
+    9e8c:	1400000c 	b	9ebc <cpu::BBS3D::localize()+0xb2c>
+    9e90:	a9400ea2 	ldp	x2, x3, [x21]
+    9e94:	a9000c22 	stp	x2, x3, [x1]
+    9e98:	91008020 	add	x0, x1, #0x20
+    9e9c:	a9410ea2 	ldp	x2, x3, [x21, #16]
+    9ea0:	a9010c22 	stp	x2, x3, [x1, #16]
+    9ea4:	11000739 	add	w25, w25, #0x1
+    9ea8:	b9400a83 	ldr	w3, [x20, #8]
+    9eac:	f900cfe0 	str	x0, [sp, #408]
+    9eb0:	6b19007f 	cmp	w3, w25
+    9eb4:	29400281 	ldp	w1, w0, [x20]
+    9eb8:	5400038d 	b.le	9f28 <cpu::BBS3D::localize()+0xb98>
+    9ebc:	b940b7e2 	ldr	w2, [sp, #180]
+    9ec0:	9108c3e4 	add	x4, sp, #0x230
+    9ec4:	2900d89a 	stp	w26, w22, [x4, #4]
+    9ec8:	1b025c22 	madd	w2, w1, w2, w23
+    9ecc:	b940bfe1 	ldr	w1, [sp, #188]
+    9ed0:	1b016000 	madd	w0, w0, w1, w24
+    9ed4:	b940c3e1 	ldr	w1, [sp, #192]
+    9ed8:	293f049f 	stp	wzr, w1, [x4, #-8]
+    9edc:	b940bbe1 	ldr	w1, [sp, #184]
+    9ee0:	b9023fe2 	str	w2, [sp, #572]
+    9ee4:	f940d3e2 	ldr	x2, [sp, #416]
+    9ee8:	b90243e0 	str	w0, [sp, #576]
+    9eec:	1b016463 	madd	w3, w3, w1, w25
+    9ef0:	b940b3e1 	ldr	w1, [sp, #176]
+    9ef4:	b90233e1 	str	w1, [sp, #560]
+    9ef8:	f940cfe1 	ldr	x1, [sp, #408]
+    9efc:	b90247e3 	str	w3, [sp, #580]
+    9f00:	eb02003f 	cmp	x1, x2
+    9f04:	54fffc61 	b.ne	9e90 <cpu::BBS3D::localize()+0xb00>  // b.any
+    9f08:	f94057e0 	ldr	x0, [sp, #168]
+    9f0c:	aa1503e2 	mov	x2, x21
+    9f10:	97fff734 	bl	7be0 <void std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::_M_realloc_insert<DiscreteTransformation<double> >(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, DiscreteTransformation<double>&&)@plt>
+    9f14:	b9400a83 	ldr	w3, [x20, #8]
+    9f18:	11000739 	add	w25, w25, #0x1
+    9f1c:	29400281 	ldp	w1, w0, [x20]
+    9f20:	6b19007f 	cmp	w3, w25
+    9f24:	54fffccc 	b.gt	9ebc <cpu::BBS3D::localize()+0xb2c>
+    9f28:	11000718 	add	w24, w24, #0x1
+    9f2c:	6b18001f 	cmp	w0, w24
+    9f30:	54fffa8c 	b.gt	9e80 <cpu::BBS3D::localize()+0xaf0>
+    9f34:	110006f7 	add	w23, w23, #0x1
+    9f38:	6b17003f 	cmp	w1, w23
+    9f3c:	54fff9ac 	b.gt	9e70 <cpu::BBS3D::localize()+0xae0>
+    9f40:	b940cfe0 	ldr	w0, [sp, #204]
+    9f44:	110006d6 	add	w22, w22, #0x1
+    9f48:	6b0002df 	cmp	w22, w0
+    9f4c:	54fff8a1 	b.ne	9e60 <cpu::BBS3D::localize()+0xad0>  // b.any
+    9f50:	b940cbe0 	ldr	w0, [sp, #200]
+    9f54:	1100075a 	add	w26, w26, #0x1
+    9f58:	6b00035f 	cmp	w26, w0
+    9f5c:	54fff7e1 	b.ne	9e58 <cpu::BBS3D::localize()+0xac8>  // b.any
+    9f60:	b940b3e0 	ldr	w0, [sp, #176]
+    9f64:	b940efe2 	ldr	w2, [sp, #236]
+    9f68:	11000400 	add	w0, w0, #0x1
+    9f6c:	b900b3e0 	str	w0, [sp, #176]
+    9f70:	6b02001f 	cmp	w0, w2
+    9f74:	54fff6e1 	b.ne	9e50 <cpu::BBS3D::localize()+0xac0>  // b.any
+    9f78:	f9406660 	ldr	x0, [x19, #200]
+    9f7c:	52800305 	mov	w5, #0x18                  	// #24
+    9f80:	b9410262 	ldr	w2, [x19, #256]
+    9f84:	52800003 	mov	w3, #0x0                   	// #0
+    9f88:	f9400004 	ldr	x4, [x0]
+    9f8c:	f9400c01 	ldr	x1, [x0, #24]
+    9f90:	f940afe0 	ldr	x0, [sp, #344]
+    9f94:	fc607820 	ldr	d0, [x1, x0, lsl #3]
+    9f98:	aa1503e1 	mov	x1, x21
+    9f9c:	b940c3e0 	ldr	w0, [sp, #192]
+    9fa0:	f90117f3 	str	x19, [sp, #552]
+    9fa4:	fd012fe0 	str	d0, [sp, #600]
+    9fa8:	9b251004 	smaddl	x4, w0, w5, x4
+    9fac:	f94097e5 	ldr	x5, [sp, #296]
+    9fb0:	f9011be5 	str	x5, [sp, #560]
+    9fb4:	f940a7e5 	ldr	x5, [sp, #328]
+    9fb8:	f9011fe5 	str	x5, [sp, #568]
+    9fbc:	f940abe5 	ldr	x5, [sp, #336]
+    9fc0:	f90123e5 	str	x5, [sp, #576]
+    9fc4:	f94057e5 	ldr	x5, [sp, #168]
+    9fc8:	f90127e5 	str	x5, [sp, #584]
+    9fcc:	f9409fe0 	ldr	x0, [sp, #312]
+    9fd0:	f9012be4 	str	x4, [sp, #592]
+    9fd4:	97fff7df 	bl	7f50 <GOMP_parallel@plt>
+    9fd8:	f9405260 	ldr	x0, [x19, #160]
+    9fdc:	b4000c60 	cbz	x0, a168 <cpu::BBS3D::localize()+0xdd8>
+    9fe0:	f9405661 	ldr	x1, [x19, #168]
+    9fe4:	91024260 	add	x0, x19, #0x90
+    9fe8:	d63f0020 	blr	x1
+    9fec:	72001c1f 	tst	w0, #0xff
+    9ff0:	54000bc0 	b.eq	a168 <cpu::BBS3D::localize()+0xdd8>  // b.none
+    9ff4:	f940cbe0 	ldr	x0, [sp, #400]
+    9ff8:	52800021 	mov	w1, #0x1                   	// #1
+    9ffc:	39020a61 	strb	w1, [x19, #130]
+    a000:	b4ffd080 	cbz	x0, 9a10 <cpu::BBS3D::localize()+0x680>
+    a004:	97fff70f 	bl	7c40 <operator delete(void*)@plt>
+    a008:	17fffe82 	b	9a10 <cpu::BBS3D::localize()+0x680>
+    a00c:	1e604140 	fmov	d0, d10
+    a010:	910983e8 	add	x8, sp, #0x260
+    a014:	f940bbe1 	ldr	x1, [sp, #368]
+    a018:	9107a3e0 	add	x0, sp, #0x1e8
+    a01c:	9100a022 	add	x2, x1, #0x28
+    a020:	91004021 	add	x1, x1, #0x10
+    a024:	97fff6ff 	bl	7c20 <DiscreteTransformation<double>::create_matrix(double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&)@plt>
+    a028:	a94b5262 	ldp	x2, x20, [x19, #176]
+    a02c:	910b03e0 	add	x0, sp, #0x2c0
+    a030:	f940d675 	ldr	x21, [x19, #424]
+    a034:	b201f3e1 	mov	x1, #0xaaaaaaaaaaaaaaaa    	// #-6148914691236517206
+    a038:	3dc00000 	ldr	q0, [x0]
+    a03c:	f2955561 	movk	x1, #0xaaab
+    a040:	cb020294 	sub	x20, x20, x2
+    a044:	910b03e2 	add	x2, sp, #0x2c0
+    a048:	90000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a04c:	911b0004 	add	x4, x0, #0x6c0
+    a050:	9343fe94 	asr	x20, x20, #3
+    a054:	52802000 	mov	w0, #0x100                 	// #256
+    a058:	a9410c42 	ldp	x2, x3, [x2, #16]
+    a05c:	a9070e62 	stp	x2, x3, [x19, #112]
+    a060:	9b017e94 	mul	x20, x20, x1
+    a064:	910803e2 	add	x2, sp, #0x200
+    a068:	910803e1 	add	x1, sp, #0x200
+    a06c:	b0000066 	adrp	x6, 17000 <_fini+0x95c>
+    a070:	910640c6 	add	x6, x6, #0x190
+    a074:	a9460c42 	ldp	x2, x3, [x2, #96]
+    a078:	3d809be0 	str	q0, [sp, #608]
+    a07c:	fd403a61 	ldr	d1, [x19, #112]
+    a080:	f9400aa5 	ldr	x5, [x21, #16]
+    a084:	79010260 	strh	w0, [x19, #128]
+    a088:	b940d3e0 	ldr	w0, [sp, #208]
+    a08c:	b9010a60 	str	w0, [x19, #264]
+    a090:	910803e0 	add	x0, sp, #0x200
+    a094:	a9472428 	ldp	x8, x9, [x1, #112]
+    a098:	a9012668 	stp	x8, x9, [x19, #16]
+    a09c:	a9482408 	ldp	x8, x9, [x0, #128]
+    a0a0:	a9022668 	stp	x8, x9, [x19, #32]
+    a0a4:	a9492408 	ldp	x8, x9, [x0, #144]
+    a0a8:	a9032668 	stp	x8, x9, [x19, #48]
+    a0ac:	a94a2408 	ldp	x8, x9, [x0, #160]
+    a0b0:	a9042668 	stp	x8, x9, [x19, #64]
+    a0b4:	a94b2408 	ldp	x8, x9, [x0, #176]
+    a0b8:	a9000e62 	stp	x2, x3, [x19]
+    a0bc:	d2808003 	mov	x3, #0x400                 	// #1024
+    a0c0:	a9052668 	stp	x8, x9, [x19, #80]
+    a0c4:	52800022 	mov	w2, #0x1                   	// #1
+    a0c8:	aa0303e1 	mov	x1, x3
+    a0cc:	3d801a60 	str	q0, [x19, #96]
+    a0d0:	aa1c03e0 	mov	x0, x28
+    a0d4:	fd013be1 	str	d1, [sp, #624]
+    a0d8:	97fff696 	bl	7b30 <__snprintf_chk@plt>
+    a0dc:	aa1503e0 	mov	x0, x21
+    a0e0:	5289c401 	mov	w1, #0x4e20                	// #20000
+    a0e4:	97fff82b 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    a0e8:	72001c1f 	tst	w0, #0xff
+    a0ec:	54ffd2c0 	b.eq	9b44 <cpu::BBS3D::localize()+0x7b4>  // b.none
+    a0f0:	97fff6f0 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    a0f4:	a95013e6 	ldp	x6, x4, [sp, #256]
+    a0f8:	1e604100 	fmov	d0, d8
+    a0fc:	a95107e7 	ldp	x7, x1, [sp, #272]
+    a100:	aa1403e3 	mov	x3, x20
+    a104:	f9407be8 	ldr	x8, [sp, #240]
+    a108:	b9410a62 	ldr	w2, [x19, #264]
+    a10c:	fd404664 	ldr	d4, [x19, #136]
+    a110:	f9000be8 	str	x8, [sp, #16]
+    a114:	f9406fe5 	ldr	x5, [sp, #216]
+    a118:	f90003e1 	str	x1, [sp]
+    a11c:	f94093e8 	ldr	x8, [sp, #288]
+    a120:	f9000fe8 	str	x8, [sp, #24]
+    a124:	f9407fe1 	ldr	x1, [sp, #248]
+    a128:	f90007e1 	str	x1, [sp, #8]
+    a12c:	fd4133e1 	ldr	d1, [sp, #608]
+    a130:	aa1c03e1 	mov	x1, x28
+    a134:	fd4137e2 	ldr	d2, [sp, #616]
+    a138:	fd413be3 	ldr	d3, [sp, #624]
+    a13c:	97fff73d 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    a140:	aa0003e2 	mov	x2, x0
+    a144:	b0000065 	adrp	x5, 17000 <_fini+0x95c>
+    a148:	aa1503e0 	mov	x0, x21
+    a14c:	9109a0a5 	add	x5, x5, #0x268
+    a150:	90000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a154:	52801144 	mov	w4, #0x8a                  	// #138
+    a158:	911ce063 	add	x3, x3, #0x738
+    a15c:	5289c401 	mov	w1, #0x4e20                	// #20000
+    a160:	97fff71c 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    a164:	17fffe78 	b	9b44 <cpu::BBS3D::localize()+0x7b4>
+    a168:	a9595bf4 	ldp	x20, x22, [sp, #400]
+    a16c:	f9408fe1 	ldr	x1, [sp, #280]
+    a170:	f940e7e9 	ldr	x9, [sp, #456]
+    a174:	cb1402c0 	sub	x0, x22, x20
+    a178:	eb16029f 	cmp	x20, x22
+    a17c:	8b801420 	add	x0, x1, x0, asr #5
+    a180:	f9008fe0 	str	x0, [sp, #280]
+    a184:	54000101 	b.ne	a1a4 <cpu::BBS3D::localize()+0xe14>  // b.any
+    a188:	14000043 	b	a294 <cpu::BBS3D::localize()+0xf04>
+    a18c:	f9407fe0 	ldr	x0, [sp, #248]
+    a190:	91008294 	add	x20, x20, #0x20
+    a194:	eb1402df 	cmp	x22, x20
+    a198:	91000400 	add	x0, x0, #0x1
+    a19c:	f9007fe0 	str	x0, [sp, #248]
+    a1a0:	54000780 	b.eq	a290 <cpu::BBS3D::localize()+0xf00>  // b.none
+    a1a4:	b9400280 	ldr	w0, [x20]
+    a1a8:	b940d3e1 	ldr	w1, [sp, #208]
+    a1ac:	6b01001f 	cmp	w0, w1
+    a1b0:	54fffeeb 	b.lt	a18c <cpu::BBS3D::localize()+0xdfc>  // b.tstop
+    a1b4:	f940ebe0 	ldr	x0, [sp, #464]
+    a1b8:	eb09001f 	cmp	x0, x9
+    a1bc:	54000ac0 	b.eq	a314 <cpu::BBS3D::localize()+0xf84>  // b.none
+    a1c0:	a9400680 	ldp	x0, x1, [x20]
+    a1c4:	a9000520 	stp	x0, x1, [x9]
+    a1c8:	91008129 	add	x9, x9, #0x20
+    a1cc:	a9410680 	ldp	x0, x1, [x20, #16]
+    a1d0:	a93f0520 	stp	x0, x1, [x9, #-16]
+    a1d4:	f900e7e9 	str	x9, [sp, #456]
+    a1d8:	f940e3e8 	ldr	x8, [sp, #448]
+    a1dc:	910b03e6 	add	x6, sp, #0x2c0
+    a1e0:	a97e1127 	ldp	x7, x4, [x9, #-32]
+    a1e4:	cb080125 	sub	x5, x9, x8
+    a1e8:	a97f0520 	ldp	x0, x1, [x9, #-16]
+    a1ec:	9345fca2 	asr	x2, x5, #5
+    a1f0:	d1000843 	sub	x3, x2, #0x2
+    a1f4:	a93584c0 	stp	x0, x1, [x6, #-168]
+    a1f8:	d1000442 	sub	x2, x2, #0x1
+    a1fc:	8b43fc63 	add	x3, x3, x3, lsr #63
+    a200:	a90012a7 	stp	x7, x4, [x21]
+    a204:	f100005f 	cmp	x2, #0x0
+    a208:	a90106a0 	stp	x0, x1, [x21, #16]
+    a20c:	9341fc63 	asr	x3, x3, #1
+    a210:	f90107e7 	str	x7, [sp, #520]
+    a214:	f9010be4 	str	x4, [sp, #528]
+    a218:	540001ac 	b.gt	a24c <cpu::BBS3D::localize()+0xebc>
+    a21c:	140000a0 	b	a49c <cpu::BBS3D::localize()+0x110c>
+    a220:	a94004c0 	ldp	x0, x1, [x6]
+    a224:	a9000440 	stp	x0, x1, [x2]
+    a228:	f100007f 	cmp	x3, #0x0
+    a22c:	d1000460 	sub	x0, x3, #0x1
+    a230:	a94114c4 	ldp	x4, x5, [x6, #16]
+    a234:	8b40fc00 	add	x0, x0, x0, lsr #63
+    a238:	a9011444 	stp	x4, x5, [x2, #16]
+    a23c:	aa0303e2 	mov	x2, x3
+    a240:	9341fc00 	asr	x0, x0, #1
+    a244:	5400040d 	b.le	a2c4 <cpu::BBS3D::localize()+0xf34>
+    a248:	aa0003e3 	mov	x3, x0
+    a24c:	d37be860 	lsl	x0, x3, #5
+    a250:	8b021502 	add	x2, x8, x2, lsl #5
+    a254:	8b000106 	add	x6, x8, x0
+    a258:	b8606900 	ldr	w0, [x8, x0]
+    a25c:	6b0000ff 	cmp	w7, w0
+    a260:	54fffe0c 	b.gt	a220 <cpu::BBS3D::localize()+0xe90>
+    a264:	f9407be0 	ldr	x0, [sp, #240]
+    a268:	b9022be7 	str	w7, [sp, #552]
+    a26c:	91000400 	add	x0, x0, #0x1
+    a270:	f9007be0 	str	x0, [sp, #240]
+    a274:	a94006a0 	ldp	x0, x1, [x21]
+    a278:	a9000440 	stp	x0, x1, [x2]
+    a27c:	a94106a0 	ldp	x0, x1, [x21, #16]
+    a280:	a9010440 	stp	x0, x1, [x2, #16]
+    a284:	91008294 	add	x20, x20, #0x20
+    a288:	eb1402df 	cmp	x22, x20
+    a28c:	54fff8c1 	b.ne	a1a4 <cpu::BBS3D::localize()+0xe14>  // b.any
+    a290:	f940cbf6 	ldr	x22, [sp, #400]
+    a294:	f940e3e0 	ldr	x0, [sp, #448]
+    a298:	f94093e2 	ldr	x2, [sp, #288]
+    a29c:	cb000121 	sub	x1, x9, x0
+    a2a0:	9345fc21 	asr	x1, x1, #5
+    a2a4:	eb01005f 	cmp	x2, x1
+    a2a8:	9a812041 	csel	x1, x2, x1, cs  // cs = hs, nlast
+    a2ac:	f90093e1 	str	x1, [sp, #288]
+    a2b0:	b4ffcd36 	cbz	x22, 9c54 <cpu::BBS3D::localize()+0x8c4>
+    a2b4:	aa1603e0 	mov	x0, x22
+    a2b8:	97fff662 	bl	7c40 <operator delete(void*)@plt>
+    a2bc:	a95c27e0 	ldp	x0, x9, [sp, #448]
+    a2c0:	17fffe65 	b	9c54 <cpu::BBS3D::localize()+0x8c4>
+    a2c4:	f9407be0 	ldr	x0, [sp, #240]
+    a2c8:	aa0603e2 	mov	x2, x6
+    a2cc:	b9022be7 	str	w7, [sp, #552]
+    a2d0:	91000400 	add	x0, x0, #0x1
+    a2d4:	f9007be0 	str	x0, [sp, #240]
+    a2d8:	a94006a0 	ldp	x0, x1, [x21]
+    a2dc:	a9000440 	stp	x0, x1, [x2]
+    a2e0:	a94106a0 	ldp	x0, x1, [x21, #16]
+    a2e4:	a9010440 	stp	x0, x1, [x2, #16]
+    a2e8:	17ffffe7 	b	a284 <cpu::BBS3D::localize()+0xef4>
+    a2ec:	3902067f 	strb	wzr, [x19, #129]
+    a2f0:	35001200 	cbnz	w0, a530 <cpu::BBS3D::localize()+0x11a0>
+    a2f4:	b940d7e0 	ldr	w0, [sp, #212]
+    a2f8:	90000074 	adrp	x20, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a2fc:	9121c294 	add	x20, x20, #0x870
+    a300:	6b00037f 	cmp	w27, w0
+    a304:	90000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a308:	91226000 	add	x0, x0, #0x898
+    a30c:	9a80d294 	csel	x20, x20, x0, le
+    a310:	17fffde3 	b	9a9c <cpu::BBS3D::localize()+0x70c>
+    a314:	f940a3e0 	ldr	x0, [sp, #320]
+    a318:	aa0903e1 	mov	x1, x9
+    a31c:	aa1403e2 	mov	x2, x20
+    a320:	97fff674 	bl	7cf0 <void std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > >::_M_realloc_insert<DiscreteTransformation<double> const&>(__gnu_cxx::__normal_iterator<DiscreteTransformation<double>*, std::vector<DiscreteTransformation<double>, std::allocator<DiscreteTransformation<double> > > >, DiscreteTransformation<double> const&)@plt>
+    a324:	f940e7e9 	ldr	x9, [sp, #456]
+    a328:	17ffffac 	b	a1d8 <cpu::BBS3D::localize()+0xe48>
+    a32c:	f940d674 	ldr	x20, [x19, #424]
+    a330:	90000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a334:	90000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a338:	911b0004 	add	x4, x0, #0x6c0
+    a33c:	913c40c6 	add	x6, x6, #0xf10
+    a340:	3902067f 	strb	wzr, [x19, #129]
+    a344:	f9400a85 	ldr	x5, [x20, #16]
+    a348:	d2808003 	mov	x3, #0x400                 	// #1024
+    a34c:	52800022 	mov	w2, #0x1                   	// #1
+    a350:	aa0303e1 	mov	x1, x3
+    a354:	aa1c03e0 	mov	x0, x28
+    a358:	97fff5f6 	bl	7b30 <__snprintf_chk@plt>
+    a35c:	aa1403e0 	mov	x0, x20
+    a360:	5289c401 	mov	w1, #0x4e20                	// #20000
+    a364:	97fff78b 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    a368:	72001c1f 	tst	w0, #0xff
+    a36c:	54ffbec0 	b.eq	9b44 <cpu::BBS3D::localize()+0x7b4>  // b.none
+    a370:	97fff650 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    a374:	f9406fe2 	ldr	x2, [sp, #216]
+    a378:	aa1c03e1 	mov	x1, x28
+    a37c:	f94083e3 	ldr	x3, [sp, #256]
+    a380:	fd404660 	ldr	d0, [x19, #136]
+    a384:	97fff6ab 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    a388:	aa0003e2 	mov	x2, x0
+    a38c:	90000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a390:	aa1403e0 	mov	x0, x20
+    a394:	913d40a5 	add	x5, x5, #0xf50
+    a398:	17ffff6e 	b	a150 <cpu::BBS3D::localize()+0xdc0>
+    a39c:	f940d674 	ldr	x20, [x19, #424]
+    a3a0:	90000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a3a4:	90000064 	adrp	x4, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a3a8:	9122e0c6 	add	x6, x6, #0x8b8
+    a3ac:	911b0084 	add	x4, x4, #0x6c0
+    a3b0:	d2808003 	mov	x3, #0x400                 	// #1024
+    a3b4:	f9400a85 	ldr	x5, [x20, #16]
+    a3b8:	52800022 	mov	w2, #0x1                   	// #1
+    a3bc:	910ba3f5 	add	x21, sp, #0x2e8
+    a3c0:	aa0303e1 	mov	x1, x3
+    a3c4:	aa1503e0 	mov	x0, x21
+    a3c8:	97fff5da 	bl	7b30 <__snprintf_chk@plt>
+    a3cc:	aa1403e0 	mov	x0, x20
+    a3d0:	52938801 	mov	w1, #0x9c40                	// #40000
+    a3d4:	97fff76f 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    a3d8:	72001c1f 	tst	w0, #0xff
+    a3dc:	540001a0 	b.eq	a410 <cpu::BBS3D::localize()+0x1080>  // b.none
+    a3e0:	97fff634 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    a3e4:	aa1503e1 	mov	x1, x21
+    a3e8:	97fff692 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    a3ec:	90000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a3f0:	aa0003e2 	mov	x2, x0
+    a3f4:	90000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a3f8:	aa1403e0 	mov	x0, x20
+    a3fc:	912360a5 	add	x5, x5, #0x8d8
+    a400:	911ce063 	add	x3, x3, #0x738
+    a404:	528017a4 	mov	w4, #0xbd                  	// #189
+    a408:	52938801 	mov	w1, #0x9c40                	// #40000
+    a40c:	97fff671 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    a410:	f900467f 	str	xzr, [x19, #136]
+    a414:	17fffd15 	b	9868 <cpu::BBS3D::localize()+0x4d8>
+    a418:	90000066 	adrp	x6, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a41c:	90000064 	adrp	x4, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a420:	912460c6 	add	x6, x6, #0x918
+    a424:	911b0084 	add	x4, x4, #0x6c0
+    a428:	d2808003 	mov	x3, #0x400                 	// #1024
+    a42c:	52800022 	mov	w2, #0x1                   	// #1
+    a430:	910ba3f4 	add	x20, sp, #0x2e8
+    a434:	aa0303e1 	mov	x1, x3
+    a438:	aa1403e0 	mov	x0, x20
+    a43c:	97fff5bd 	bl	7b30 <__snprintf_chk@plt>
+    a440:	aa1803e0 	mov	x0, x24
+    a444:	52938801 	mov	w1, #0x9c40                	// #40000
+    a448:	97fff752 	bl	8190 <log4cplus::Logger::isEnabledFor(int) const@plt>
+    a44c:	72001c1f 	tst	w0, #0xff
+    a450:	540001a0 	b.eq	a484 <cpu::BBS3D::localize()+0x10f4>  // b.none
+    a454:	97fff617 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    a458:	aa1403e1 	mov	x1, x20
+    a45c:	97fff675 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    a460:	90000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a464:	aa0003e2 	mov	x2, x0
+    a468:	90000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a46c:	aa1803e0 	mov	x0, x24
+    a470:	912360a5 	add	x5, x5, #0x8d8
+    a474:	911ce063 	add	x3, x3, #0x738
+    a478:	528017a4 	mov	w4, #0xbd                  	// #189
+    a47c:	52938801 	mov	w1, #0x9c40                	// #40000
+    a480:	97fff654 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    a484:	f900467f 	str	xzr, [x19, #136]
+    a488:	a94563f7 	ldp	x23, x24, [sp, #80]
+    a48c:	17fffcf7 	b	9868 <cpu::BBS3D::localize()+0x4d8>
+    a490:	52800020 	mov	w0, #0x1                   	// #1
+    a494:	39020260 	strb	w0, [x19, #128]
+    a498:	17fffd5e 	b	9a10 <cpu::BBS3D::localize()+0x680>
+    a49c:	d10080a2 	sub	x2, x5, #0x20
+    a4a0:	8b020102 	add	x2, x8, x2
+    a4a4:	17ffff70 	b	a264 <cpu::BBS3D::localize()+0xed4>
+    a4a8:	97fff602 	bl	7cb0 <log4cplus::detail::get_macro_body_snprintf_buf()@plt>
+    a4ac:	b940b3e4 	ldr	w4, [sp, #176]
+    a4b0:	2a1903e6 	mov	w6, w25
+    a4b4:	2a1a03e5 	mov	w5, w26
+    a4b8:	2a1603e2 	mov	w2, w22
+    a4bc:	aa1c03e1 	mov	x1, x28
+    a4c0:	52800003 	mov	w3, #0x0                   	// #0
+    a4c4:	97fff65b 	bl	7e30 <log4cplus::helpers::snprintf_buf::print(char const*, ...)@plt>
+    a4c8:	aa0003e2 	mov	x2, x0
+    a4cc:	90000065 	adrp	x5, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a4d0:	90000063 	adrp	x3, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a4d4:	aa1403e0 	mov	x0, x20
+    a4d8:	913ac0a5 	add	x5, x5, #0xeb0
+    a4dc:	911ce063 	add	x3, x3, #0x738
+    a4e0:	52800f44 	mov	w4, #0x7a                  	// #122
+    a4e4:	5284e201 	mov	w1, #0x2710                	// #10000
+    a4e8:	97fff63a 	bl	7dd0 <log4cplus::detail::macro_forced_log(log4cplus::Logger const&, int, char const*, char const*, int, char const*)@plt>
+    a4ec:	17fffdd8 	b	9c4c <cpu::BBS3D::localize()+0x8bc>
+    a4f0:	b940d7e0 	ldr	w0, [sp, #212]
+    a4f4:	b900d3e0 	str	w0, [sp, #208]
+    a4f8:	f9006fff 	str	xzr, [sp, #216]
+    a4fc:	a90f7fff 	stp	xzr, xzr, [sp, #240]
+    a500:	f90083ff 	str	xzr, [sp, #256]
+    a504:	a9117fff 	stp	xzr, xzr, [sp, #272]
+    a508:	17fffd42 	b	9a10 <cpu::BBS3D::localize()+0x680>
+    a50c:	a90563f7 	stp	x23, x24, [sp, #80]
+    a510:	a9066bf9 	stp	x25, x26, [sp, #96]
+    a514:	a90773fb 	stp	x27, x28, [sp, #112]
+    a518:	6d0827e8 	stp	d8, d9, [sp, #128]
+    a51c:	fd004bea 	str	d10, [sp, #144]
+    a520:	97fff54c 	bl	7a50 <__stack_chk_fail@plt>
+    a524:	90000060 	adrp	x0, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a528:	912e6000 	add	x0, x0, #0xb98
+    a52c:	97fff56d 	bl	7ae0 <std::__throw_length_error(char const*)@plt>
+    a530:	90000074 	adrp	x20, 16000 <std::vector<Eigen::Matrix<int, 3, 1, 0, 3, 1>, std::allocator<Eigen::Matrix<int, 3, 1, 0, 3, 1> > > pciof::read_pcd<int>(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1930>
+    a534:	9121a294 	add	x20, x20, #0x868
+    a538:	17fffd59 	b	9a9c <cpu::BBS3D::localize()+0x70c>
+    a53c:	aa0003f3 	mov	x19, x0
+    a540:	f940e3e0 	ldr	x0, [sp, #448]
+    a544:	b4000040 	cbz	x0, a54c <cpu::BBS3D::localize()+0x11bc>
+    a548:	97fff5be 	bl	7c40 <operator delete(void*)@plt>
+    a54c:	f940d7e0 	ldr	x0, [sp, #424]
+    a550:	b4000040 	cbz	x0, a558 <cpu::BBS3D::localize()+0x11c8>
+    a554:	97fff5bb 	bl	7c40 <operator delete(void*)@plt>
+    a558:	f940bbe0 	ldr	x0, [sp, #368]
+    a55c:	b4000040 	cbz	x0, a564 <cpu::BBS3D::localize()+0x11d4>
+    a560:	97fff5b8 	bl	7c40 <operator delete(void*)@plt>
+    a564:	aa1303e0 	mov	x0, x19
+    a568:	97fff6e6 	bl	8100 <_Unwind_Resume@plt>
+    a56c:	f940cbe1 	ldr	x1, [sp, #400]
+    a570:	aa0003f3 	mov	x19, x0
+    a574:	b4fffe61 	cbz	x1, a540 <cpu::BBS3D::localize()+0x11b0>
+    a578:	aa0103e0 	mov	x0, x1
+    a57c:	97fff5b1 	bl	7c40 <operator delete(void*)@plt>
+    a580:	17fffff0 	b	a540 <cpu::BBS3D::localize()+0x11b0>
+    a584:	aa0003f3 	mov	x19, x0
+    a588:	17fffff4 	b	a558 <cpu::BBS3D::localize()+0x11c8>
+    a58c:	aa0003f3 	mov	x19, x0
+    a590:	17ffffef 	b	a54c <cpu::BBS3D::localize()+0x11bc>
+    a594:	17fffff6 	b	a56c <cpu::BBS3D::localize()+0x11dc>
+    a598:	f940e3e1 	ldr	x1, [sp, #448]
+    a59c:	aa0003f3 	mov	x19, x0
+    a5a0:	b4fffd61 	cbz	x1, a54c <cpu::BBS3D::localize()+0x11bc>
+    a5a4:	aa0103e0 	mov	x0, x1
+    a5a8:	97fff5a6 	bl	7c40 <operator delete(void*)@plt>
+    a5ac:	17ffffe8 	b	a54c <cpu::BBS3D::localize()+0x11bc>

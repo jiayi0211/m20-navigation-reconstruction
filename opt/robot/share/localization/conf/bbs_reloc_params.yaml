@@ -1,0 +1,31 @@
+cloud_preprocess:
+  extrinsic_I_L: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]    # imu -> lidar 外参
+
+static_map_registration:
+  static_map_path: "/var/opt/robot/data/maps/active/"
+  pcd_file_name: "full_cloud.pcd"
+
+bbs_reloc_node:
+  input_lidar_topic: "/LIDAR/POINTS"
+  input_gps_topic: "/GPS"
+  gps_min_satellites: 5  # GPS hint 要求 numsatellites > 此值（且 isValid()）
+  cpu_suppress:
+    enable: true
+    topic: "/cpu_core_suppress_cmd"
+    soc_id: "106"
+    core_ids: [6, 7]       # 与 start_dds.sh 中 taskset 保持一致
+    process: "bbs_reloc"
+
+bbs_reloc:
+  src_leaf_size: 0.3
+  min_scan_range: 0.0
+  max_scan_range: 50.0
+  map_leaf_size: 0.3
+  min_level_res: 0.5
+  max_level: 6
+  score_threshold_percentage: 0.9
+  timeout_msec: 600000  # 10min
+  sleep_us: 0
+  min_rpy: [-0.02, -0.02, 0.0]
+  max_rpy: [0.02, 0.02, 6.2832]
+  hint_trans_win: [15.0, 15.0, 15.0]  # 有GPS初值时的平移搜索半径(m)，任一分量<=0 则使用全图范围

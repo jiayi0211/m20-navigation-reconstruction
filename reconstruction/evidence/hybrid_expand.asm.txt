@@ -1,0 +1,1021 @@
+
+/home/tian/桌面/M20-106_建图定位导航_20261023-155432/opt/robot/share/global_planner/bin/astar_node：     文件格式 elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000cb9b8 <HybridAstar::expandNode(Node&, int)>:
+   cb9b8:	a9a57bfd 	stp	x29, x30, [sp, #-432]!
+   cb9bc:	b00001c3 	adrp	x3, 104000 <DrDDSPublisher<drdds::msg::JointsCmdPubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   cb9c0:	910003fd 	mov	x29, sp
+   cb9c4:	f947f463 	ldr	x3, [x3, #4072]
+   cb9c8:	a90153f3 	stp	x19, x20, [sp, #16]
+   cb9cc:	aa0003f3 	mov	x19, x0
+   cb9d0:	f9400060 	ldr	x0, [x3]
+   cb9d4:	f900d7e0 	str	x0, [sp, #424]
+   cb9d8:	d2800000 	mov	x0, #0x0                   	// #0
+   cb9dc:	a9025bf5 	stp	x21, x22, [sp, #32]
+   cb9e0:	aa0103f6 	mov	x22, x1
+   cb9e4:	a9046bf9 	stp	x25, x26, [sp, #64]
+   cb9e8:	aa0803f9 	mov	x25, x8
+   cb9ec:	f9414a60 	ldr	x0, [x19, #656]
+   cb9f0:	a9007d1f 	stp	xzr, xzr, [x8]
+   cb9f4:	f9414e61 	ldr	x1, [x19, #664]
+   cb9f8:	f900091f 	str	xzr, [x8, #16]
+   cb9fc:	b900afe2 	str	w2, [sp, #172]
+   cba00:	eb00003f 	cmp	x1, x0
+   cba04:	54003020 	b.eq	cc008 <HybridAstar::expandNode(Node&, int)+0x650>  // b.none
+   cba08:	b0000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   cba0c:	910483f5 	add	x21, sp, #0x120
+   cba10:	6d072fea 	stp	d10, d11, [sp, #112]
+   cba14:	fd47b00a 	ldr	d10, [x0, #3936]
+   cba18:	910042a0 	add	x0, x21, #0x10
+   cba1c:	f90053e0 	str	x0, [sp, #160]
+   cba20:	b0000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   cba24:	6d0627e8 	stp	d8, d9, [sp, #96]
+   cba28:	fd47a809 	ldr	d9, [x0, #3920]
+   cba2c:	b0000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   cba30:	a90363f7 	stp	x23, x24, [sp, #48]
+   cba34:	d2800018 	mov	x24, #0x0                   	// #0
+   cba38:	fd47b40b 	ldr	d11, [x0, #3944]
+   cba3c:	a90573fb 	stp	x27, x28, [sp, #80]
+   cba40:	6d0837ec 	stp	d12, d13, [sp, #128]
+   cba44:	d503201f 	nop
+   cba48:	d2800100 	mov	x0, #0x8                   	// #8
+   cba4c:	f9400ec1 	ldr	x1, [x22, #24]
+   cba50:	f85f8034 	ldur	x20, [x1, #-8]
+   cba54:	a90c7fff 	stp	xzr, xzr, [sp, #192]
+   cba58:	f9006bff 	str	xzr, [sp, #208]
+   cba5c:	97ff0915 	bl	8deb0 <operator new(unsigned long)@plt>
+   cba60:	aa0003e1 	mov	x1, x0
+   cba64:	d2800100 	mov	x0, #0x8                   	// #8
+   cba68:	f9401ac3 	ldr	x3, [x22, #48]
+   cba6c:	8b000022 	add	x2, x1, x0
+   cba70:	f9000034 	str	x20, [x1]
+   cba74:	f85f8074 	ldur	x20, [x3, #-8]
+   cba78:	a90c0be1 	stp	x1, x2, [sp, #192]
+   cba7c:	f9006be2 	str	x2, [sp, #208]
+   cba80:	a90e7fff 	stp	xzr, xzr, [sp, #224]
+   cba84:	f9007bff 	str	xzr, [sp, #240]
+   cba88:	97ff090a 	bl	8deb0 <operator new(unsigned long)@plt>
+   cba8c:	aa0003e1 	mov	x1, x0
+   cba90:	d2800100 	mov	x0, #0x8                   	// #8
+   cba94:	f94026c3 	ldr	x3, [x22, #72]
+   cba98:	8b000022 	add	x2, x1, x0
+   cba9c:	f9000034 	str	x20, [x1]
+   cbaa0:	fc5f8068 	ldur	d8, [x3, #-8]
+   cbaa4:	a90e0be1 	stp	x1, x2, [sp, #224]
+   cbaa8:	f9007be2 	str	x2, [sp, #240]
+   cbaac:	a9107fff 	stp	xzr, xzr, [sp, #256]
+   cbab0:	f9008bff 	str	xzr, [sp, #272]
+   cbab4:	97ff08ff 	bl	8deb0 <operator new(unsigned long)@plt>
+   cbab8:	f9414a64 	ldr	x4, [x19, #656]
+   cbabc:	aa0003e2 	mov	x2, x0
+   cbac0:	d37cef17 	lsl	x23, x24, #4
+   cbac4:	91002003 	add	x3, x0, #0x8
+   cbac8:	8b170085 	add	x5, x4, x23
+   cbacc:	9102c3e1 	add	x1, sp, #0xb0
+   cbad0:	fd000048 	str	d8, [x2]
+   cbad4:	9102e3e0 	add	x0, sp, #0xb8
+   cbad8:	910303fc 	add	x28, sp, #0xc0
+   cbadc:	fc776880 	ldr	d0, [x4, x23]
+   cbae0:	f90083e2 	str	x2, [sp, #256]
+   cbae4:	b94008a2 	ldr	w2, [x5, #8]
+   cbae8:	a9108fe3 	stp	x3, x3, [sp, #264]
+   cbaec:	1e62004c 	scvtf	d12, w2
+   cbaf0:	1f402188 	fmadd	d8, d12, d0, d8
+   cbaf4:	1e604100 	fmov	d0, d8
+   cbaf8:	97ff07a2 	bl	8d980 <sincos@plt>
+   cbafc:	fd413660 	ldr	d0, [x19, #616]
+   cbb00:	aa1c03e0 	mov	x0, x28
+   cbb04:	f94063e2 	ldr	x2, [sp, #192]
+   cbb08:	aa1503e1 	mov	x1, x21
+   cbb0c:	1e60098c 	fmul	d12, d12, d0
+   cbb10:	6d4b37e1 	ldp	d1, d13, [sp, #176]
+   cbb14:	fd400040 	ldr	d0, [x2]
+   cbb18:	1f41018c 	fmadd	d12, d12, d1, d0
+   cbb1c:	fd0093ec 	str	d12, [sp, #288]
+   cbb20:	94000ac8 	bl	ce640 <void std::vector<double, std::allocator<double> >::emplace_back<double>(double&&)>
+   cbb24:	f9414a62 	ldr	x2, [x19, #656]
+   cbb28:	910383fb 	add	x27, sp, #0xe0
+   cbb2c:	fd413662 	ldr	d2, [x19, #616]
+   cbb30:	aa1b03e0 	mov	x0, x27
+   cbb34:	8b170042 	add	x2, x2, x23
+   cbb38:	aa1503e1 	mov	x1, x21
+   cbb3c:	f94073e3 	ldr	x3, [sp, #224]
+   cbb40:	b9400842 	ldr	w2, [x2, #8]
+   cbb44:	fd400061 	ldr	d1, [x3]
+   cbb48:	1e620040 	scvtf	d0, w2
+   cbb4c:	1e620800 	fmul	d0, d0, d2
+   cbb50:	1f4d0400 	fmadd	d0, d0, d13, d1
+   cbb54:	fd0093e0 	str	d0, [sp, #288]
+   cbb58:	94000aba 	bl	ce640 <void std::vector<double, std::allocator<double> >::emplace_back<double>(double&&)>
+   cbb5c:	1e6a2110 	fcmpe	d8, d10
+   cbb60:	540026e8 	b.hi	cc03c <HybridAstar::expandNode(Node&, int)+0x684>  // b.pmore
+   cbb64:	1e692908 	fadd	d8, d8, d9
+   cbb68:	910403fa 	add	x26, sp, #0x100
+   cbb6c:	aa1503e1 	mov	x1, x21
+   cbb70:	aa1a03e0 	mov	x0, x26
+   cbb74:	fd0093e8 	str	d8, [sp, #288]
+   cbb78:	94000ab2 	bl	ce640 <void std::vector<double, std::allocator<double> >::emplace_back<double>(double&&)>
+   cbb7c:	f94077e2 	ldr	x2, [sp, #232]
+   cbb80:	f94067e3 	ldr	x3, [sp, #200]
+   cbb84:	6d401263 	ldp	d3, d4, [x19]
+   cbb88:	fc5f8040 	ldur	d0, [x2, #-8]
+   cbb8c:	fc5f8061 	ldur	d1, [x3, #-8]
+   cbb90:	f94087e0 	ldr	x0, [sp, #264]
+   cbb94:	1e643800 	fsub	d0, d0, d4
+   cbb98:	1e633821 	fsub	d1, d1, d3
+   cbb9c:	fd412a63 	ldr	d3, [x19, #592]
+   cbba0:	fd412e64 	ldr	d4, [x19, #600]
+   cbba4:	fc5f8002 	ldur	d2, [x0, #-8]
+   cbba8:	1e631800 	fdiv	d0, d0, d3
+   cbbac:	1e631821 	fdiv	d1, d1, d3
+   cbbb0:	f94063e0 	ldr	x0, [sp, #192]
+   cbbb4:	1e641842 	fdiv	d2, d2, d4
+   cbbb8:	91002001 	add	x1, x0, #0x8
+   cbbbc:	eb01007f 	cmp	x3, x1
+   cbbc0:	1e780004 	fcvtzs	w4, d0
+   cbbc4:	1e780034 	fcvtzs	w20, d1
+   cbbc8:	b9009fe4 	str	w4, [sp, #156]
+   cbbcc:	1e780044 	fcvtzs	w4, d2
+   cbbd0:	b900abe4 	str	w4, [sp, #168]
+   cbbd4:	540000a0 	b.eq	cbbe8 <HybridAstar::expandNode(Node&, int)+0x230>  // b.none
+   cbbd8:	cb010062 	sub	x2, x3, x1
+   cbbdc:	97ff0059 	bl	8bd40 <memmove@plt>
+   cbbe0:	f94067e1 	ldr	x1, [sp, #200]
+   cbbe4:	f94077e2 	ldr	x2, [sp, #232]
+   cbbe8:	d1002021 	sub	x1, x1, #0x8
+   cbbec:	f94073e0 	ldr	x0, [sp, #224]
+   cbbf0:	f90067e1 	str	x1, [sp, #200]
+   cbbf4:	91002001 	add	x1, x0, #0x8
+   cbbf8:	eb02003f 	cmp	x1, x2
+   cbbfc:	54000080 	b.eq	cbc0c <HybridAstar::expandNode(Node&, int)+0x254>  // b.none
+   cbc00:	cb010042 	sub	x2, x2, x1
+   cbc04:	97ff004f 	bl	8bd40 <memmove@plt>
+   cbc08:	f94077e2 	ldr	x2, [sp, #232]
+   cbc0c:	d1002042 	sub	x2, x2, #0x8
+   cbc10:	f94083e0 	ldr	x0, [sp, #256]
+   cbc14:	f90077e2 	str	x2, [sp, #232]
+   cbc18:	f94087e2 	ldr	x2, [sp, #264]
+   cbc1c:	91002001 	add	x1, x0, #0x8
+   cbc20:	eb02003f 	cmp	x1, x2
+   cbc24:	54000080 	b.eq	cbc34 <HybridAstar::expandNode(Node&, int)+0x27c>  // b.none
+   cbc28:	cb010042 	sub	x2, x2, x1
+   cbc2c:	97ff0045 	bl	8bd40 <memmove@plt>
+   cbc30:	f94087e2 	ldr	x2, [sp, #264]
+   cbc34:	d1002042 	sub	x2, x2, #0x8
+   cbc38:	f90087e2 	str	x2, [sp, #264]
+   cbc3c:	12800123 	mov	w3, #0xfffffff6            	// #-10
+   cbc40:	b9409fe2 	ldr	w2, [sp, #156]
+   cbc44:	aa1c03e1 	mov	x1, x28
+   cbc48:	4f000400 	movi	v0.4s, #0x0
+   cbc4c:	b90127e2 	str	w2, [sp, #292]
+   cbc50:	b940abe2 	ldr	w2, [sp, #168]
+   cbc54:	f94053e0 	ldr	x0, [sp, #160]
+   cbc58:	b90123f4 	str	w20, [sp, #288]
+   cbc5c:	b9012be2 	str	w2, [sp, #296]
+   cbc60:	ad0983e0 	stp	q0, q0, [sp, #304]
+   cbc64:	ad0a83e0 	stp	q0, q0, [sp, #336]
+   cbc68:	ad0b83e0 	stp	q0, q0, [sp, #368]
+   cbc6c:	b901a7e3 	str	w3, [sp, #420]
+   cbc70:	94000ab6 	bl	ce748 <std::vector<double, std::allocator<double> >::operator=(std::vector<double, std::allocator<double> > const&)>
+   cbc74:	aa1b03e1 	mov	x1, x27
+   cbc78:	9100a2a0 	add	x0, x21, #0x28
+   cbc7c:	94000ab3 	bl	ce748 <std::vector<double, std::allocator<double> >::operator=(std::vector<double, std::allocator<double> > const&)>
+   cbc80:	aa1a03e1 	mov	x1, x26
+   cbc84:	910102a0 	add	x0, x21, #0x40
+   cbc88:	94000ab0 	bl	ce748 <std::vector<double, std::allocator<double> >::operator=(std::vector<double, std::allocator<double> > const&)>
+   cbc8c:	97ff0a31 	bl	8e550 <clock@plt>
+   cbc90:	f9414a61 	ldr	x1, [x19, #656]
+   cbc94:	aa1303e0 	mov	x0, x19
+   cbc98:	f9400ec2 	ldr	x2, [x22, #24]
+   cbc9c:	8b170034 	add	x20, x1, x23
+   cbca0:	fc776828 	ldr	d8, [x1, x23]
+   cbca4:	f9401ac4 	ldr	x4, [x22, #48]
+   cbca8:	f94026c3 	ldr	x3, [x22, #72]
+   cbcac:	1e604103 	fmov	d3, d8
+   cbcb0:	fc5f8040 	ldur	d0, [x2, #-8]
+   cbcb4:	fc5f8081 	ldur	d1, [x4, #-8]
+   cbcb8:	fc5f8062 	ldur	d2, [x3, #-8]
+   cbcbc:	b9400a97 	ldr	w23, [x20, #8]
+   cbcc0:	2a1703e1 	mov	w1, w23
+   cbcc4:	97fffb09 	bl	ca8e8 <HybridAstar::isPathCollision(double, double, double, double, int)>
+   cbcc8:	72001c1f 	tst	w0, #0xff
+   cbccc:	54001cc1 	b.ne	cc064 <HybridAstar::expandNode(Node&, int)+0x6ac>  // b.any
+   cbcd0:	1e624108 	fcvt	s8, d8
+   cbcd4:	710002ff 	cmp	w23, #0x0
+   cbcd8:	52800020 	mov	w0, #0x1                   	// #1
+   cbcdc:	fd41366c 	ldr	d12, [x19, #616]
+   cbce0:	bd01a3e8 	str	s8, [sp, #416]
+   cbce4:	5400008c 	b.gt	cbcf4 <HybridAstar::expandNode(Node&, int)+0x33c>
+   cbce8:	fd416a60 	ldr	d0, [x19, #720]
+   cbcec:	12800000 	mov	w0, #0xffffffff            	// #-1
+   cbcf0:	1e60098c 	fmul	d12, d12, d0
+   cbcf4:	1e20c108 	fabs	s8, s8
+   cbcf8:	b9012fe0 	str	w0, [sp, #300]
+   cbcfc:	1e6e1000 	fmov	d0, #1.000000000000000000e+00
+   cbd00:	1e22c108 	fcvt	d8, s8
+   cbd04:	1e6b2110 	fcmpe	d8, d11
+   cbd08:	5400004d 	b.le	cbd10 <HybridAstar::expandNode(Node&, int)+0x358>
+   cbd0c:	fd417260 	ldr	d0, [x19, #736]
+   cbd10:	d00001d7 	adrp	x23, 105000 <__data_start>
+   cbd14:	91002281 	add	x1, x20, #0x8
+   cbd18:	910162a0 	add	x0, x21, #0x58
+   cbd1c:	fd0082e0 	str	d0, [x23, #256]
+   cbd20:	97fff8e0 	bl	ca0a0 <std::vector<int, std::allocator<int> >::_M_fill_assign(unsigned long, int const&) [clone .constprop.0]>
+   cbd24:	97ff0a0b 	bl	8e550 <clock@plt>
+   cbd28:	aa1503e1 	mov	x1, x21
+   cbd2c:	aa1303e0 	mov	x0, x19
+   cbd30:	97fff9f8 	bl	ca510 <HybridAstar::calcuNodeObsCost(Node&)>
+   cbd34:	fd4082e2 	ldr	d2, [x23, #256]
+   cbd38:	aa1303e0 	mov	x0, x19
+   cbd3c:	bd419be1 	ldr	s1, [sp, #408]
+   cbd40:	aa1503e1 	mov	x1, x21
+   cbd44:	bd4072c0 	ldr	s0, [x22, #112]
+   cbd48:	1e62098c 	fmul	d12, d12, d2
+   cbd4c:	fd417a62 	ldr	d2, [x19, #752]
+   cbd50:	1e22c021 	fcvt	d1, s1
+   cbd54:	1e22c000 	fcvt	d0, s0
+   cbd58:	1f410180 	fmadd	d0, d12, d1, d0
+   cbd5c:	1e620800 	fmul	d0, d0, d2
+   cbd60:	1e624000 	fcvt	s0, d0
+   cbd64:	bd0193e0 	str	s0, [sp, #400]
+   cbd68:	97fff906 	bl	ca180 <HybridAstar::calcuNodeCost(Node&)>
+   cbd6c:	b940afe0 	ldr	w0, [sp, #172]
+   cbd70:	b901a7e0 	str	w0, [sp, #420]
+   cbd74:	f9400734 	ldr	x20, [x25, #8]
+   cbd78:	f9400b20 	ldr	x0, [x25, #16]
+   cbd7c:	eb00029f 	cmp	x20, x0
+   cbd80:	54001660 	b.eq	cc04c <HybridAstar::expandNode(Node&, int)+0x694>  // b.none
+   cbd84:	3dc04be0 	ldr	q0, [sp, #288]
+   cbd88:	aa1403f7 	mov	x23, x20
+   cbd8c:	a9536be0 	ldp	x0, x26, [sp, #304]
+   cbd90:	d2800003 	mov	x3, #0x0                   	// #0
+   cbd94:	3d800280 	str	q0, [x20]
+   cbd98:	a9817eff 	stp	xzr, xzr, [x23, #16]!
+   cbd9c:	cb00035a 	sub	x26, x26, x0
+   cbda0:	f9000aff 	str	xzr, [x23, #16]
+   cbda4:	eb9a0fff 	cmp	xzr, x26, asr #3
+   cbda8:	9343ff40 	asr	x0, x26, #3
+   cbdac:	540000e0 	b.eq	cbdc8 <HybridAstar::expandNode(Node&, int)+0x410>  // b.none
+   cbdb0:	92fe0001 	mov	x1, #0xfffffffffffffff     	// #1152921504606846975
+   cbdb4:	eb01001f 	cmp	x0, x1
+   cbdb8:	540015e8 	b.hi	cc074 <HybridAstar::expandNode(Node&, int)+0x6bc>  // b.pmore
+   cbdbc:	aa1a03e0 	mov	x0, x26
+   cbdc0:	97ff083c 	bl	8deb0 <operator new(unsigned long)@plt>
+   cbdc4:	aa0003e3 	mov	x3, x0
+   cbdc8:	4e080c60 	dup	v0.2d, x3
+   cbdcc:	8b1a007a 	add	x26, x3, x26
+   cbdd0:	3d800680 	str	q0, [x20, #16]
+   cbdd4:	f9000afa 	str	x26, [x23, #16]
+   cbdd8:	a9530be1 	ldp	x1, x2, [sp, #304]
+   cbddc:	eb02003f 	cmp	x1, x2
+   cbde0:	cb01005b 	sub	x27, x2, x1
+   cbde4:	540000a0 	b.eq	cbdf8 <HybridAstar::expandNode(Node&, int)+0x440>  // b.none
+   cbde8:	aa0303e0 	mov	x0, x3
+   cbdec:	aa1b03e2 	mov	x2, x27
+   cbdf0:	97feffd4 	bl	8bd40 <memmove@plt>
+   cbdf4:	aa0003e3 	mov	x3, x0
+   cbdf8:	8b1b0063 	add	x3, x3, x27
+   cbdfc:	f90006e3 	str	x3, [x23, #8]
+   cbe00:	aa1403fa 	mov	x26, x20
+   cbe04:	d2800003 	mov	x3, #0x0                   	// #0
+   cbe08:	a954dfe0 	ldp	x0, x23, [sp, #328]
+   cbe0c:	a982ff5f 	stp	xzr, xzr, [x26, #40]!
+   cbe10:	f9000b5f 	str	xzr, [x26, #16]
+   cbe14:	cb0002f7 	sub	x23, x23, x0
+   cbe18:	eb970fff 	cmp	xzr, x23, asr #3
+   cbe1c:	9343fee0 	asr	x0, x23, #3
+   cbe20:	540000e0 	b.eq	cbe3c <HybridAstar::expandNode(Node&, int)+0x484>  // b.none
+   cbe24:	92fe0001 	mov	x1, #0xfffffffffffffff     	// #1152921504606846975
+   cbe28:	eb01001f 	cmp	x0, x1
+   cbe2c:	540012a8 	b.hi	cc080 <HybridAstar::expandNode(Node&, int)+0x6c8>  // b.pmore
+   cbe30:	aa1703e0 	mov	x0, x23
+   cbe34:	97ff081f 	bl	8deb0 <operator new(unsigned long)@plt>
+   cbe38:	aa0003e3 	mov	x3, x0
+   cbe3c:	4e080c60 	dup	v0.2d, x3
+   cbe40:	8b170077 	add	x23, x3, x23
+   cbe44:	3c828280 	stur	q0, [x20, #40]
+   cbe48:	f9000b57 	str	x23, [x26, #16]
+   cbe4c:	a9548be1 	ldp	x1, x2, [sp, #328]
+   cbe50:	eb02003f 	cmp	x1, x2
+   cbe54:	cb01005b 	sub	x27, x2, x1
+   cbe58:	540000a0 	b.eq	cbe6c <HybridAstar::expandNode(Node&, int)+0x4b4>  // b.none
+   cbe5c:	aa0303e0 	mov	x0, x3
+   cbe60:	aa1b03e2 	mov	x2, x27
+   cbe64:	97feffb7 	bl	8bd40 <memmove@plt>
+   cbe68:	aa0003e3 	mov	x3, x0
+   cbe6c:	8b1b0063 	add	x3, x3, x27
+   cbe70:	f9000743 	str	x3, [x26, #8]
+   cbe74:	aa1403f7 	mov	x23, x20
+   cbe78:	d2800003 	mov	x3, #0x0                   	// #0
+   cbe7c:	a9566be0 	ldp	x0, x26, [sp, #352]
+   cbe80:	a9847eff 	stp	xzr, xzr, [x23, #64]!
+   cbe84:	f9000aff 	str	xzr, [x23, #16]
+   cbe88:	cb00035a 	sub	x26, x26, x0
+   cbe8c:	eb9a0fff 	cmp	xzr, x26, asr #3
+   cbe90:	9343ff40 	asr	x0, x26, #3
+   cbe94:	540000e0 	b.eq	cbeb0 <HybridAstar::expandNode(Node&, int)+0x4f8>  // b.none
+   cbe98:	92fe0001 	mov	x1, #0xfffffffffffffff     	// #1152921504606846975
+   cbe9c:	eb01001f 	cmp	x0, x1
+   cbea0:	54000ee8 	b.hi	cc07c <HybridAstar::expandNode(Node&, int)+0x6c4>  // b.pmore
+   cbea4:	aa1a03e0 	mov	x0, x26
+   cbea8:	97ff0802 	bl	8deb0 <operator new(unsigned long)@plt>
+   cbeac:	aa0003e3 	mov	x3, x0
+   cbeb0:	4e080c60 	dup	v0.2d, x3
+   cbeb4:	8b1a007a 	add	x26, x3, x26
+   cbeb8:	3d801280 	str	q0, [x20, #64]
+   cbebc:	f9000afa 	str	x26, [x23, #16]
+   cbec0:	a9560be1 	ldp	x1, x2, [sp, #352]
+   cbec4:	eb02003f 	cmp	x1, x2
+   cbec8:	cb01005b 	sub	x27, x2, x1
+   cbecc:	540000a0 	b.eq	cbee0 <HybridAstar::expandNode(Node&, int)+0x528>  // b.none
+   cbed0:	aa0303e0 	mov	x0, x3
+   cbed4:	aa1b03e2 	mov	x2, x27
+   cbed8:	97feff9a 	bl	8bd40 <memmove@plt>
+   cbedc:	aa0003e3 	mov	x3, x0
+   cbee0:	aa1403fa 	mov	x26, x20
+   cbee4:	8b1b0063 	add	x3, x3, x27
+   cbee8:	f940bfe0 	ldr	x0, [sp, #376]
+   cbeec:	f90006e3 	str	x3, [x23, #8]
+   cbef0:	f940c3f7 	ldr	x23, [sp, #384]
+   cbef4:	a985ff5f 	stp	xzr, xzr, [x26, #88]!
+   cbef8:	d2800003 	mov	x3, #0x0                   	// #0
+   cbefc:	cb0002f7 	sub	x23, x23, x0
+   cbf00:	f9000b5f 	str	xzr, [x26, #16]
+   cbf04:	eb970bff 	cmp	xzr, x23, asr #2
+   cbf08:	9342fee0 	asr	x0, x23, #2
+   cbf0c:	540000e0 	b.eq	cbf28 <HybridAstar::expandNode(Node&, int)+0x570>  // b.none
+   cbf10:	92fc0001 	mov	x1, #0x1fffffffffffffff    	// #2305843009213693951
+   cbf14:	eb01001f 	cmp	x0, x1
+   cbf18:	54000b08 	b.hi	cc078 <HybridAstar::expandNode(Node&, int)+0x6c0>  // b.pmore
+   cbf1c:	aa1703e0 	mov	x0, x23
+   cbf20:	97ff07e4 	bl	8deb0 <operator new(unsigned long)@plt>
+   cbf24:	aa0003e3 	mov	x3, x0
+   cbf28:	4e080c60 	dup	v0.2d, x3
+   cbf2c:	8b170077 	add	x23, x3, x23
+   cbf30:	3c858280 	stur	q0, [x20, #88]
+   cbf34:	f9000b57 	str	x23, [x26, #16]
+   cbf38:	a9578bf7 	ldp	x23, x2, [sp, #376]
+   cbf3c:	eb0202ff 	cmp	x23, x2
+   cbf40:	cb17005b 	sub	x27, x2, x23
+   cbf44:	540000c0 	b.eq	cbf5c <HybridAstar::expandNode(Node&, int)+0x5a4>  // b.none
+   cbf48:	aa0303e0 	mov	x0, x3
+   cbf4c:	aa1b03e2 	mov	x2, x27
+   cbf50:	aa1703e1 	mov	x1, x23
+   cbf54:	97feff7b 	bl	8bd40 <memmove@plt>
+   cbf58:	aa0003e3 	mov	x3, x0
+   cbf5c:	3dc067e0 	ldr	q0, [sp, #400]
+   cbf60:	8b1b0063 	add	x3, x3, x27
+   cbf64:	b941a7e1 	ldr	w1, [sp, #420]
+   cbf68:	f9400720 	ldr	x0, [x25, #8]
+   cbf6c:	f9000743 	str	x3, [x26, #8]
+   cbf70:	3d801e80 	str	q0, [x20, #112]
+   cbf74:	91022000 	add	x0, x0, #0x88
+   cbf78:	bd41a3e0 	ldr	s0, [sp, #416]
+   cbf7c:	b9008681 	str	w1, [x20, #132]
+   cbf80:	bd008280 	str	s0, [x20, #128]
+   cbf84:	f9000720 	str	x0, [x25, #8]
+   cbf88:	b4000077 	cbz	x23, cbf94 <HybridAstar::expandNode(Node&, int)+0x5dc>
+   cbf8c:	aa1703e0 	mov	x0, x23
+   cbf90:	97ff0044 	bl	8c0a0 <operator delete(void*)@plt>
+   cbf94:	f940b3e0 	ldr	x0, [sp, #352]
+   cbf98:	b4000040 	cbz	x0, cbfa0 <HybridAstar::expandNode(Node&, int)+0x5e8>
+   cbf9c:	97ff0041 	bl	8c0a0 <operator delete(void*)@plt>
+   cbfa0:	f940a7e0 	ldr	x0, [sp, #328]
+   cbfa4:	b4000040 	cbz	x0, cbfac <HybridAstar::expandNode(Node&, int)+0x5f4>
+   cbfa8:	97ff003e 	bl	8c0a0 <operator delete(void*)@plt>
+   cbfac:	f9409be0 	ldr	x0, [sp, #304]
+   cbfb0:	b4000040 	cbz	x0, cbfb8 <HybridAstar::expandNode(Node&, int)+0x600>
+   cbfb4:	97ff003b 	bl	8c0a0 <operator delete(void*)@plt>
+   cbfb8:	f94083e0 	ldr	x0, [sp, #256]
+   cbfbc:	b4000040 	cbz	x0, cbfc4 <HybridAstar::expandNode(Node&, int)+0x60c>
+   cbfc0:	97ff0038 	bl	8c0a0 <operator delete(void*)@plt>
+   cbfc4:	f94073e0 	ldr	x0, [sp, #224]
+   cbfc8:	b4000040 	cbz	x0, cbfd0 <HybridAstar::expandNode(Node&, int)+0x618>
+   cbfcc:	97ff0035 	bl	8c0a0 <operator delete(void*)@plt>
+   cbfd0:	f94063e0 	ldr	x0, [sp, #192]
+   cbfd4:	b4000040 	cbz	x0, cbfdc <HybridAstar::expandNode(Node&, int)+0x624>
+   cbfd8:	97ff0032 	bl	8c0a0 <operator delete(void*)@plt>
+   cbfdc:	f9414a61 	ldr	x1, [x19, #656]
+   cbfe0:	91000718 	add	x24, x24, #0x1
+   cbfe4:	f9414e60 	ldr	x0, [x19, #664]
+   cbfe8:	cb010000 	sub	x0, x0, x1
+   cbfec:	eb80131f 	cmp	x24, x0, asr #4
+   cbff0:	54ffd2c3 	b.cc	cba48 <HybridAstar::expandNode(Node&, int)+0x90>  // b.lo, b.ul, b.last
+   cbff4:	a94363f7 	ldp	x23, x24, [sp, #48]
+   cbff8:	a94573fb 	ldp	x27, x28, [sp, #80]
+   cbffc:	6d4627e8 	ldp	d8, d9, [sp, #96]
+   cc000:	6d472fea 	ldp	d10, d11, [sp, #112]
+   cc004:	6d4837ec 	ldp	d12, d13, [sp, #128]
+   cc008:	900001c0 	adrp	x0, 104000 <DrDDSPublisher<drdds::msg::JointsCmdPubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   cc00c:	f947f400 	ldr	x0, [x0, #4072]
+   cc010:	f940d7e1 	ldr	x1, [sp, #424]
+   cc014:	f9400002 	ldr	x2, [x0]
+   cc018:	eb020021 	subs	x1, x1, x2
+   cc01c:	d2800002 	mov	x2, #0x0                   	// #0
+   cc020:	54000321 	b.ne	cc084 <HybridAstar::expandNode(Node&, int)+0x6cc>  // b.any
+   cc024:	aa1903e0 	mov	x0, x25
+   cc028:	a94153f3 	ldp	x19, x20, [sp, #16]
+   cc02c:	a9425bf5 	ldp	x21, x22, [sp, #32]
+   cc030:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   cc034:	a8db7bfd 	ldp	x29, x30, [sp], #432
+   cc038:	d65f03c0 	ret
+   cc03c:	1e692110 	fcmpe	d8, d9
+   cc040:	54ffd94b 	b.lt	cbb68 <HybridAstar::expandNode(Node&, int)+0x1b0>  // b.tstop
+   cc044:	1e693908 	fsub	d8, d8, d9
+   cc048:	17fffec8 	b	cbb68 <HybridAstar::expandNode(Node&, int)+0x1b0>
+   cc04c:	aa1403e1 	mov	x1, x20
+   cc050:	aa1503e2 	mov	x2, x21
+   cc054:	aa1903e0 	mov	x0, x25
+   cc058:	94000b54 	bl	ceda8 <void std::vector<Node, std::allocator<Node> >::_M_realloc_insert<Node&>(__gnu_cxx::__normal_iterator<Node*, std::vector<Node, std::allocator<Node> > >, Node&)>
+   cc05c:	f940bff7 	ldr	x23, [sp, #376]
+   cc060:	17ffffca 	b	cbf88 <HybridAstar::expandNode(Node&, int)+0x5d0>
+   cc064:	f940bfe0 	ldr	x0, [sp, #376]
+   cc068:	b4fff960 	cbz	x0, cbf94 <HybridAstar::expandNode(Node&, int)+0x5dc>
+   cc06c:	97ff000d 	bl	8c0a0 <operator delete(void*)@plt>
+   cc070:	17ffffc9 	b	cbf94 <HybridAstar::expandNode(Node&, int)+0x5dc>
+   cc074:	97ff0753 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc078:	97ff0752 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc07c:	97ff0751 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc080:	97ff0750 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc084:	a90363f7 	stp	x23, x24, [sp, #48]
+   cc088:	a90573fb 	stp	x27, x28, [sp, #80]
+   cc08c:	6d0627e8 	stp	d8, d9, [sp, #96]
+   cc090:	6d072fea 	stp	d10, d11, [sp, #112]
+   cc094:	6d0837ec 	stp	d12, d13, [sp, #128]
+   cc098:	97ff09ba 	bl	8e780 <__stack_chk_fail@plt>
+   cc09c:	aa0003f3 	mov	x19, x0
+   cc0a0:	f9400a80 	ldr	x0, [x20, #16]
+   cc0a4:	b4000040 	cbz	x0, cc0ac <HybridAstar::expandNode(Node&, int)+0x6f4>
+   cc0a8:	97fefffe 	bl	8c0a0 <operator delete(void*)@plt>
+   cc0ac:	aa1503e0 	mov	x0, x21
+   cc0b0:	97ff415a 	bl	9c618 <Node::~Node()>
+   cc0b4:	f94083e0 	ldr	x0, [sp, #256]
+   cc0b8:	b4000040 	cbz	x0, cc0c0 <HybridAstar::expandNode(Node&, int)+0x708>
+   cc0bc:	97fefff9 	bl	8c0a0 <operator delete(void*)@plt>
+   cc0c0:	f94073e0 	ldr	x0, [sp, #224]
+   cc0c4:	b4000040 	cbz	x0, cc0cc <HybridAstar::expandNode(Node&, int)+0x714>
+   cc0c8:	97fefff6 	bl	8c0a0 <operator delete(void*)@plt>
+   cc0cc:	f94063e0 	ldr	x0, [sp, #192]
+   cc0d0:	b4000040 	cbz	x0, cc0d8 <HybridAstar::expandNode(Node&, int)+0x720>
+   cc0d4:	97fefff3 	bl	8c0a0 <operator delete(void*)@plt>
+   cc0d8:	aa1903e0 	mov	x0, x25
+   cc0dc:	94000931 	bl	ce5a0 <std::vector<Node, std::allocator<Node> >::~vector()>
+   cc0e0:	aa1303e0 	mov	x0, x19
+   cc0e4:	97ff059b 	bl	8d750 <_Unwind_Resume@plt>
+   cc0e8:	f94063e1 	ldr	x1, [sp, #192]
+   cc0ec:	aa0003f3 	mov	x19, x0
+   cc0f0:	b4ffff41 	cbz	x1, cc0d8 <HybridAstar::expandNode(Node&, int)+0x720>
+   cc0f4:	aa0103e0 	mov	x0, x1
+   cc0f8:	97feffea 	bl	8c0a0 <operator delete(void*)@plt>
+   cc0fc:	17fffff7 	b	cc0d8 <HybridAstar::expandNode(Node&, int)+0x720>
+   cc100:	aa0003f3 	mov	x19, x0
+   cc104:	17ffffea 	b	cc0ac <HybridAstar::expandNode(Node&, int)+0x6f4>
+   cc108:	aa0003f3 	mov	x19, x0
+   cc10c:	17ffffea 	b	cc0b4 <HybridAstar::expandNode(Node&, int)+0x6fc>
+   cc110:	f94083e1 	ldr	x1, [sp, #256]
+   cc114:	aa0003f3 	mov	x19, x0
+   cc118:	b4fffd41 	cbz	x1, cc0c0 <HybridAstar::expandNode(Node&, int)+0x708>
+   cc11c:	aa0103e0 	mov	x0, x1
+   cc120:	97feffe0 	bl	8c0a0 <operator delete(void*)@plt>
+   cc124:	17ffffe7 	b	cc0c0 <HybridAstar::expandNode(Node&, int)+0x708>
+   cc128:	f94073e1 	ldr	x1, [sp, #224]
+   cc12c:	aa0003f3 	mov	x19, x0
+   cc130:	b4fffce1 	cbz	x1, cc0cc <HybridAstar::expandNode(Node&, int)+0x714>
+   cc134:	aa0103e0 	mov	x0, x1
+   cc138:	97feffda 	bl	8c0a0 <operator delete(void*)@plt>
+   cc13c:	17ffffe4 	b	cc0cc <HybridAstar::expandNode(Node&, int)+0x714>
+   cc140:	f9402281 	ldr	x1, [x20, #64]
+   cc144:	aa0003f3 	mov	x19, x0
+   cc148:	b4000061 	cbz	x1, cc154 <HybridAstar::expandNode(Node&, int)+0x79c>
+   cc14c:	aa0103e0 	mov	x0, x1
+   cc150:	97feffd4 	bl	8c0a0 <operator delete(void*)@plt>
+   cc154:	f9401680 	ldr	x0, [x20, #40]
+   cc158:	b4fffa40 	cbz	x0, cc0a0 <HybridAstar::expandNode(Node&, int)+0x6e8>
+   cc15c:	97feffd1 	bl	8c0a0 <operator delete(void*)@plt>
+   cc160:	17ffffd0 	b	cc0a0 <HybridAstar::expandNode(Node&, int)+0x6e8>
+   cc164:	aa0003f3 	mov	x19, x0
+   cc168:	17fffffb 	b	cc154 <HybridAstar::expandNode(Node&, int)+0x79c>
+   cc16c:	d503201f 	nop
+
+00000000000cc170 <HybridAstar::expandNodeBack(Node&, int)>:
+   cc170:	a9a57bfd 	stp	x29, x30, [sp, #-432]!
+   cc174:	900001c3 	adrp	x3, 104000 <DrDDSPublisher<drdds::msg::JointsCmdPubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   cc178:	910003fd 	mov	x29, sp
+   cc17c:	f947f463 	ldr	x3, [x3, #4072]
+   cc180:	a90153f3 	stp	x19, x20, [sp, #16]
+   cc184:	aa0003f3 	mov	x19, x0
+   cc188:	f9400060 	ldr	x0, [x3]
+   cc18c:	f900d7e0 	str	x0, [sp, #424]
+   cc190:	d2800000 	mov	x0, #0x0                   	// #0
+   cc194:	a90363f7 	stp	x23, x24, [sp, #48]
+   cc198:	aa0103f7 	mov	x23, x1
+   cc19c:	a9046bf9 	stp	x25, x26, [sp, #64]
+   cc1a0:	aa0803f9 	mov	x25, x8
+   cc1a4:	f9415661 	ldr	x1, [x19, #680]
+   cc1a8:	a9007d1f 	stp	xzr, xzr, [x8]
+   cc1ac:	f9415a60 	ldr	x0, [x19, #688]
+   cc1b0:	f900091f 	str	xzr, [x8, #16]
+   cc1b4:	b900afe2 	str	w2, [sp, #172]
+   cc1b8:	eb00003f 	cmp	x1, x0
+   cc1bc:	54003460 	b.eq	cc848 <HybridAstar::expandNodeBack(Node&, int)+0x6d8>  // b.none
+   cc1c0:	9102e3e0 	add	x0, sp, #0xb8
+   cc1c4:	a9025bf5 	stp	x21, x22, [sp, #32]
+   cc1c8:	910483f6 	add	x22, sp, #0x120
+   cc1cc:	f9004fe0 	str	x0, [sp, #152]
+   cc1d0:	910042c0 	add	x0, x22, #0x10
+   cc1d4:	f90053e0 	str	x0, [sp, #160]
+   cc1d8:	90000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   cc1dc:	6d0627e8 	stp	d8, d9, [sp, #96]
+   cc1e0:	d2800018 	mov	x24, #0x0                   	// #0
+   cc1e4:	fd47b009 	ldr	d9, [x0, #3936]
+   cc1e8:	90000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   cc1ec:	a90573fb 	stp	x27, x28, [sp, #80]
+   cc1f0:	fd47a808 	ldr	d8, [x0, #3920]
+   cc1f4:	6d072fea 	stp	d10, d11, [sp, #112]
+   cc1f8:	fd0043ec 	str	d12, [sp, #128]
+   cc1fc:	1400001d 	b	cc270 <HybridAstar::expandNodeBack(Node&, int)+0x100>
+   cc200:	f940bfe0 	ldr	x0, [sp, #376]
+   cc204:	b4000060 	cbz	x0, cc210 <HybridAstar::expandNodeBack(Node&, int)+0xa0>
+   cc208:	97feffa6 	bl	8c0a0 <operator delete(void*)@plt>
+   cc20c:	d503201f 	nop
+   cc210:	f940b3e0 	ldr	x0, [sp, #352]
+   cc214:	b4000040 	cbz	x0, cc21c <HybridAstar::expandNodeBack(Node&, int)+0xac>
+   cc218:	97feffa2 	bl	8c0a0 <operator delete(void*)@plt>
+   cc21c:	f940a7e0 	ldr	x0, [sp, #328]
+   cc220:	b4000040 	cbz	x0, cc228 <HybridAstar::expandNodeBack(Node&, int)+0xb8>
+   cc224:	97feff9f 	bl	8c0a0 <operator delete(void*)@plt>
+   cc228:	f9409be0 	ldr	x0, [sp, #304]
+   cc22c:	b4000040 	cbz	x0, cc234 <HybridAstar::expandNodeBack(Node&, int)+0xc4>
+   cc230:	97feff9c 	bl	8c0a0 <operator delete(void*)@plt>
+   cc234:	f94083e0 	ldr	x0, [sp, #256]
+   cc238:	b4000040 	cbz	x0, cc240 <HybridAstar::expandNodeBack(Node&, int)+0xd0>
+   cc23c:	97feff99 	bl	8c0a0 <operator delete(void*)@plt>
+   cc240:	f94073e0 	ldr	x0, [sp, #224]
+   cc244:	b4000040 	cbz	x0, cc24c <HybridAstar::expandNodeBack(Node&, int)+0xdc>
+   cc248:	97feff96 	bl	8c0a0 <operator delete(void*)@plt>
+   cc24c:	f94063e0 	ldr	x0, [sp, #192]
+   cc250:	b4000040 	cbz	x0, cc258 <HybridAstar::expandNodeBack(Node&, int)+0xe8>
+   cc254:	97feff93 	bl	8c0a0 <operator delete(void*)@plt>
+   cc258:	f9415661 	ldr	x1, [x19, #680]
+   cc25c:	91000718 	add	x24, x24, #0x1
+   cc260:	f9415a60 	ldr	x0, [x19, #688]
+   cc264:	cb010000 	sub	x0, x0, x1
+   cc268:	eb80131f 	cmp	x24, x0, asr #4
+   cc26c:	54002e42 	b.cs	cc834 <HybridAstar::expandNodeBack(Node&, int)+0x6c4>  // b.hs, b.nlast
+   cc270:	f9400ee1 	ldr	x1, [x23, #24]
+   cc274:	d2800100 	mov	x0, #0x8                   	// #8
+   cc278:	f85f8034 	ldur	x20, [x1, #-8]
+   cc27c:	a90c7fff 	stp	xzr, xzr, [sp, #192]
+   cc280:	f9006bff 	str	xzr, [sp, #208]
+   cc284:	97ff070b 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc288:	aa0003e1 	mov	x1, x0
+   cc28c:	d2800100 	mov	x0, #0x8                   	// #8
+   cc290:	f9401ae3 	ldr	x3, [x23, #48]
+   cc294:	8b000022 	add	x2, x1, x0
+   cc298:	f9000034 	str	x20, [x1]
+   cc29c:	f85f8074 	ldur	x20, [x3, #-8]
+   cc2a0:	a90c0be1 	stp	x1, x2, [sp, #192]
+   cc2a4:	f9006be2 	str	x2, [sp, #208]
+   cc2a8:	a90e7fff 	stp	xzr, xzr, [sp, #224]
+   cc2ac:	f9007bff 	str	xzr, [sp, #240]
+   cc2b0:	97ff0700 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc2b4:	aa0003e1 	mov	x1, x0
+   cc2b8:	d2800100 	mov	x0, #0x8                   	// #8
+   cc2bc:	f94026e3 	ldr	x3, [x23, #72]
+   cc2c0:	8b000022 	add	x2, x1, x0
+   cc2c4:	f9000034 	str	x20, [x1]
+   cc2c8:	fc5f806a 	ldur	d10, [x3, #-8]
+   cc2cc:	a90e0be1 	stp	x1, x2, [sp, #224]
+   cc2d0:	f9007be2 	str	x2, [sp, #240]
+   cc2d4:	a9107fff 	stp	xzr, xzr, [sp, #256]
+   cc2d8:	f9008bff 	str	xzr, [sp, #272]
+   cc2dc:	97ff06f5 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc2e0:	f9415664 	ldr	x4, [x19, #680]
+   cc2e4:	aa0003e2 	mov	x2, x0
+   cc2e8:	d37cef15 	lsl	x21, x24, #4
+   cc2ec:	91002003 	add	x3, x0, #0x8
+   cc2f0:	8b150085 	add	x5, x4, x21
+   cc2f4:	9102c3e1 	add	x1, sp, #0xb0
+   cc2f8:	fd00004a 	str	d10, [x2]
+   cc2fc:	910303fc 	add	x28, sp, #0xc0
+   cc300:	f9404fe0 	ldr	x0, [sp, #152]
+   cc304:	fc756880 	ldr	d0, [x4, x21]
+   cc308:	f90083e2 	str	x2, [sp, #256]
+   cc30c:	b94008a2 	ldr	w2, [x5, #8]
+   cc310:	a9108fe3 	stp	x3, x3, [sp, #264]
+   cc314:	1e62004b 	scvtf	d11, w2
+   cc318:	1f40296a 	fmadd	d10, d11, d0, d10
+   cc31c:	1e604140 	fmov	d0, d10
+   cc320:	97ff0598 	bl	8d980 <sincos@plt>
+   cc324:	fd413660 	ldr	d0, [x19, #616]
+   cc328:	aa1c03e0 	mov	x0, x28
+   cc32c:	f94063e2 	ldr	x2, [sp, #192]
+   cc330:	aa1603e1 	mov	x1, x22
+   cc334:	1e60096b 	fmul	d11, d11, d0
+   cc338:	6d4b33e1 	ldp	d1, d12, [sp, #176]
+   cc33c:	fd400040 	ldr	d0, [x2]
+   cc340:	1f41016b 	fmadd	d11, d11, d1, d0
+   cc344:	fd0093eb 	str	d11, [sp, #288]
+   cc348:	940008be 	bl	ce640 <void std::vector<double, std::allocator<double> >::emplace_back<double>(double&&)>
+   cc34c:	f9415662 	ldr	x2, [x19, #680]
+   cc350:	910383fb 	add	x27, sp, #0xe0
+   cc354:	fd413662 	ldr	d2, [x19, #616]
+   cc358:	aa1b03e0 	mov	x0, x27
+   cc35c:	8b150042 	add	x2, x2, x21
+   cc360:	aa1603e1 	mov	x1, x22
+   cc364:	f94073e3 	ldr	x3, [sp, #224]
+   cc368:	b9400842 	ldr	w2, [x2, #8]
+   cc36c:	fd400061 	ldr	d1, [x3]
+   cc370:	1e620040 	scvtf	d0, w2
+   cc374:	1e620800 	fmul	d0, d0, d2
+   cc378:	1f4c0400 	fmadd	d0, d0, d12, d1
+   cc37c:	fd0093e0 	str	d0, [sp, #288]
+   cc380:	940008b0 	bl	ce640 <void std::vector<double, std::allocator<double> >::emplace_back<double>(double&&)>
+   cc384:	1e692150 	fcmpe	d10, d9
+   cc388:	540023a8 	b.hi	cc7fc <HybridAstar::expandNodeBack(Node&, int)+0x68c>  // b.pmore
+   cc38c:	1e68294a 	fadd	d10, d10, d8
+   cc390:	910403fa 	add	x26, sp, #0x100
+   cc394:	aa1603e1 	mov	x1, x22
+   cc398:	aa1a03e0 	mov	x0, x26
+   cc39c:	fd0093ea 	str	d10, [sp, #288]
+   cc3a0:	940008a8 	bl	ce640 <void std::vector<double, std::allocator<double> >::emplace_back<double>(double&&)>
+   cc3a4:	f94077e2 	ldr	x2, [sp, #232]
+   cc3a8:	f94067e3 	ldr	x3, [sp, #200]
+   cc3ac:	6d401263 	ldp	d3, d4, [x19]
+   cc3b0:	fc5f8040 	ldur	d0, [x2, #-8]
+   cc3b4:	fc5f8061 	ldur	d1, [x3, #-8]
+   cc3b8:	f94087e0 	ldr	x0, [sp, #264]
+   cc3bc:	1e643800 	fsub	d0, d0, d4
+   cc3c0:	1e633821 	fsub	d1, d1, d3
+   cc3c4:	fd412a63 	ldr	d3, [x19, #592]
+   cc3c8:	fd412e64 	ldr	d4, [x19, #600]
+   cc3cc:	fc5f8002 	ldur	d2, [x0, #-8]
+   cc3d0:	1e631800 	fdiv	d0, d0, d3
+   cc3d4:	1e631821 	fdiv	d1, d1, d3
+   cc3d8:	f94063e0 	ldr	x0, [sp, #192]
+   cc3dc:	1e641842 	fdiv	d2, d2, d4
+   cc3e0:	91002001 	add	x1, x0, #0x8
+   cc3e4:	eb01007f 	cmp	x3, x1
+   cc3e8:	1e780004 	fcvtzs	w4, d0
+   cc3ec:	1e780034 	fcvtzs	w20, d1
+   cc3f0:	b90093e4 	str	w4, [sp, #144]
+   cc3f4:	1e780044 	fcvtzs	w4, d2
+   cc3f8:	b900abe4 	str	w4, [sp, #168]
+   cc3fc:	540000a0 	b.eq	cc410 <HybridAstar::expandNodeBack(Node&, int)+0x2a0>  // b.none
+   cc400:	cb010062 	sub	x2, x3, x1
+   cc404:	97fefe4f 	bl	8bd40 <memmove@plt>
+   cc408:	f94067e1 	ldr	x1, [sp, #200]
+   cc40c:	f94077e2 	ldr	x2, [sp, #232]
+   cc410:	d1002021 	sub	x1, x1, #0x8
+   cc414:	f94073e0 	ldr	x0, [sp, #224]
+   cc418:	f90067e1 	str	x1, [sp, #200]
+   cc41c:	91002001 	add	x1, x0, #0x8
+   cc420:	eb02003f 	cmp	x1, x2
+   cc424:	54000080 	b.eq	cc434 <HybridAstar::expandNodeBack(Node&, int)+0x2c4>  // b.none
+   cc428:	cb010042 	sub	x2, x2, x1
+   cc42c:	97fefe45 	bl	8bd40 <memmove@plt>
+   cc430:	f94077e2 	ldr	x2, [sp, #232]
+   cc434:	d1002042 	sub	x2, x2, #0x8
+   cc438:	f94083e0 	ldr	x0, [sp, #256]
+   cc43c:	f90077e2 	str	x2, [sp, #232]
+   cc440:	f94087e2 	ldr	x2, [sp, #264]
+   cc444:	91002001 	add	x1, x0, #0x8
+   cc448:	eb02003f 	cmp	x1, x2
+   cc44c:	54000080 	b.eq	cc45c <HybridAstar::expandNodeBack(Node&, int)+0x2ec>  // b.none
+   cc450:	cb010042 	sub	x2, x2, x1
+   cc454:	97fefe3b 	bl	8bd40 <memmove@plt>
+   cc458:	f94087e2 	ldr	x2, [sp, #264]
+   cc45c:	d1002042 	sub	x2, x2, #0x8
+   cc460:	f90087e2 	str	x2, [sp, #264]
+   cc464:	12800123 	mov	w3, #0xfffffff6            	// #-10
+   cc468:	b94093e2 	ldr	w2, [sp, #144]
+   cc46c:	aa1c03e1 	mov	x1, x28
+   cc470:	4f000400 	movi	v0.4s, #0x0
+   cc474:	b90127e2 	str	w2, [sp, #292]
+   cc478:	b940abe2 	ldr	w2, [sp, #168]
+   cc47c:	f94053e0 	ldr	x0, [sp, #160]
+   cc480:	b90123f4 	str	w20, [sp, #288]
+   cc484:	b9012be2 	str	w2, [sp, #296]
+   cc488:	ad0983e0 	stp	q0, q0, [sp, #304]
+   cc48c:	ad0a83e0 	stp	q0, q0, [sp, #336]
+   cc490:	ad0b83e0 	stp	q0, q0, [sp, #368]
+   cc494:	b901a7e3 	str	w3, [sp, #420]
+   cc498:	940008ac 	bl	ce748 <std::vector<double, std::allocator<double> >::operator=(std::vector<double, std::allocator<double> > const&)>
+   cc49c:	aa1b03e1 	mov	x1, x27
+   cc4a0:	9100a2c0 	add	x0, x22, #0x28
+   cc4a4:	940008a9 	bl	ce748 <std::vector<double, std::allocator<double> >::operator=(std::vector<double, std::allocator<double> > const&)>
+   cc4a8:	aa1a03e1 	mov	x1, x26
+   cc4ac:	910102c0 	add	x0, x22, #0x40
+   cc4b0:	940008a6 	bl	ce748 <std::vector<double, std::allocator<double> >::operator=(std::vector<double, std::allocator<double> > const&)>
+   cc4b4:	f9415660 	ldr	x0, [x19, #680]
+   cc4b8:	bd4072e0 	ldr	s0, [x23, #112]
+   cc4bc:	8b150001 	add	x1, x0, x21
+   cc4c0:	fd413662 	ldr	d2, [x19, #616]
+   cc4c4:	fc756801 	ldr	d1, [x0, x21]
+   cc4c8:	1e22c000 	fcvt	d0, s0
+   cc4cc:	b9400820 	ldr	w0, [x1, #8]
+   cc4d0:	1e624021 	fcvt	s1, d1
+   cc4d4:	7100001f 	cmp	w0, #0x0
+   cc4d8:	bd01a3e1 	str	s1, [sp, #416]
+   cc4dc:	5400198d 	b.le	cc80c <HybridAstar::expandNodeBack(Node&, int)+0x69c>
+   cc4e0:	1e62280a 	fadd	d10, d0, d2
+   cc4e4:	52800020 	mov	w0, #0x1                   	// #1
+   cc4e8:	a95487f4 	ldp	x20, x1, [sp, #328]
+   cc4ec:	b9012fe0 	str	w0, [sp, #300]
+   cc4f0:	f9409bf2 	ldr	x18, [sp, #304]
+   cc4f4:	f9409fe0 	ldr	x0, [sp, #312]
+   cc4f8:	cb140021 	sub	x1, x1, x20
+   cc4fc:	cb120000 	sub	x0, x0, x18
+   cc500:	eb01001f 	cmp	x0, x1
+   cc504:	54ffe7e1 	b.ne	cc200 <HybridAstar::expandNodeBack(Node&, int)+0x90>  // b.any
+   cc508:	a95607e2 	ldp	x2, x1, [sp, #352]
+   cc50c:	cb020021 	sub	x1, x1, x2
+   cc510:	eb01001f 	cmp	x0, x1
+   cc514:	54ffe761 	b.ne	cc200 <HybridAstar::expandNodeBack(Node&, int)+0x90>  // b.any
+   cc518:	eb800fff 	cmp	xzr, x0, asr #3
+   cc51c:	9343fc0f 	asr	x15, x0, #3
+   cc520:	54000160 	b.eq	cc54c <HybridAstar::expandNodeBack(Node&, int)+0x3dc>  // b.none
+   cc524:	d280000e 	mov	x14, #0x0                   	// #0
+   cc528:	fc6e7a81 	ldr	d1, [x20, x14, lsl #3]
+   cc52c:	aa1303e0 	mov	x0, x19
+   cc530:	fc6e7a40 	ldr	d0, [x18, x14, lsl #3]
+   cc534:	97fff871 	bl	ca6f8 <HybridAstar::checkPointCollision(double, double)>
+   cc538:	72001c1f 	tst	w0, #0xff
+   cc53c:	54ffe621 	b.ne	cc200 <HybridAstar::expandNodeBack(Node&, int)+0x90>  // b.any
+   cc540:	910005ce 	add	x14, x14, #0x1
+   cc544:	eb0e01ff 	cmp	x15, x14
+   cc548:	54ffff01 	b.ne	cc528 <HybridAstar::expandNodeBack(Node&, int)+0x3b8>  // b.any
+   cc54c:	f9414a61 	ldr	x1, [x19, #656]
+   cc550:	910162c0 	add	x0, x22, #0x58
+   cc554:	8b150021 	add	x1, x1, x21
+   cc558:	91002021 	add	x1, x1, #0x8
+   cc55c:	97fff6d1 	bl	ca0a0 <std::vector<int, std::allocator<int> >::_M_fill_assign(unsigned long, int const&) [clone .constprop.0]>
+   cc560:	29530e62 	ldp	w2, w3, [x19, #152]
+   cc564:	1e624142 	fcvt	s2, d10
+   cc568:	b94127e1 	ldr	w1, [sp, #292]
+   cc56c:	b94123e0 	ldr	w0, [sp, #288]
+   cc570:	4b030021 	sub	w1, w1, w3
+   cc574:	fd412a63 	ldr	d3, [x19, #592]
+   cc578:	4b020000 	sub	w0, w0, w2
+   cc57c:	bd0193e2 	str	s2, [sp, #400]
+   cc580:	1e620021 	scvtf	d1, w1
+   cc584:	1e620000 	scvtf	d0, w0
+   cc588:	1e630821 	fmul	d1, d1, d3
+   cc58c:	1e630800 	fmul	d0, d0, d3
+   cc590:	1e624021 	fcvt	s1, d1
+   cc594:	1e624000 	fcvt	s0, d0
+   cc598:	1e22c021 	fcvt	d1, s1
+   cc59c:	1e22c000 	fcvt	d0, s0
+   cc5a0:	1e610821 	fmul	d1, d1, d1
+   cc5a4:	1f400400 	fmadd	d0, d0, d0, d1
+   cc5a8:	1e61c001 	fsqrt	d1, d0
+   cc5ac:	1e602008 	fcmp	d0, #0.0
+   cc5b0:	54001664 	b.mi	cc87c <HybridAstar::expandNodeBack(Node&, int)+0x70c>  // b.first
+   cc5b4:	1e624021 	fcvt	s1, d1
+   cc5b8:	bd42c660 	ldr	s0, [x19, #708]
+   cc5bc:	bd42c263 	ldr	s3, [x19, #704]
+   cc5c0:	b940afe0 	ldr	w0, [sp, #172]
+   cc5c4:	b901a7e0 	str	w0, [sp, #420]
+   cc5c8:	1e200820 	fmul	s0, s1, s0
+   cc5cc:	bd0197e1 	str	s1, [sp, #404]
+   cc5d0:	1f020062 	fmadd	s2, s3, s2, s0
+   cc5d4:	f9400734 	ldr	x20, [x25, #8]
+   cc5d8:	f9400b20 	ldr	x0, [x25, #16]
+   cc5dc:	eb00029f 	cmp	x20, x0
+   cc5e0:	bd019fe2 	str	s2, [sp, #412]
+   cc5e4:	540011c0 	b.eq	cc81c <HybridAstar::expandNodeBack(Node&, int)+0x6ac>  // b.none
+   cc5e8:	3dc04be0 	ldr	q0, [sp, #288]
+   cc5ec:	aa1403fa 	mov	x26, x20
+   cc5f0:	a95357e0 	ldp	x0, x21, [sp, #304]
+   cc5f4:	d2800003 	mov	x3, #0x0                   	// #0
+   cc5f8:	3d800280 	str	q0, [x20]
+   cc5fc:	a9817f5f 	stp	xzr, xzr, [x26, #16]!
+   cc600:	cb0002b5 	sub	x21, x21, x0
+   cc604:	f9000b5f 	str	xzr, [x26, #16]
+   cc608:	eb950fff 	cmp	xzr, x21, asr #3
+   cc60c:	9343fea0 	asr	x0, x21, #3
+   cc610:	540000e0 	b.eq	cc62c <HybridAstar::expandNodeBack(Node&, int)+0x4bc>  // b.none
+   cc614:	92fe0001 	mov	x1, #0xfffffffffffffff     	// #1152921504606846975
+   cc618:	eb01001f 	cmp	x0, x1
+   cc61c:	54001408 	b.hi	cc89c <HybridAstar::expandNodeBack(Node&, int)+0x72c>  // b.pmore
+   cc620:	aa1503e0 	mov	x0, x21
+   cc624:	97ff0623 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc628:	aa0003e3 	mov	x3, x0
+   cc62c:	4e080c60 	dup	v0.2d, x3
+   cc630:	8b150075 	add	x21, x3, x21
+   cc634:	3d800680 	str	q0, [x20, #16]
+   cc638:	f9000b55 	str	x21, [x26, #16]
+   cc63c:	a9530be1 	ldp	x1, x2, [sp, #304]
+   cc640:	eb02003f 	cmp	x1, x2
+   cc644:	cb01005b 	sub	x27, x2, x1
+   cc648:	540000a0 	b.eq	cc65c <HybridAstar::expandNodeBack(Node&, int)+0x4ec>  // b.none
+   cc64c:	aa0303e0 	mov	x0, x3
+   cc650:	aa1b03e2 	mov	x2, x27
+   cc654:	97fefdbb 	bl	8bd40 <memmove@plt>
+   cc658:	aa0003e3 	mov	x3, x0
+   cc65c:	8b1b0063 	add	x3, x3, x27
+   cc660:	f9000743 	str	x3, [x26, #8]
+   cc664:	aa1403f5 	mov	x21, x20
+   cc668:	d2800003 	mov	x3, #0x0                   	// #0
+   cc66c:	a954ebe0 	ldp	x0, x26, [sp, #328]
+   cc670:	a982febf 	stp	xzr, xzr, [x21, #40]!
+   cc674:	f9000abf 	str	xzr, [x21, #16]
+   cc678:	cb00035a 	sub	x26, x26, x0
+   cc67c:	eb9a0fff 	cmp	xzr, x26, asr #3
+   cc680:	9343ff40 	asr	x0, x26, #3
+   cc684:	540000e0 	b.eq	cc6a0 <HybridAstar::expandNodeBack(Node&, int)+0x530>  // b.none
+   cc688:	92fe0001 	mov	x1, #0xfffffffffffffff     	// #1152921504606846975
+   cc68c:	eb01001f 	cmp	x0, x1
+   cc690:	54001048 	b.hi	cc898 <HybridAstar::expandNodeBack(Node&, int)+0x728>  // b.pmore
+   cc694:	aa1a03e0 	mov	x0, x26
+   cc698:	97ff0606 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc69c:	aa0003e3 	mov	x3, x0
+   cc6a0:	4e080c60 	dup	v0.2d, x3
+   cc6a4:	8b1a007a 	add	x26, x3, x26
+   cc6a8:	3c828280 	stur	q0, [x20, #40]
+   cc6ac:	f9000aba 	str	x26, [x21, #16]
+   cc6b0:	a9548be1 	ldp	x1, x2, [sp, #328]
+   cc6b4:	eb02003f 	cmp	x1, x2
+   cc6b8:	cb01005b 	sub	x27, x2, x1
+   cc6bc:	540000a0 	b.eq	cc6d0 <HybridAstar::expandNodeBack(Node&, int)+0x560>  // b.none
+   cc6c0:	aa0303e0 	mov	x0, x3
+   cc6c4:	aa1b03e2 	mov	x2, x27
+   cc6c8:	97fefd9e 	bl	8bd40 <memmove@plt>
+   cc6cc:	aa0003e3 	mov	x3, x0
+   cc6d0:	8b1b0063 	add	x3, x3, x27
+   cc6d4:	f90006a3 	str	x3, [x21, #8]
+   cc6d8:	aa1403fa 	mov	x26, x20
+   cc6dc:	d2800003 	mov	x3, #0x0                   	// #0
+   cc6e0:	a95657e0 	ldp	x0, x21, [sp, #352]
+   cc6e4:	a9847f5f 	stp	xzr, xzr, [x26, #64]!
+   cc6e8:	f9000b5f 	str	xzr, [x26, #16]
+   cc6ec:	cb0002b5 	sub	x21, x21, x0
+   cc6f0:	eb950fff 	cmp	xzr, x21, asr #3
+   cc6f4:	9343fea0 	asr	x0, x21, #3
+   cc6f8:	540000e0 	b.eq	cc714 <HybridAstar::expandNodeBack(Node&, int)+0x5a4>  // b.none
+   cc6fc:	92fe0001 	mov	x1, #0xfffffffffffffff     	// #1152921504606846975
+   cc700:	eb01001f 	cmp	x0, x1
+   cc704:	54000c88 	b.hi	cc894 <HybridAstar::expandNodeBack(Node&, int)+0x724>  // b.pmore
+   cc708:	aa1503e0 	mov	x0, x21
+   cc70c:	97ff05e9 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc710:	aa0003e3 	mov	x3, x0
+   cc714:	4e080c60 	dup	v0.2d, x3
+   cc718:	8b150075 	add	x21, x3, x21
+   cc71c:	3d801280 	str	q0, [x20, #64]
+   cc720:	f9000b55 	str	x21, [x26, #16]
+   cc724:	a9560be1 	ldp	x1, x2, [sp, #352]
+   cc728:	eb02003f 	cmp	x1, x2
+   cc72c:	cb01005b 	sub	x27, x2, x1
+   cc730:	540000a0 	b.eq	cc744 <HybridAstar::expandNodeBack(Node&, int)+0x5d4>  // b.none
+   cc734:	aa0303e0 	mov	x0, x3
+   cc738:	aa1b03e2 	mov	x2, x27
+   cc73c:	97fefd81 	bl	8bd40 <memmove@plt>
+   cc740:	aa0003e3 	mov	x3, x0
+   cc744:	aa1403f5 	mov	x21, x20
+   cc748:	8b1b0063 	add	x3, x3, x27
+   cc74c:	f940bfe0 	ldr	x0, [sp, #376]
+   cc750:	f9000743 	str	x3, [x26, #8]
+   cc754:	f940c3fa 	ldr	x26, [sp, #384]
+   cc758:	a985febf 	stp	xzr, xzr, [x21, #88]!
+   cc75c:	d2800003 	mov	x3, #0x0                   	// #0
+   cc760:	cb00035a 	sub	x26, x26, x0
+   cc764:	f9000abf 	str	xzr, [x21, #16]
+   cc768:	eb9a0bff 	cmp	xzr, x26, asr #2
+   cc76c:	9342ff40 	asr	x0, x26, #2
+   cc770:	540000e0 	b.eq	cc78c <HybridAstar::expandNodeBack(Node&, int)+0x61c>  // b.none
+   cc774:	92fc0001 	mov	x1, #0x1fffffffffffffff    	// #2305843009213693951
+   cc778:	eb01001f 	cmp	x0, x1
+   cc77c:	540008a8 	b.hi	cc890 <HybridAstar::expandNodeBack(Node&, int)+0x720>  // b.pmore
+   cc780:	aa1a03e0 	mov	x0, x26
+   cc784:	97ff05cb 	bl	8deb0 <operator new(unsigned long)@plt>
+   cc788:	aa0003e3 	mov	x3, x0
+   cc78c:	4e080c60 	dup	v0.2d, x3
+   cc790:	8b1a007a 	add	x26, x3, x26
+   cc794:	3c858280 	stur	q0, [x20, #88]
+   cc798:	f9000aba 	str	x26, [x21, #16]
+   cc79c:	a9578bfa 	ldp	x26, x2, [sp, #376]
+   cc7a0:	eb02035f 	cmp	x26, x2
+   cc7a4:	cb1a005b 	sub	x27, x2, x26
+   cc7a8:	540000c0 	b.eq	cc7c0 <HybridAstar::expandNodeBack(Node&, int)+0x650>  // b.none
+   cc7ac:	aa0303e0 	mov	x0, x3
+   cc7b0:	aa1b03e2 	mov	x2, x27
+   cc7b4:	aa1a03e1 	mov	x1, x26
+   cc7b8:	97fefd62 	bl	8bd40 <memmove@plt>
+   cc7bc:	aa0003e3 	mov	x3, x0
+   cc7c0:	3dc067e0 	ldr	q0, [sp, #400]
+   cc7c4:	8b1b0063 	add	x3, x3, x27
+   cc7c8:	b941a7e1 	ldr	w1, [sp, #420]
+   cc7cc:	f9400720 	ldr	x0, [x25, #8]
+   cc7d0:	f90006a3 	str	x3, [x21, #8]
+   cc7d4:	3d801e80 	str	q0, [x20, #112]
+   cc7d8:	91022000 	add	x0, x0, #0x88
+   cc7dc:	bd41a3e0 	ldr	s0, [sp, #416]
+   cc7e0:	b9008681 	str	w1, [x20, #132]
+   cc7e4:	bd008280 	str	s0, [x20, #128]
+   cc7e8:	f9000720 	str	x0, [x25, #8]
+   cc7ec:	b4ffd13a 	cbz	x26, cc210 <HybridAstar::expandNodeBack(Node&, int)+0xa0>
+   cc7f0:	aa1a03e0 	mov	x0, x26
+   cc7f4:	97fefe2b 	bl	8c0a0 <operator delete(void*)@plt>
+   cc7f8:	17fffe86 	b	cc210 <HybridAstar::expandNodeBack(Node&, int)+0xa0>
+   cc7fc:	1e682150 	fcmpe	d10, d8
+   cc800:	54ffdc8b 	b.lt	cc390 <HybridAstar::expandNodeBack(Node&, int)+0x220>  // b.tstop
+   cc804:	1e68394a 	fsub	d10, d10, d8
+   cc808:	17fffee2 	b	cc390 <HybridAstar::expandNodeBack(Node&, int)+0x220>
+   cc80c:	fd416a6a 	ldr	d10, [x19, #720]
+   cc810:	12800000 	mov	w0, #0xffffffff            	// #-1
+   cc814:	1f42014a 	fmadd	d10, d10, d2, d0
+   cc818:	17ffff34 	b	cc4e8 <HybridAstar::expandNodeBack(Node&, int)+0x378>
+   cc81c:	aa1403e1 	mov	x1, x20
+   cc820:	aa1603e2 	mov	x2, x22
+   cc824:	aa1903e0 	mov	x0, x25
+   cc828:	94000960 	bl	ceda8 <void std::vector<Node, std::allocator<Node> >::_M_realloc_insert<Node&>(__gnu_cxx::__normal_iterator<Node*, std::vector<Node, std::allocator<Node> > >, Node&)>
+   cc82c:	f940bffa 	ldr	x26, [sp, #376]
+   cc830:	17ffffef 	b	cc7ec <HybridAstar::expandNodeBack(Node&, int)+0x67c>
+   cc834:	a9425bf5 	ldp	x21, x22, [sp, #32]
+   cc838:	a94573fb 	ldp	x27, x28, [sp, #80]
+   cc83c:	6d4627e8 	ldp	d8, d9, [sp, #96]
+   cc840:	6d472fea 	ldp	d10, d11, [sp, #112]
+   cc844:	fd4043ec 	ldr	d12, [sp, #128]
+   cc848:	900001c0 	adrp	x0, 104000 <DrDDSPublisher<drdds::msg::JointsCmdPubSubType>::PubListener::on_publication_matched(eprosima::fastdds::dds::DataWriter*, eprosima::fastdds::dds::PublicationMatchedStatus const&)>
+   cc84c:	f947f400 	ldr	x0, [x0, #4072]
+   cc850:	f940d7e1 	ldr	x1, [sp, #424]
+   cc854:	f9400002 	ldr	x2, [x0]
+   cc858:	eb020021 	subs	x1, x1, x2
+   cc85c:	d2800002 	mov	x2, #0x0                   	// #0
+   cc860:	54000201 	b.ne	cc8a0 <HybridAstar::expandNodeBack(Node&, int)+0x730>  // b.any
+   cc864:	aa1903e0 	mov	x0, x25
+   cc868:	a94153f3 	ldp	x19, x20, [sp, #16]
+   cc86c:	a94363f7 	ldp	x23, x24, [sp, #48]
+   cc870:	a9446bf9 	ldp	x25, x26, [sp, #64]
+   cc874:	a8db7bfd 	ldp	x29, x30, [sp], #432
+   cc878:	d65f03c0 	ret
+   cc87c:	fd004be1 	str	d1, [sp, #144]
+   cc880:	97ff03f4 	bl	8d850 <sqrt@plt>
+   cc884:	fd404be1 	ldr	d1, [sp, #144]
+   cc888:	bd4193e2 	ldr	s2, [sp, #400]
+   cc88c:	17ffff4a 	b	cc5b4 <HybridAstar::expandNodeBack(Node&, int)+0x444>
+   cc890:	97ff054c 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc894:	97ff054b 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc898:	97ff054a 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc89c:	97ff0549 	bl	8ddc0 <std::__throw_bad_alloc()@plt>
+   cc8a0:	a9025bf5 	stp	x21, x22, [sp, #32]
+   cc8a4:	a90573fb 	stp	x27, x28, [sp, #80]
+   cc8a8:	6d0627e8 	stp	d8, d9, [sp, #96]
+   cc8ac:	6d072fea 	stp	d10, d11, [sp, #112]
+   cc8b0:	fd0043ec 	str	d12, [sp, #128]
+   cc8b4:	97ff07b3 	bl	8e780 <__stack_chk_fail@plt>
+   cc8b8:	aa0003f3 	mov	x19, x0
+   cc8bc:	f9401680 	ldr	x0, [x20, #40]
+   cc8c0:	b4000040 	cbz	x0, cc8c8 <HybridAstar::expandNodeBack(Node&, int)+0x758>
+   cc8c4:	97fefdf7 	bl	8c0a0 <operator delete(void*)@plt>
+   cc8c8:	f9400a80 	ldr	x0, [x20, #16]
+   cc8cc:	b4000040 	cbz	x0, cc8d4 <HybridAstar::expandNodeBack(Node&, int)+0x764>
+   cc8d0:	97fefdf4 	bl	8c0a0 <operator delete(void*)@plt>
+   cc8d4:	aa1603e0 	mov	x0, x22
+   cc8d8:	97ff3f50 	bl	9c618 <Node::~Node()>
+   cc8dc:	f94083e0 	ldr	x0, [sp, #256]
+   cc8e0:	b4000040 	cbz	x0, cc8e8 <HybridAstar::expandNodeBack(Node&, int)+0x778>
+   cc8e4:	97fefdef 	bl	8c0a0 <operator delete(void*)@plt>
+   cc8e8:	f94073e0 	ldr	x0, [sp, #224]
+   cc8ec:	b40003a0 	cbz	x0, cc960 <HybridAstar::expandNodeBack(Node&, int)+0x7f0>
+   cc8f0:	97fefdec 	bl	8c0a0 <operator delete(void*)@plt>
+   cc8f4:	1400001b 	b	cc960 <HybridAstar::expandNodeBack(Node&, int)+0x7f0>
+   cc8f8:	f94063e1 	ldr	x1, [sp, #192]
+   cc8fc:	aa0003f3 	mov	x19, x0
+   cc900:	b4000061 	cbz	x1, cc90c <HybridAstar::expandNodeBack(Node&, int)+0x79c>
+   cc904:	aa0103e0 	mov	x0, x1
+   cc908:	97fefde6 	bl	8c0a0 <operator delete(void*)@plt>
+   cc90c:	aa1903e0 	mov	x0, x25
+   cc910:	94000724 	bl	ce5a0 <std::vector<Node, std::allocator<Node> >::~vector()>
+   cc914:	aa1303e0 	mov	x0, x19
+   cc918:	97ff038e 	bl	8d750 <_Unwind_Resume@plt>
+   cc91c:	aa0003f3 	mov	x19, x0
+   cc920:	17ffffef 	b	cc8dc <HybridAstar::expandNodeBack(Node&, int)+0x76c>
+   cc924:	f94083e1 	ldr	x1, [sp, #256]
+   cc928:	aa0003f3 	mov	x19, x0
+   cc92c:	b4fffde1 	cbz	x1, cc8e8 <HybridAstar::expandNodeBack(Node&, int)+0x778>
+   cc930:	aa0103e0 	mov	x0, x1
+   cc934:	97fefddb 	bl	8c0a0 <operator delete(void*)@plt>
+   cc938:	17ffffec 	b	cc8e8 <HybridAstar::expandNodeBack(Node&, int)+0x778>
+   cc93c:	aa0003f3 	mov	x19, x0
+   cc940:	17ffffe5 	b	cc8d4 <HybridAstar::expandNodeBack(Node&, int)+0x764>
+   cc944:	aa0003f3 	mov	x19, x0
+   cc948:	17ffffe0 	b	cc8c8 <HybridAstar::expandNodeBack(Node&, int)+0x758>
+   cc94c:	f94073e1 	ldr	x1, [sp, #224]
+   cc950:	aa0003f3 	mov	x19, x0
+   cc954:	b4000061 	cbz	x1, cc960 <HybridAstar::expandNodeBack(Node&, int)+0x7f0>
+   cc958:	aa0103e0 	mov	x0, x1
+   cc95c:	97fefdd1 	bl	8c0a0 <operator delete(void*)@plt>
+   cc960:	f94063e0 	ldr	x0, [sp, #192]
+   cc964:	b4fffd40 	cbz	x0, cc90c <HybridAstar::expandNodeBack(Node&, int)+0x79c>
+   cc968:	97fefdce 	bl	8c0a0 <operator delete(void*)@plt>
+   cc96c:	17ffffe8 	b	cc90c <HybridAstar::expandNodeBack(Node&, int)+0x79c>
+   cc970:	f9402281 	ldr	x1, [x20, #64]
+   cc974:	aa0003f3 	mov	x19, x0
+   cc978:	b4fffa21 	cbz	x1, cc8bc <HybridAstar::expandNodeBack(Node&, int)+0x74c>
+   cc97c:	aa0103e0 	mov	x0, x1
+   cc980:	97fefdc8 	bl	8c0a0 <operator delete(void*)@plt>
+   cc984:	17ffffce 	b	cc8bc <HybridAstar::expandNodeBack(Node&, int)+0x74c>

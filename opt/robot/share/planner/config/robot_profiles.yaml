@@ -1,0 +1,68 @@
+# 各型号机体与点云滤波参数（由 robot_type.yaml 选择）
+m20:
+  robotLength: 0.84
+  robotWidth: 0.45
+  pcl_pass_grid:
+    out_minx: -4.0
+    out_maxx: 4.0
+    out_miny: -4.0
+    out_maxy: 4.0
+    out_minz: -0.30
+    out_maxz: 0.6
+    in_minx: -0.45
+    in_maxx: 0.45
+    in_miny: -0.25
+    in_maxy: 0.25
+    in_minz: -0.30
+    in_maxz: 0.6
+
+cd1:
+  robotLength: 0.6
+  robotWidth: 0.4
+  pcl_pass_grid:
+    out_minx: -4.0
+    out_maxx: 4.0
+    out_miny: -4.0
+    out_maxy: 4.0
+    out_minz: -0.30
+    out_maxz: 0.6
+    in_minx: -0.33
+    in_maxx: 0.33
+    in_miny: -0.20
+    in_maxy: 0.20
+    in_minz: -0.30
+    in_maxz: 0.6
+
+dr02:
+  robotLength: 0.5
+  robotWidth: 0.5
+  pcl_pass_grid:
+    out_minx: -5.0
+    out_maxx: 5.0
+    out_miny: -5.0
+    out_maxy: 5.0
+    out_minz: -1.0
+    out_maxz: 0.5
+    in_minx: -0.55
+    in_maxx: 0.55
+    in_miny: -0.35
+    in_maxy: 0.35
+    in_minz: -1.0
+    in_maxz: 0.5
+
+cc3:
+  robotLength: 0.97
+  robotWidth: 0.6
+  pcl_pass_grid:
+    out_minx: -4.5
+    out_maxx: 4.5
+    out_miny: -4.5
+    out_maxy: 4.5
+    out_minz: -0.40
+    out_maxz: 0.40
+    in_minx: -0.485
+    in_maxx: 0.485
+    in_miny: -0.30
+    in_maxy: 0.30
+    in_minz: -0.40
+    in_maxz: 0.40

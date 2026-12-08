@@ -1,0 +1,141 @@
+
+/home/tian/桌面/M20-106_建图定位导航_20261023-155432/opt/robot/share/global_planner/bin/astar_node：     文件格式 elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000ca180 <HybridAstar::calcuNodeCost(Node&)>:
+   ca180:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+   ca184:	910003fd 	mov	x29, sp
+   ca188:	a90153f3 	stp	x19, x20, [sp, #16]
+   ca18c:	aa0103f3 	mov	x19, x1
+   ca190:	b9400423 	ldr	w3, [x1, #4]
+   ca194:	b9409c01 	ldr	w1, [x0, #156]
+   ca198:	aa0003f4 	mov	x20, x0
+   ca19c:	b9400262 	ldr	w2, [x19]
+   ca1a0:	b9409800 	ldr	w0, [x0, #152]
+   ca1a4:	4b010063 	sub	w3, w3, w1
+   ca1a8:	fd412a82 	ldr	d2, [x20, #592]
+   ca1ac:	4b000042 	sub	w2, w2, w0
+   ca1b0:	1e620061 	scvtf	d1, w3
+   ca1b4:	fd0013e8 	str	d8, [sp, #32]
+   ca1b8:	1e620040 	scvtf	d0, w2
+   ca1bc:	1e620821 	fmul	d1, d1, d2
+   ca1c0:	1e620800 	fmul	d0, d0, d2
+   ca1c4:	1e624021 	fcvt	s1, d1
+   ca1c8:	1e624000 	fcvt	s0, d0
+   ca1cc:	1e22c021 	fcvt	d1, s1
+   ca1d0:	1e22c000 	fcvt	d0, s0
+   ca1d4:	1e610821 	fmul	d1, d1, d1
+   ca1d8:	1f400400 	fmadd	d0, d0, d0, d1
+   ca1dc:	1e61c008 	fsqrt	d8, d0
+   ca1e0:	1e602008 	fcmp	d0, #0.0
+   ca1e4:	54000784 	b.mi	ca2d4 <HybridAstar::calcuNodeCost(Node&)+0x154>  // b.first
+   ca1e8:	fd416680 	ldr	d0, [x20, #712]
+   ca1ec:	1e624108 	fcvt	s8, d8
+   ca1f0:	1e602018 	fcmpe	d0, #0.0
+   ca1f4:	540005ad 	b.le	ca2a8 <HybridAstar::calcuNodeCost(Node&)+0x128>
+   ca1f8:	a9440261 	ldp	x1, x0, [x19, #64]
+   ca1fc:	eb00003f 	cmp	x1, x0
+   ca200:	54000540 	b.eq	ca2a8 <HybridAstar::calcuNodeCost(Node&)+0x128>  // b.none
+   ca204:	f9400e62 	ldr	x2, [x19, #24]
+   ca208:	f9401a60 	ldr	x0, [x19, #48]
+   ca20c:	f9405a83 	ldr	x3, [x20, #176]
+   ca210:	f9406681 	ldr	x1, [x20, #200]
+   ca214:	fc5f8000 	ldur	d0, [x0, #-8]
+   ca218:	fc5f8041 	ldur	d1, [x2, #-8]
+   ca21c:	fc5f8022 	ldur	d2, [x1, #-8]
+   ca220:	fc5f8063 	ldur	d3, [x3, #-8]
+   ca224:	1e603840 	fsub	d0, d2, d0
+   ca228:	1e613861 	fsub	d1, d3, d1
+   ca22c:	97ff0bb9 	bl	8d110 <atan2@plt>
+   ca230:	f9402660 	ldr	x0, [x19, #72]
+   ca234:	d0000061 	adrp	x1, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   ca238:	fd47a421 	ldr	d1, [x1, #3912]
+   ca23c:	fc5f8002 	ldur	d2, [x0, #-8]
+   ca240:	1e623800 	fsub	d0, d0, d2
+   ca244:	1e612010 	fcmpe	d0, d1
+   ca248:	540000ed 	b.le	ca264 <HybridAstar::calcuNodeCost(Node&)+0xe4>
+   ca24c:	d0000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   ca250:	fd47a802 	ldr	d2, [x0, #3920]
+   ca254:	d503201f 	nop
+   ca258:	1e623800 	fsub	d0, d0, d2
+   ca25c:	1e612010 	fcmpe	d0, d1
+   ca260:	54ffffcc 	b.gt	ca258 <HybridAstar::calcuNodeCost(Node&)+0xd8>
+   ca264:	d0000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   ca268:	fd47ac01 	ldr	d1, [x0, #3928]
+   ca26c:	1e612010 	fcmpe	d0, d1
+   ca270:	540000e5 	b.pl	ca28c <HybridAstar::calcuNodeCost(Node&)+0x10c>  // b.nfrst
+   ca274:	d0000060 	adrp	x0, d8000 <typeinfo name for DrDDSServerChannel<drdds::srv::StdSrvStringToInt32_RequestPubSubType, drdds::srv::StdSrvStringToInt32_ResponsePubSubType>::Listener+0x70>
+   ca278:	fd47a802 	ldr	d2, [x0, #3920]
+   ca27c:	d503201f 	nop
+   ca280:	1e622800 	fadd	d0, d0, d2
+   ca284:	1e612010 	fcmpe	d0, d1
+   ca288:	54ffffc4 	b.mi	ca280 <HybridAstar::calcuNodeCost(Node&)+0x100>  // b.first
+   ca28c:	97ff0fbd 	bl	8e180 <cos@plt>
+   ca290:	1e6e1001 	fmov	d1, #1.000000000000000000e+00
+   ca294:	fd416682 	ldr	d2, [x20, #712]
+   ca298:	1e603821 	fsub	d1, d1, d0
+   ca29c:	1e620821 	fmul	d1, d1, d2
+   ca2a0:	1e624021 	fcvt	s1, d1
+   ca2a4:	1e212908 	fadd	s8, s8, s1
+   ca2a8:	bd42c680 	ldr	s0, [x20, #708]
+   ca2ac:	bd407261 	ldr	s1, [x19, #112]
+   ca2b0:	bd42c282 	ldr	s2, [x20, #704]
+   ca2b4:	1e200900 	fmul	s0, s8, s0
+   ca2b8:	bd007668 	str	s8, [x19, #116]
+   ca2bc:	fd4013e8 	ldr	d8, [sp, #32]
+   ca2c0:	1f010040 	fmadd	s0, s2, s1, s0
+   ca2c4:	bd007e60 	str	s0, [x19, #124]
+   ca2c8:	a94153f3 	ldp	x19, x20, [sp, #16]
+   ca2cc:	a8c37bfd 	ldp	x29, x30, [sp], #48
+   ca2d0:	d65f03c0 	ret
+   ca2d4:	97ff0d5f 	bl	8d850 <sqrt@plt>
+   ca2d8:	17ffffc4 	b	ca1e8 <HybridAstar::calcuNodeCost(Node&)+0x68>
+   ca2dc:	d503201f 	nop
+
+00000000000ca2e0 <HybridAstar::calcuNodeCostBack(Node&)>:
+   ca2e0:	29531404 	ldp	w4, w5, [x0, #152]
+   ca2e4:	29400c22 	ldp	w2, w3, [x1]
+   ca2e8:	fd412802 	ldr	d2, [x0, #592]
+   ca2ec:	4b050063 	sub	w3, w3, w5
+   ca2f0:	4b040042 	sub	w2, w2, w4
+   ca2f4:	1e620061 	scvtf	d1, w3
+   ca2f8:	1e620040 	scvtf	d0, w2
+   ca2fc:	1e620821 	fmul	d1, d1, d2
+   ca300:	1e620800 	fmul	d0, d0, d2
+   ca304:	1e624021 	fcvt	s1, d1
+   ca308:	1e624000 	fcvt	s0, d0
+   ca30c:	1e22c021 	fcvt	d1, s1
+   ca310:	1e22c000 	fcvt	d0, s0
+   ca314:	1e610821 	fmul	d1, d1, d1
+   ca318:	1f400400 	fmadd	d0, d0, d0, d1
+   ca31c:	1e61c001 	fsqrt	d1, d0
+   ca320:	1e602008 	fcmp	d0, #0.0
+   ca324:	54000144 	b.mi	ca34c <HybridAstar::calcuNodeCostBack(Node&)+0x6c>  // b.first
+   ca328:	1e624021 	fcvt	s1, d1
+   ca32c:	bd42c400 	ldr	s0, [x0, #708]
+   ca330:	bd407022 	ldr	s2, [x1, #112]
+   ca334:	bd42c003 	ldr	s3, [x0, #704]
+   ca338:	1e200820 	fmul	s0, s1, s0
+   ca33c:	bd007421 	str	s1, [x1, #116]
+   ca340:	1f020060 	fmadd	s0, s3, s2, s0
+   ca344:	bd007c20 	str	s0, [x1, #124]
+   ca348:	d65f03c0 	ret
+   ca34c:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+   ca350:	910003fd 	mov	x29, sp
+   ca354:	fd000fe1 	str	d1, [sp, #24]
+   ca358:	a90207e0 	stp	x0, x1, [sp, #32]
+   ca35c:	97ff0d3d 	bl	8d850 <sqrt@plt>
+   ca360:	fd400fe1 	ldr	d1, [sp, #24]
+   ca364:	a94207e0 	ldp	x0, x1, [sp, #32]
+   ca368:	1e624021 	fcvt	s1, d1
+   ca36c:	bd42c400 	ldr	s0, [x0, #708]
+   ca370:	bd407022 	ldr	s2, [x1, #112]
+   ca374:	bd42c003 	ldr	s3, [x0, #704]
+   ca378:	1e200820 	fmul	s0, s1, s0
+   ca37c:	bd007421 	str	s1, [x1, #116]
+   ca380:	1f020060 	fmadd	s0, s3, s2, s0
+   ca384:	bd007c20 	str	s0, [x1, #124]
+   ca388:	a8c37bfd 	ldp	x29, x30, [sp], #48
+   ca38c:	d65f03c0 	ret
